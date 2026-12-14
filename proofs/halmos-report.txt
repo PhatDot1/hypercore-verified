@@ -4,56 +4,58 @@ Each section below is the output of one invocation of proofs/run.sh for one test
 Lines are the result lines printed by Halmos, with terminal colour codes removed.
 
 ## AssetIdsSymTest
-date: 2026-12-14T18:55:43Z
+date: 2026-12-14T21:33:13Z
 tool: halmos 0.3.3
-command: halmos --contract AssetIdsSymTest --function check_ --solver cvc5-int --solver-timeout-assertion 60s --no-status
+command: halmos --contract AssetIdsSymTest --function check_ --solver cvc5-int --solver-timeout-assertion 60s --loop 20 --no-status
 exit status: 0
 Running 5 tests for test/symbolic/AssetIdsSym.t.sol:AssetIdsSymTest
-[PASS] check_builderPerpAssetId(uint32,uint32,uint32,uint32) (paths: 17, time: 0.36s, bounds: [])
-[PASS] check_outcomeAssetId(uint32,uint8,uint32,uint8) (paths: 13, time: 0.22s, bounds: [])
-[PASS] check_spotAssetId(uint32) (paths: 3, time: 0.01s, bounds: [])
+[PASS] check_builderPerpAssetId(uint32,uint32,uint32,uint32) (paths: 17, time: 0.47s, bounds: [])
+[PASS] check_outcomeAssetId(uint32,uint8,uint32,uint8) (paths: 13, time: 0.31s, bounds: [])
+[PASS] check_spotAssetId(uint32) (paths: 3, time: 0.02s, bounds: [])
 [PASS] check_tokenIndexOfSystemAddress_inverse(address) (paths: 3, time: 0.01s, bounds: [])
-[PASS] check_tokenSystemAddress_layout(uint64) (paths: 2, time: 0.00s, bounds: [])
-Symbolic test result: 5 passed; 0 failed; time: 0.62s
+[PASS] check_tokenSystemAddress_layout(uint64) (paths: 2, time: 0.01s, bounds: [])
+Symbolic test result: 5 passed; 0 failed; time: 0.83s
 
 ## CodecSymTest
-date: 2026-12-14T18:55:21Z
+date: 2026-12-14T21:10:48Z
 tool: halmos 0.3.3
-command: halmos --contract CodecSymTest --function check_ --solver cvc5-int --solver-timeout-assertion 60s --no-status
+command: halmos --contract CodecSymTest --function check_ --solver cvc5-int --solver-timeout-assertion 60s --loop 300 --no-status
 exit status: 0
-Running 53 tests for test/symbolic/CodecSym.t.sol:CodecSymTest
-[PASS] check_addApiWallet_decode_isCanonical_100bytes() (paths: 6, time: 0.07s, bounds: [])
-[PASS] check_addApiWallet_decode_isCanonical_len1() (paths: 5, time: 0.03s, bounds: [])
-[PASS] check_addApiWallet_decode_isCanonical_len31() (paths: 5, time: 0.08s, bounds: [])
-[PASS] check_addApiWallet_decode_isCanonical_len32() (paths: 4, time: 0.10s, bounds: [])
-[PASS] check_addApiWallet_decode_isCanonical_len33() (paths: 5, time: 0.07s, bounds: [])
-[PASS] check_addApiWallet_decode_isCanonical_len64() (paths: 4, time: 0.22s, bounds: [])
-[PASS] check_addApiWallet_decode_isCanonical_len65() (paths: 5, time: 0.04s, bounds: [])
+Running 55 tests for test/symbolic/CodecSym.t.sol:CodecSymTest
+[PASS] check_addApiWallet_decode_isCanonical_100bytes() (paths: 6, time: 0.04s, bounds: [])
+[PASS] check_addApiWallet_decode_isCanonical_everyLengthUpTo128(uint8) (paths: 638, time: 4.01s, bounds: [])
+[PASS] check_addApiWallet_decode_isCanonical_len1() (paths: 5, time: 0.02s, bounds: [])
+[PASS] check_addApiWallet_decode_isCanonical_len31() (paths: 5, time: 0.03s, bounds: [])
+[PASS] check_addApiWallet_decode_isCanonical_len32() (paths: 4, time: 0.02s, bounds: [])
+[PASS] check_addApiWallet_decode_isCanonical_len33() (paths: 5, time: 0.02s, bounds: [])
+[PASS] check_addApiWallet_decode_isCanonical_len64() (paths: 4, time: 0.02s, bounds: [])
+[PASS] check_addApiWallet_decode_isCanonical_len65() (paths: 5, time: 0.02s, bounds: [])
+[PASS] check_addApiWallet_layout_roundTrip_everyLengthUpTo128(uint8) (paths: 131, time: 18.72s, bounds: [])
 [PASS] check_addApiWallet_layout_roundTrip_len0() (paths: 1, time: 0.01s, bounds: [])
 [PASS] check_addApiWallet_layout_roundTrip_len1() (paths: 1, time: 0.01s, bounds: [])
-[PASS] check_addApiWallet_layout_roundTrip_len31() (paths: 1, time: 0.07s, bounds: [])
-[PASS] check_addApiWallet_layout_roundTrip_len32() (paths: 1, time: 0.43s, bounds: [])
-[PASS] check_addApiWallet_layout_roundTrip_len33() (paths: 1, time: 0.20s, bounds: [])
-[PASS] check_addApiWallet_layout_roundTrip_len64() (paths: 1, time: 0.22s, bounds: [])
-[PASS] check_addApiWallet_layout_roundTrip_len65() (paths: 1, time: 0.25s, bounds: [])
-[PASS] check_approveBuilderFee_decode_isCanonical() (paths: 4, time: 0.21s, bounds: [])
-[PASS] check_approveBuilderFee_layout_roundTrip(uint64,address) (paths: 3, time: 0.16s, bounds: [])
-[PASS] check_borrowLend_decode_isCanonical() (paths: 5, time: 0.08s, bounds: [])
-[PASS] check_borrowLend_layout_roundTrip(uint8,uint64,uint64) (paths: 5, time: 0.12s, bounds: [])
+[PASS] check_addApiWallet_layout_roundTrip_len31() (paths: 1, time: 0.05s, bounds: [])
+[PASS] check_addApiWallet_layout_roundTrip_len32() (paths: 1, time: 0.05s, bounds: [])
+[PASS] check_addApiWallet_layout_roundTrip_len33() (paths: 1, time: 0.07s, bounds: [])
+[PASS] check_addApiWallet_layout_roundTrip_len64() (paths: 1, time: 0.14s, bounds: [])
+[PASS] check_addApiWallet_layout_roundTrip_len65() (paths: 1, time: 0.14s, bounds: [])
+[PASS] check_approveBuilderFee_decode_isCanonical() (paths: 4, time: 0.02s, bounds: [])
+[PASS] check_approveBuilderFee_layout_roundTrip(uint64,address) (paths: 3, time: 0.01s, bounds: [])
+[PASS] check_borrowLend_decode_isCanonical() (paths: 5, time: 0.02s, bounds: [])
+[PASS] check_borrowLend_layout_roundTrip(uint8,uint64,uint64) (paths: 5, time: 0.02s, bounds: [])
 [PASS] check_borrowLend_opCodes() (paths: 1, time: 0.00s, bounds: [])
-[PASS] check_cancelByCloid_decode_isCanonical() (paths: 4, time: 0.03s, bounds: [])
-[PASS] check_cancelByCloid_layout_roundTrip(uint32,uint128) (paths: 3, time: 0.01s, bounds: [])
+[PASS] check_cancelByCloid_decode_isCanonical() (paths: 4, time: 0.02s, bounds: [])
+[PASS] check_cancelByCloid_layout_roundTrip(uint32,uint128) (paths: 3, time: 0.07s, bounds: [])
 [PASS] check_cancelByOid_decode_isCanonical() (paths: 4, time: 0.02s, bounds: [])
-[PASS] check_cancelByOid_layout_roundTrip(uint32,uint64) (paths: 3, time: 0.02s, bounds: [])
-[PASS] check_finalizeEvmContract_decode_isCanonical() (paths: 6, time: 0.04s, bounds: [])
-[PASS] check_finalizeEvmContract_layout_roundTrip(uint64,uint8,uint64) (paths: 5, time: 0.19s, bounds: [])
-[PASS] check_finalizeEvmContract_variantCodes() (paths: 1, time: 0.01s, bounds: [])
+[PASS] check_cancelByOid_layout_roundTrip(uint32,uint64) (paths: 3, time: 0.01s, bounds: [])
+[PASS] check_finalizeEvmContract_decode_isCanonical() (paths: 6, time: 0.03s, bounds: [])
+[PASS] check_finalizeEvmContract_layout_roundTrip(uint64,uint8,uint64) (paths: 5, time: 0.03s, bounds: [])
+[PASS] check_finalizeEvmContract_variantCodes() (paths: 1, time: 0.00s, bounds: [])
 [PASS] check_header_layout(uint24) (paths: 2, time: 0.01s, bounds: [])
-[PASS] check_limitOrder_decode_isCanonical() (paths: 10, time: 0.26s, bounds: [])
-[PASS] check_limitOrder_layout_roundTrip(uint32,bool,uint64,uint64,bool,uint8,uint128) (paths: 12, time: 0.15s, bounds: [])
+[PASS] check_limitOrder_decode_isCanonical() (paths: 10, time: 0.05s, bounds: [])
+[PASS] check_limitOrder_layout_roundTrip(uint32,bool,uint64,uint64,bool,uint8,uint128) (paths: 12, time: 0.10s, bounds: [])
 [PASS] check_limitOrder_tifCodes() (paths: 1, time: 0.00s, bounds: [])
-[PASS] check_outcomeOperation_decode_isCanonical() (paths: 12, time: 0.11s, bounds: [])
-[PASS] check_outcomeOperation_layout_roundTrip(uint8,uint32,uint32,uint64) (paths: 12, time: 0.12s, bounds: [])
+[PASS] check_outcomeOperation_decode_isCanonical() (paths: 12, time: 0.10s, bounds: [])
+[PASS] check_outcomeOperation_layout_roundTrip(uint8,uint32,uint32,uint64) (paths: 12, time: 0.08s, bounds: [])
 [PASS] check_outcomeOperation_typedEncoders(uint32,uint32,uint64) (paths: 4, time: 0.02s, bounds: [])
 [PASS] check_peekHeader_inverse(uint24) (paths: 2, time: 0.01s, bounds: [])
 [PASS] check_sendAsset_decode_isCanonical() (paths: 8, time: 0.04s, bounds: [])
@@ -64,206 +66,210 @@ Running 53 tests for test/symbolic/CodecSym.t.sol:CodecSymTest
 [PASS] check_setAbstraction_layout_roundTrip(address,uint8) (paths: 4, time: 0.02s, bounds: [])
 [PASS] check_spotSend_decode_isCanonical() (paths: 5, time: 0.02s, bounds: [])
 [PASS] check_spotSend_layout_roundTrip(address,uint64,uint64) (paths: 4, time: 0.01s, bounds: [])
-[PASS] check_stakingDeposit_decode_isCanonical() (paths: 3, time: 0.02s, bounds: [])
+[PASS] check_stakingDeposit_decode_isCanonical() (paths: 3, time: 0.01s, bounds: [])
 [PASS] check_stakingDeposit_layout_roundTrip(uint64) (paths: 2, time: 0.01s, bounds: [])
-[PASS] check_stakingWithdraw_decode_isCanonical() (paths: 3, time: 0.02s, bounds: [])
+[PASS] check_stakingWithdraw_decode_isCanonical() (paths: 3, time: 0.01s, bounds: [])
 [PASS] check_stakingWithdraw_layout_roundTrip(uint64) (paths: 2, time: 0.01s, bounds: [])
-[PASS] check_tokenDelegate_decode_isCanonical() (paths: 5, time: 0.02s, bounds: [])
+[PASS] check_tokenDelegate_decode_isCanonical() (paths: 5, time: 0.03s, bounds: [])
 [PASS] check_tokenDelegate_layout_roundTrip(address,uint64,bool) (paths: 5, time: 0.02s, bounds: [])
 [PASS] check_usdClassTransfer_decode_isCanonical() (paths: 4, time: 0.02s, bounds: [])
 [PASS] check_usdClassTransfer_layout_roundTrip(uint64,bool) (paths: 4, time: 0.02s, bounds: [])
-[PASS] check_usdClassTransfer_matchesDocumentationExample(uint64,bool) (paths: 3, time: 0.06s, bounds: [])
+[PASS] check_usdClassTransfer_matchesDocumentationExample(uint64,bool) (paths: 3, time: 0.04s, bounds: [])
 [PASS] check_vaultTransfer_decode_isCanonical() (paths: 5, time: 0.02s, bounds: [])
-[PASS] check_vaultTransfer_layout_roundTrip(address,bool,uint64) (paths: 5, time: 0.02s, bounds: [])
-Symbolic test result: 53 passed; 0 failed; time: 4.03s
+[PASS] check_vaultTransfer_layout_roundTrip(address,bool,uint64) (paths: 5, time: 0.03s, bounds: [])
+Symbolic test result: 55 passed; 0 failed; time: 24.49s
+
+## ReadDynamicSymTest
+date: 2026-12-14T21:28:00Z
+tool: halmos 0.3.3
+command: halmos --contract ReadDynamicSymTest --function check_ --solver cvc5-int --solver-timeout-assertion 60s --loop 300 --no-status
+exit status: 0
+Running 7 tests for test/symbolic/ReadDynamicSym.t.sol:ReadDynamicSymTest
+[PASS] check_delegations_returnsEncodedValue(uint8,address) (paths: 8, time: 0.72s, bounds: [])
+[PASS] check_dynamicReaders_revertOnFailedCall(uint8,uint32) (paths: 7, time: 0.16s, bounds: [])
+[PASS] check_dynamicReaders_revertOnShortResponse(uint8,uint32,uint8) (paths: 324, time: 9.99s, bounds: [])
+[PASS] check_perpAssetInfo_returnsEncodedValue(uint8,uint32) (paths: 44, time: 2.51s, bounds: [])
+[PASS] check_spotInfo_returnsEncodedValue(uint8,uint32) (paths: 44, time: 2.07s, bounds: [])
+[PASS] check_tokenInfo_returnsEncodedValue(uint8,uint8,uint32) (paths: 143, time: 11.92s, bounds: [])
+[PASS] check_tokenSupply_returnsEncodedValue(uint8,uint32) (paths: 8, time: 0.30s, bounds: [])
+Symbolic test result: 7 passed; 0 failed; time: 27.71s
 
 ## ReadSymTest
-date: 2026-12-14T18:55:34Z
+date: 2026-12-14T21:41:04Z
 tool: halmos 0.3.3
-command: halmos --contract ReadSymTest --function check_ --solver cvc5-int --solver-timeout-assertion 60s --no-status
+command: halmos --contract ReadSymTest --function check_ --solver bitwuzla --solver-timeout-assertion 60s --loop 300 --no-status
 exit status: 0
-Running 55 tests for test/symbolic/ReadSym.t.sol:ReadSymTest
+Running 66 tests for test/symbolic/ReadSym.t.sol:ReadSymTest
+[PASS] check_decodeAccountMarginSummary_everyLengthUpTo256(uint16) (paths: 2193, time: 24.01s, bounds: [])
 [PASS] check_decodeAccountMarginSummary_len0() (paths: 2, time: 0.02s, bounds: [])
-[PASS] check_decodeAccountMarginSummary_len127() (paths: 2, time: 0.01s, bounds: [])
-[PASS] check_decodeAccountMarginSummary_len128() (paths: 15, time: 0.22s, bounds: [])
-[PASS] check_decodeAccountMarginSummary_len160() (paths: 15, time: 0.18s, bounds: [])
+[PASS] check_decodeAccountMarginSummary_len127() (paths: 2, time: 0.02s, bounds: [])
+[PASS] check_decodeAccountMarginSummary_len128() (paths: 15, time: 0.43s, bounds: [])
+[PASS] check_decodeAccountMarginSummary_len160() (paths: 15, time: 0.22s, bounds: [])
 [PASS] check_decodeAccountMarginSummary_len96() (paths: 2, time: 0.02s, bounds: [])
+[PASS] check_decodeBbo_everyLengthUpTo256(uint16) (paths: 902, time: 8.73s, bounds: [])
 [PASS] check_decodeBbo_len0() (paths: 2, time: 0.01s, bounds: [])
 [PASS] check_decodeBbo_len32() (paths: 2, time: 0.01s, bounds: [])
 [PASS] check_decodeBbo_len63() (paths: 2, time: 0.01s, bounds: [])
-[PASS] check_decodeBbo_len64() (paths: 4, time: 0.04s, bounds: [])
-[PASS] check_decodeBbo_len96() (paths: 4, time: 0.04s, bounds: [])
-[PASS] check_decodeBool_len0() (paths: 2, time: 0.02s, bounds: [])
+[PASS] check_decodeBbo_len64() (paths: 4, time: 0.03s, bounds: [])
+[PASS] check_decodeBbo_len96() (paths: 4, time: 0.03s, bounds: [])
+[PASS] check_decodeBool_everyLengthUpTo256(uint16) (paths: 967, time: 6.05s, bounds: [])
+[PASS] check_decodeBool_len0() (paths: 2, time: 0.01s, bounds: [])
 [PASS] check_decodeBool_len31() (paths: 2, time: 0.02s, bounds: [])
-[PASS] check_decodeBool_len32() (paths: 4, time: 0.07s, bounds: [])
+[PASS] check_decodeBool_len32() (paths: 4, time: 0.02s, bounds: [])
 [PASS] check_decodeBool_len64() (paths: 4, time: 0.02s, bounds: [])
+[PASS] check_decodeBorrowLendReserveState_everyLengthUpTo256(uint16) (paths: 524, time: 3.76s, bounds: [])
 [PASS] check_decodeBorrowLendReserveState_len0() (paths: 2, time: 0.01s, bounds: [])
-[PASS] check_decodeBorrowLendReserveState_len224() (paths: 2, time: 0.01s, bounds: [])
+[PASS] check_decodeBorrowLendReserveState_len224() (paths: 2, time: 0.02s, bounds: [])
 [PASS] check_decodeBorrowLendReserveState_len255() (paths: 2, time: 0.01s, bounds: [])
-[PASS] check_decodeBorrowLendReserveState_len256() (paths: 10, time: 0.19s, bounds: [])
-[PASS] check_decodeBorrowLendReserveState_len288() (paths: 10, time: 0.18s, bounds: [])
+[PASS] check_decodeBorrowLendReserveState_len256() (paths: 10, time: 0.13s, bounds: [])
+[PASS] check_decodeBorrowLendReserveState_len288() (paths: 10, time: 0.14s, bounds: [])
+[PASS] check_decodeBorrowLendUserState_everyLengthUpTo256(uint16) (paths: 1032, time: 10.18s, bounds: [])
 [PASS] check_decodeBorrowLendUserState_len0() (paths: 2, time: 0.02s, bounds: [])
 [PASS] check_decodeBorrowLendUserState_len127() (paths: 2, time: 0.02s, bounds: [])
-[PASS] check_decodeBorrowLendUserState_len128() (paths: 6, time: 0.08s, bounds: [])
+[PASS] check_decodeBorrowLendUserState_len128() (paths: 6, time: 0.06s, bounds: [])
 [PASS] check_decodeBorrowLendUserState_len160() (paths: 6, time: 0.10s, bounds: [])
 [PASS] check_decodeBorrowLendUserState_len96() (paths: 2, time: 0.02s, bounds: [])
+[PASS] check_decodeDelegatorSummary_everyLengthUpTo256(uint16) (paths: 1032, time: 10.41s, bounds: [])
 [PASS] check_decodeDelegatorSummary_len0() (paths: 2, time: 0.01s, bounds: [])
 [PASS] check_decodeDelegatorSummary_len127() (paths: 2, time: 0.01s, bounds: [])
-[PASS] check_decodeDelegatorSummary_len128() (paths: 6, time: 0.10s, bounds: [])
-[PASS] check_decodeDelegatorSummary_len160() (paths: 6, time: 0.10s, bounds: [])
-[PASS] check_decodeDelegatorSummary_len96() (paths: 2, time: 0.02s, bounds: [])
+[PASS] check_decodeDelegatorSummary_len128() (paths: 6, time: 0.07s, bounds: [])
+[PASS] check_decodeDelegatorSummary_len160() (paths: 6, time: 0.06s, bounds: [])
+[PASS] check_decodeDelegatorSummary_len96() (paths: 2, time: 0.01s, bounds: [])
+[PASS] check_decodeOutcomeStatus_everyLengthUpTo256(uint16) (paths: 999, time: 9.01s, bounds: [])
 [PASS] check_decodeOutcomeStatus_len0() (paths: 2, time: 0.02s, bounds: [])
-[PASS] check_decodeOutcomeStatus_len128() (paths: 5, time: 0.08s, bounds: [])
+[PASS] check_decodeOutcomeStatus_len128() (paths: 5, time: 0.05s, bounds: [])
 [PASS] check_decodeOutcomeStatus_len64() (paths: 2, time: 0.02s, bounds: [])
-[PASS] check_decodeOutcomeStatus_len95() (paths: 2, time: 0.02s, bounds: [])
-[PASS] check_decodeOutcomeStatus_len96() (paths: 5, time: 0.09s, bounds: [])
-[PASS] check_decodePosition_len0() (paths: 2, time: 0.04s, bounds: [])
-[PASS] check_decodePosition_len128() (paths: 2, time: 0.02s, bounds: [])
-[PASS] check_decodePosition_len159() (paths: 2, time: 0.02s, bounds: [])
-[PASS] check_decodePosition_len160() (paths: 25, time: 0.40s, bounds: [])
-[PASS] check_decodePosition_len192() (paths: 25, time: 0.33s, bounds: [])
+[PASS] check_decodeOutcomeStatus_len95() (paths: 2, time: 0.01s, bounds: [])
+[PASS] check_decodeOutcomeStatus_len96() (paths: 5, time: 0.04s, bounds: [])
+[PASS] check_decodePosition_everyLengthUpTo256(uint16) (paths: 2748, time: 26.97s, bounds: [])
+[PASS] check_decodePosition_len0() (paths: 2, time: 0.01s, bounds: [])
+[PASS] check_decodePosition_len128() (paths: 2, time: 0.01s, bounds: [])
+[PASS] check_decodePosition_len159() (paths: 2, time: 0.01s, bounds: [])
+[PASS] check_decodePosition_len160() (paths: 25, time: 0.21s, bounds: [])
+[PASS] check_decodePosition_len192() (paths: 25, time: 0.23s, bounds: [])
+[PASS] check_decodeSpotBalance_everyLengthUpTo256(uint16) (paths: 1000, time: 8.87s, bounds: [])
 [PASS] check_decodeSpotBalance_len0() (paths: 2, time: 0.01s, bounds: [])
 [PASS] check_decodeSpotBalance_len128() (paths: 5, time: 0.04s, bounds: [])
 [PASS] check_decodeSpotBalance_len64() (paths: 2, time: 0.01s, bounds: [])
 [PASS] check_decodeSpotBalance_len95() (paths: 2, time: 0.01s, bounds: [])
-[PASS] check_decodeSpotBalance_len96() (paths: 5, time: 0.04s, bounds: [])
+[PASS] check_decodeSpotBalance_len96() (paths: 5, time: 0.07s, bounds: [])
+[PASS] check_decodeUint64_everyLengthUpTo256(uint16) (paths: 741, time: 4.68s, bounds: [])
 [PASS] check_decodeUint64_len0() (paths: 2, time: 0.01s, bounds: [])
 [PASS] check_decodeUint64_len31() (paths: 2, time: 0.01s, bounds: [])
 [PASS] check_decodeUint64_len32() (paths: 3, time: 0.02s, bounds: [])
-[PASS] check_decodeUint64_len64() (paths: 3, time: 0.03s, bounds: [])
-[PASS] check_decodeUserVaultEquity_len0() (paths: 2, time: 0.02s, bounds: [])
-[PASS] check_decodeUserVaultEquity_len32() (paths: 2, time: 0.02s, bounds: [])
-[PASS] check_decodeUserVaultEquity_len63() (paths: 2, time: 0.02s, bounds: [])
-[PASS] check_decodeUserVaultEquity_len64() (paths: 4, time: 0.05s, bounds: [])
-[PASS] check_decodeUserVaultEquity_len96() (paths: 4, time: 0.06s, bounds: [])
-[PASS] check_documentedGasCost(uint32,uint32) (paths: 4, time: 0.02s, bounds: [])
+[PASS] check_decodeUint64_len64() (paths: 3, time: 0.02s, bounds: [])
+[PASS] check_decodeUserVaultEquity_everyLengthUpTo256(uint16) (paths: 902, time: 6.89s, bounds: [])
+[PASS] check_decodeUserVaultEquity_len0() (paths: 2, time: 0.01s, bounds: [])
+[PASS] check_decodeUserVaultEquity_len32() (paths: 2, time: 0.01s, bounds: [])
+[PASS] check_decodeUserVaultEquity_len63() (paths: 2, time: 0.01s, bounds: [])
+[PASS] check_decodeUserVaultEquity_len64() (paths: 4, time: 0.03s, bounds: [])
+[PASS] check_decodeUserVaultEquity_len96() (paths: 4, time: 0.03s, bounds: [])
+[PASS] check_documentedGasCost(uint32,uint32) (paths: 4, time: 0.03s, bounds: [])
 [PASS] check_precompileAddresses() (paths: 1, time: 0.00s, bounds: [])
-Symbolic test result: 55 passed; 0 failed; time: 3.10s
+Symbolic test result: 66 passed; 0 failed; time: 122.19s
 
 ## ShareMathLemmaSymTest
-date: 2026-12-14T18:55:53Z
+date: 2026-12-14T21:35:15Z
 tool: halmos 0.3.3
-command: halmos --contract ShareMathLemmaSymTest --function check_ --solver cvc5-int --solver-timeout-assertion 60s --no-status
+command: halmos --contract ShareMathLemmaSymTest --function check_ --solver cvc5-int --solver-timeout-assertion 60s --loop 20 --no-status
 exit status: 0
 Running 6 tests for test/symbolic/ShareMathSym.t.sol:ShareMathLemmaSymTest
-[PASS] check_evmQuotient_remainderBelowDivisor(uint256,uint256) (paths: 5, time: 0.19s, bounds: [])
-[PASS] check_factorsAreBelow128Bits(uint256,uint256,uint256) (paths: 4, time: 0.03s, bounds: [])
+[PASS] check_evmQuotient_remainderBelowDivisor(uint256,uint256) (paths: 5, time: 0.26s, bounds: [])
+[PASS] check_factorsAreBelow128Bits(uint256,uint256,uint256) (paths: 5, time: 0.03s, bounds: [])
 [PASS] check_mulDivDown_isQuotientOfProduct(uint256,uint256,uint256) (paths: 2, time: 0.01s, bounds: [])
-[PASS] check_mulDivDown_quotientTimesDivisorAtMostProduct(uint256,uint256,uint256) (paths: 3, time: 0.11s, bounds: [])
-[PASS] check_toAssets_isMulDivDown(uint256,uint256,uint256) (paths: 4, time: 0.02s, bounds: [])
-[PASS] check_toShares_isMulDivDown(uint256,uint256,uint256) (paths: 5, time: 0.03s, bounds: [])
-Symbolic test result: 6 passed; 0 failed; time: 0.41s
-
-## ShareMathOpenSym16Test
-date: 2026-12-14T19:03:37Z
-tool: halmos 0.3.3
-command: halmos --contract ShareMathOpenSym16Test --function check_ --solver cvc5-int --solver-timeout-assertion 60s --no-status
-exit status: 1
-Running 4 tests for test/symbolic/ShareMathSym.t.sol:ShareMathOpenSym16Test
-[TIMEOUT] check_deposit_doesNotDiluteHolders(uint256,uint256,uint256,uint256) (paths: 9, time: 60.33s, bounds: [])
-[TIMEOUT] check_deposit_lossBound(uint256,uint256,uint256) (paths: 10, time: 60.21s, bounds: [])
-[TIMEOUT] check_inflationAttack_neverProfits(uint256,uint256,uint256) (paths: 9, time: 60.23s, bounds: [])
-[TIMEOUT] check_redeem_doesNotDiluteHolders(uint256,uint256,uint256,uint256) (paths: 9, time: 60.32s, bounds: [])
-Symbolic test result: 0 passed; 4 failed; time: 241.11s
+[PASS] check_mulDivDown_quotientTimesDivisorAtMostProduct(uint256,uint256,uint256) (paths: 3, time: 0.13s, bounds: [])
+[PASS] check_toAssets_isMulDivDown(uint256,uint256,uint256) (paths: 4, time: 0.04s, bounds: [])
+[PASS] check_toShares_isMulDivDown(uint256,uint256,uint256) (paths: 5, time: 0.02s, bounds: [])
+Symbolic test result: 6 passed; 0 failed; time: 0.51s
 
 ## ShareMathRangeSymTest
-date: 2026-12-14T18:56:03Z
+date: 2026-12-14T21:35:23Z
 tool: halmos 0.3.3
-command: halmos --contract ShareMathRangeSymTest --function check_ --solver cvc5-int --solver-timeout-assertion 60s --no-status
+command: halmos --contract ShareMathRangeSymTest --function check_ --solver cvc5-int --solver-timeout-assertion 60s --loop 20 --no-status
 exit status: 0
 Running 3 tests for test/symbolic/ShareMathSym.t.sol:ShareMathRangeSymTest
 [PASS] check_maxAmountConstant() (paths: 1, time: 0.00s, bounds: [])
-[PASS] check_toAssets_revertsExactlyOutsideRange(uint256,uint256,uint256) (paths: 4, time: 0.02s, bounds: [])
-[PASS] check_toShares_revertsExactlyOutsideRange(uint256,uint256,uint256) (paths: 4, time: 0.05s, bounds: [])
-Symbolic test result: 3 passed; 0 failed; time: 0.09s
+[PASS] check_toAssets_revertsExactlyOutsideRange(uint256,uint256,uint256) (paths: 4, time: 0.03s, bounds: [])
+[PASS] check_toShares_revertsExactlyOutsideRange(uint256,uint256,uint256) (paths: 4, time: 0.02s, bounds: [])
+Symbolic test result: 3 passed; 0 failed; time: 0.06s
 
 ## ShareMathSym16Test
-date: 2026-12-14T18:56:43Z
+date: 2026-12-14T21:35:32Z
 tool: halmos 0.3.3
-command: halmos --contract ShareMathSym16Test --function check_ --solver cvc5-int --solver-timeout-assertion 60s --no-status
+command: halmos --contract ShareMathSym16Test --function check_ --solver cvc5-int --solver-timeout-assertion 60s --loop 20 --no-status
 exit status: 0
 Running 3 tests for test/symbolic/ShareMathSym.t.sol:ShareMathSym16Test
-[PASS] check_depositThenRedeem_neverProfits(uint256,uint256,uint256) (paths: 8, time: 0.28s, bounds: [])
-[PASS] check_redeem_neverExceedsProRata(uint256,uint256,uint256) (paths: 7, time: 0.19s, bounds: [])
-[PASS] check_virtualSharesConstant() (paths: 1, time: 0.00s, bounds: [])
-Symbolic test result: 3 passed; 0 failed; time: 0.48s
-
-## ShareMathSym32Test
-date: 2026-12-14T18:56:53Z
-tool: halmos 0.3.3
-command: halmos --contract ShareMathSym32Test --function check_ --solver cvc5-int --solver-timeout-assertion 60s --no-status
-exit status: 0
-Running 3 tests for test/symbolic/ShareMathSym.t.sol:ShareMathSym32Test
-[PASS] check_depositThenRedeem_neverProfits(uint256,uint256,uint256) (paths: 8, time: 0.29s, bounds: [])
+[PASS] check_depositThenRedeem_neverProfits(uint256,uint256,uint256) (paths: 8, time: 0.38s, bounds: [])
 [PASS] check_redeem_neverExceedsProRata(uint256,uint256,uint256) (paths: 7, time: 0.16s, bounds: [])
 [PASS] check_virtualSharesConstant() (paths: 1, time: 0.00s, bounds: [])
-Symbolic test result: 3 passed; 0 failed; time: 0.49s
+Symbolic test result: 3 passed; 0 failed; time: 0.56s
 
-## UnitsOpenSymTest
-date: 2026-12-14T19:25:03Z
+## ShareMathSym32Test
+date: 2026-12-14T21:35:41Z
 tool: halmos 0.3.3
-command: halmos --contract UnitsOpenSymTest --function check_ --solver cvc5-int --solver-timeout-assertion 30s --no-status
-exit status: 1
-Running 7 tests for test/symbolic/UnitsSym.t.sol:UnitsOpenSymTest
-[TIMEOUT] check_floorWirePx_fixesValidPrices(uint64,uint8,bool) (paths: 743, time: 239.18s, bounds: [])
-[TIMEOUT] check_floorWirePx_resultIsValid(uint64,uint8,bool) (paths: 846, time: 202.96s, bounds: [])
-[TIMEOUT] check_floorWirePx_resultPassesIsValid(uint64,uint8,bool) (paths: 1598, time: 237.86s, bounds: [])
-[TIMEOUT] check_floorWirePx_resultSatisfiesRulePerMagnitude(uint64,uint8,bool,uint8) (paths: 1261, time: 131.21s, bounds: [])
-[TIMEOUT] check_isValidWirePx_matchesDocumentedRule(uint64,uint8,bool) (paths: 549, time: 363.31s, bounds: [])
-[TIMEOUT] check_perpNotional_consistentWithWire(uint64,uint64,uint8) (paths: 36, time: 32.72s, bounds: [])
-[TIMEOUT] check_spotNotional_consistentWithWire(uint64,uint64,uint8) (paths: 39, time: 61.01s, bounds: [])
-Symbolic test result: 0 passed; 7 failed; time: 1268.28s
+command: halmos --contract ShareMathSym32Test --function check_ --solver cvc5-int --solver-timeout-assertion 60s --loop 20 --no-status
+exit status: 0
+Running 3 tests for test/symbolic/ShareMathSym.t.sol:ShareMathSym32Test
+[PASS] check_depositThenRedeem_neverProfits(uint256,uint256,uint256) (paths: 8, time: 0.31s, bounds: [])
+[PASS] check_redeem_neverExceedsProRata(uint256,uint256,uint256) (paths: 7, time: 0.22s, bounds: [])
+[PASS] check_virtualSharesConstant() (paths: 1, time: 0.00s, bounds: [])
+Symbolic test result: 3 passed; 0 failed; time: 0.55s
 
 ## UnitsSymTest
-date: 2026-12-14T18:59:22Z
+date: 2026-12-14T21:35:06Z
 tool: halmos 0.3.3
-command: halmos --contract UnitsSymTest --function check_ --solver cvc5-int --solver-timeout-assertion 60s --no-status
+command: halmos --contract UnitsSymTest --function check_ --solver cvc5-int --solver-timeout-assertion 60s --loop 20 --no-status
 exit status: 0
-Running 29 tests for test/symbolic/UnitsSym.t.sol:UnitsSymTest
-[PASS] check_coreEvmCore_roundTrip(uint64,int8) (paths: 77, time: 10.54s, bounds: [])
-[PASS] check_coreToEvmWei_exact(uint64,int8) (paths: 23, time: 0.25s, bounds: [])
-[PASS] check_coreToEvmWei_negativeExtra_decomposition(uint64,int8) (paths: 11, time: 0.34s, bounds: [])
-[PASS] check_evmCoreEvm_neverIncreases(uint256,int8) (paths: 96, time: 3.56s, bounds: [])
-[PASS] check_evmToCoreWei_decomposition(uint256,int8) (paths: 95, time: 3.11s, bounds: [])
-[PASS] check_evmToCoreWei_negativeExtra_exact(uint256,int8) (paths: 8, time: 0.07s, bounds: [])
-[PASS] check_evmToCoreWei_revertsOnlyWhenUnrepresentable(uint256,int8) (paths: 47, time: 0.58s, bounds: [])
-[PASS] check_floorWirePx_fixesPricesThatPassIsValid(uint64,uint8,bool) (paths: 833, time: 19.16s, bounds: [])
-[PASS] check_floorWirePx_neverRevertsForValidDecimals(uint64,uint8,bool) (paths: 478, time: 14.99s, bounds: [])
-[PASS] check_floorWirePx_roundsDownWithinIncrement(uint64,uint8,bool) (paths: 951, time: 34.18s, bounds: [])
-[PASS] check_floorWireSz_properties(uint64,uint8) (paths: 44, time: 1.85s, bounds: [])
-[PASS] check_isValidWirePx_matchesRulePerMagnitude(uint64,uint8,bool,uint8) (paths: 791, time: 18.19s, bounds: [])
-[PASS] check_isValidWirePx_rejectsZero(uint8,bool) (paths: 20, time: 0.13s, bounds: [])
-[PASS] check_lotsToWireSz_exact(uint64,uint8) (paths: 20, time: 0.31s, bounds: [])
-[PASS] check_lotsToWireSz_revertsOnlyWhenUnrepresentable(uint64,uint8) (paths: 20, time: 0.27s, bounds: [])
-[PASS] check_lotsToWireSz_roundTrip(uint64,uint8) (paths: 36, time: 1.61s, bounds: [])
-[PASS] check_perpPxToWire_exact(uint64,uint8) (paths: 23, time: 0.38s, bounds: [])
-[PASS] check_perpPxToWire_revertsOnlyWhenUnrepresentable(uint64,uint8) (paths: 17, time: 0.24s, bounds: [])
-[PASS] check_perpPx_roundTrip(uint64,uint8) (paths: 37, time: 3.41s, bounds: [])
+Running 33 tests for test/symbolic/UnitsSym.t.sol:UnitsSymTest
+[PASS] check_coreEvmCore_roundTrip(uint64,int8) (paths: 77, time: 2.48s, bounds: [])
+[PASS] check_coreToEvmWei_exact(uint64,int8) (paths: 23, time: 0.52s, bounds: [])
+[PASS] check_coreToEvmWei_negativeExtra_decomposition(uint64,int8) (paths: 11, time: 0.38s, bounds: [])
+[PASS] check_evmCoreEvm_neverIncreases(uint256,int8) (paths: 96, time: 3.15s, bounds: [])
+[PASS] check_evmToCoreWei_decomposition(uint256,int8) (paths: 95, time: 2.81s, bounds: [])
+[PASS] check_evmToCoreWei_negativeExtra_exact(uint256,int8) (paths: 8, time: 0.09s, bounds: [])
+[PASS] check_evmToCoreWei_revertsOnlyWhenUnrepresentable(uint256,int8) (paths: 47, time: 0.69s, bounds: [])
+[PASS] check_floorWirePx_fixesPricesThatPassIsValid(uint64,uint8,bool) (paths: 844, time: 16.61s, bounds: [])
+[PASS] check_floorWirePx_matchesFormulaPerMagnitude(uint64,uint8,bool,uint8) (paths: 466, time: 14.70s, bounds: [])
+[PASS] check_floorWirePx_neverRevertsForValidDecimals(uint64,uint8,bool) (paths: 461, time: 8.36s, bounds: [])
+[PASS] check_floorWirePx_roundsDownWithinIncrement(uint64,uint8,bool) (paths: 929, time: 24.84s, bounds: [])
+[PASS] check_floorWirePx_zero(uint8,bool) (paths: 20, time: 0.12s, bounds: [])
+[PASS] check_floorWireSz_properties(uint64,uint8) (paths: 44, time: 1.29s, bounds: [])
+[PASS] check_isValidWirePx_matchesRulePerMagnitude(uint64,uint8,bool,uint8) (paths: 791, time: 12.16s, bounds: [])
+[PASS] check_isValidWirePx_rejectsZero(uint8,bool) (paths: 20, time: 0.06s, bounds: [])
+[PASS] check_lotsToWireSz_exact(uint64,uint8) (paths: 20, time: 0.16s, bounds: [])
+[PASS] check_lotsToWireSz_revertsOnlyWhenUnrepresentable(uint64,uint8) (paths: 20, time: 0.19s, bounds: [])
+[PASS] check_lotsToWireSz_roundTrip(uint64,uint8) (paths: 36, time: 1.08s, bounds: [])
+[PASS] check_perpPxToWire_exact(uint64,uint8) (paths: 23, time: 0.46s, bounds: [])
+[PASS] check_perpPxToWire_revertsOnlyWhenUnrepresentable(uint64,uint8) (paths: 17, time: 0.25s, bounds: [])
+[PASS] check_perpPx_roundTrip(uint64,uint8) (paths: 33, time: 0.98s, bounds: [])
 [PASS] check_pow10_matchesTable(uint256) (paths: 20, time: 0.14s, bounds: [])
 [PASS] check_pow10_revertsAbove31(uint256) (paths: 2, time: 0.01s, bounds: [])
-[PASS] check_spotPxToWire_exact(uint64,uint8) (paths: 27, time: 0.59s, bounds: [])
-[PASS] check_spotPxToWire_revertsOnlyWhenUnrepresentable(uint64,uint8) (paths: 20, time: 0.29s, bounds: [])
-[PASS] check_spotPx_roundTrip(uint64,uint8) (paths: 44, time: 2.61s, bounds: [])
-[PASS] check_weiConversions_rejectOutOfRangeExtra(uint64,int8) (paths: 5, time: 0.04s, bounds: [])
-[PASS] check_wireSzToLotsDown_isFloor(uint64,uint8) (paths: 29, time: 1.74s, bounds: [])
-[PASS] check_wireSzToLotsExact_onlyAcceptsMultiples(uint64,uint8) (paths: 28, time: 0.91s, bounds: [])
-[PASS] check_wireToPerpPx_rounding(uint64,uint8) (paths: 70, time: 4.07s, bounds: [])
-[PASS] check_wireToSpotPx_rounding(uint64,uint8) (paths: 82, time: 4.79s, bounds: [])
-Symbolic test result: 29 passed; 0 failed; time: 128.42s
+[PASS] check_rawNotional_isProduct(uint64,uint64) (paths: 3, time: 0.01s, bounds: [])
+[PASS] check_spotPxToWire_exact(uint64,uint8) (paths: 27, time: 0.63s, bounds: [])
+[PASS] check_spotPxToWire_revertsOnlyWhenUnrepresentable(uint64,uint8) (paths: 20, time: 0.27s, bounds: [])
+[PASS] check_spotPx_roundTrip(uint64,uint8) (paths: 39, time: 2.41s, bounds: [])
+[PASS] check_weiConversions_rejectOutOfRangeExtra(uint64,int8) (paths: 5, time: 0.03s, bounds: [])
+[PASS] check_wireNotionalDown_isQuotientOfProduct(uint64,uint64) (paths: 3, time: 0.01s, bounds: [])
+[PASS] check_wireSzToLotsDown_isFloor(uint64,uint8) (paths: 28, time: 0.84s, bounds: [])
+[PASS] check_wireSzToLotsExact_onlyAcceptsMultiples(uint64,uint8) (paths: 28, time: 0.66s, bounds: [])
+[PASS] check_wireToPerpPx_rounding(uint64,uint8) (paths: 67, time: 2.97s, bounds: [])
+[PASS] check_wireToSpotPx_rounding(uint64,uint8) (paths: 80, time: 2.84s, bounds: [])
+Symbolic test result: 33 passed; 0 failed; time: 102.25s
 
 ## VaultSymTest
-date: 2026-12-14T18:56:33Z
+date: 2026-12-14T21:36:20Z
 tool: halmos 0.3.3
-command: halmos --contract VaultSymTest --function check_ --solver yices --solver-timeout-assertion 60s --no-status
+command: halmos --contract VaultSymTest --function check_ --solver bitwuzla --solver-timeout-assertion 60s --loop 20 --no-status
 exit status: 0
-Running 8 tests for test/symbolic/VaultSym.t.sol:VaultSymTest
-[PASS] check_deploy_effects(uint256) (paths: 17, time: 2.81s, bounds: [])
-[PASS] check_deposit_effects(uint256) (paths: 72, time: 6.88s, bounds: [])
-[PASS] check_donation_doesNotMovePrice(uint256,uint256) (paths: 8, time: 1.65s, bounds: [])
+Running 9 tests for test/symbolic/VaultSym.t.sol:VaultSymTest
+[PASS] check_deploy_effects(uint256) (paths: 15, time: 6.92s, bounds: [])
+[PASS] check_deposit_effects(uint256) (paths: 71, time: 7.44s, bounds: [])
+[PASS] check_donation_doesNotMovePrice(uint256,uint256) (paths: 8, time: 1.27s, bounds: [])
 [PASS] check_initialState() (paths: 1, time: 0.01s, bounds: [])
-[PASS] check_recall_effects(uint256) (paths: 18, time: 2.61s, bounds: [])
-[PASS] check_redeem_effects(uint256) (paths: 38, time: 3.80s, bounds: [])
-[PASS] check_report_effects(uint256) (paths: 4, time: 1.28s, bounds: [])
-[PASS] check_transfer_effects(uint256) (paths: 10, time: 1.50s, bounds: [])
-Symbolic test result: 8 passed; 0 failed; time: 20.58s
+[PASS] check_recall_effects(uint256) (paths: 16, time: 6.18s, bounds: [])
+[PASS] check_redeem_effects(uint256) (paths: 38, time: 5.17s, bounds: [])
+[PASS] check_redeem_toVault_effects(uint256) (paths: 22, time: 1.99s, bounds: [])
+[PASS] check_report_effects(uint256) (paths: 4, time: 0.68s, bounds: [])
+[PASS] check_transfer_effects(uint256) (paths: 10, time: 1.12s, bounds: [])
+Symbolic test result: 9 passed; 0 failed; time: 30.84s
 

@@ -1,14 +1,16 @@
 # hypercore-verified
 
 A small Solidity library for HyperEVM contracts that interact with HyperCore, in which the
-important properties are checked by symbolic execution ([Halmos](https://github.com/a16z/halmos))
-and not only by fuzzing.
+important properties are machine-checked and not only fuzzed: by symbolic execution of the
+compiled bytecode ([Halmos](https://github.com/a16z/halmos)) and, for the arithmetic that SMT
+solvers do not decide, by proofs in [Lean 4](https://lean-lang.org) with mathlib.
 
 > **Status.** This code has **not been audited**. It was written against the public Hyperliquid
 > documentation as read on 2026-12-15 and has never been used to send a transaction to a live
-> chain. "Proven" in this repository always means: a named Halmos check was run and passed on the
-> date and with the solver, timeout and bounds recorded in [`proofs/PROPERTIES.md`](proofs/PROPERTIES.md).
-> Several properties are **not** proven; they are listed in the same file and in
+> chain. "Proven" in this repository always means that a named Halmos check or a named Lean
+> theorem was run and passed on the date and with the tools recorded in
+> [`proofs/PROPERTIES.md`](proofs/PROPERTIES.md). Where a proof is a chain of the two tools, the
+> joint between them is stated. What is **not** proven is listed in the same file and in
 > [Limitations](#limitations).
 
 ## What is in the library
@@ -104,28 +106,50 @@ Things a caller must know (all from the documentation, see [`docs/SOURCES.md`](d
 
 The full table, with the tool, solver, bounds and outcome of each property, is
 [`proofs/PROPERTIES.md`](proofs/PROPERTIES.md). The raw result lines are in
-[`proofs/halmos-report.txt`](proofs/halmos-report.txt). Summary of the recorded run:
+[`proofs/halmos-report.txt`](proofs/halmos-report.txt) and
+[`proofs/lean-report.txt`](proofs/lean-report.txt). Summary of the recorded run:
 
-| Area | Proven with Halmos (recorded run) | Not proven |
-|------|-----------------------------------|------------|
-| Action codec | Byte layout, round trip and canonical decoding of all 16 actions; code values (53 checks). Dynamic string of action 9 for name lengths 0, 1, 31, 32, 33, 64, 65. | Other name lengths (fuzzed). Acceptance by HyperCore (never tested). |
-| Read decoders | Never revert; accept exactly well-formed responses; field-by-field decoding, at five response lengths per type; address constants (55 checks). | Other response lengths (fuzzed). Dynamic responses (unit tested). |
-| Asset ids | Formulas, ranges, injectivity, system address round trip (5 checks). | |
-| Unit conversions | Sizes, perp and spot prices, EVM and Core wei: exactness, no truncation or overflow, revert exactly when unrepresentable, rounding direction and error below one unit; `isValidWirePx` equals the documented tick rule stated per magnitude (29 checks). | That the result of `floorWirePx` is a valid price (fuzzed; the solver does not decide it). Notional consistency (fuzzed). |
-| Share arithmetic | Rounding favours the vault on deposit and on redemption, error below one unit, redemption at most pro-rata, over the full supported range (6 lemma checks plus one arithmetic step that is argued, not solved). Reverts exactly outside the range (3 checks). Deposit then redeem never profits, for assets below 2^32 and shares below 2^52 (bounded). | Inflation loss bound, first-depositor attack unprofitable, no dilution: 4 checks time out; fuzzed. |
-| Reference vault | Exact effect of deposit, redeem, transfer, report, deploy and recall on every accounting variable from an arbitrary solvent state; solvency preserved; donations do not move the price (8 inductive-step checks, plain ERC-20 mock). | Re-entrancy (unit tested with a hooked token). Whole-history invariants (invariant fuzzing; induction over the proven steps is an argument). |
+| Area | Proven | Not proven |
+|------|--------|------------|
+| Action codec | Halmos: byte layout, round trip and canonical decoding of all 16 actions; code values. Dynamic string of action 9 for every name length from 0 to 128 bytes. | Longer names (fuzzed). Acceptance by HyperCore (never tested). |
+| Read decoders | Halmos: never revert; accept exactly well-formed responses; field-by-field decoding, for every response length from 0 to 256 bytes; address constants. Variable-size readers: revert on a failed call and on every response shorter than 64 bytes; return the encoded value for well-formed responses with bounded string and array lengths. | Longer responses (fuzzed). Variable-size responses that are not valid ABI encodings (left to `abi.decode`). A successful response of `0x811` was never observed. |
+| Asset ids | Halmos: formulas, ranges, injectivity, system address round trip. | |
+| Unit conversions | Halmos: sizes, perp and spot prices, EVM and Core wei: exactness, no truncation or overflow, revert exactly when unrepresentable, rounding direction and error below one unit. Halmos + Lean: `isValidWirePx` equals the documented tick rule in its existential form; the result of `floorWirePx` is zero or a valid price; `floorWirePx` is idempotent; raw and wire notionals agree exactly. | Whether HyperCore uses the library's formula for negative `evmExtraWeiDecimals`. |
+| Share arithmetic | Halmos + Lean, over the full supported range: rounding favours the vault on deposit and on redemption with an error below one unit; redemption at most pro-rata; deposit then redeem never profits; inflation loss bound; first-depositor attack never profits; no dilution on deposit or on redemption. Halmos: reverts exactly outside the range. | |
+| Reference vault | Halmos: exact effect of deposit, redeem, transfer, report, deploy and recall on every accounting variable from an arbitrary solvent state; solvency preserved; donations do not move the price (plain ERC-20 mock). Lean, for a model of those steps: supply equals the sum of balances, solvency, caps, in every reachable state. | Re-entrancy (unit tested with a hooked token). The link between the Lean model and the contract is by reading, not by a tool. |
 
-Recorded run (Halmos 0.3.3, 2026-12-15): **165 checks passed, 0 counterexamples** in the required
-set; **11 further checks were run and not decided** (solver timeout) and are not counted as
-proofs. Mutation checks: 25 defects introduced, 23 detected, 1 detected only with a second
-solver, **1 not detected** (it exposed the `floorWirePx` gap listed above).
+Recorded run, 2026-12-15:
+
+- Halmos 0.3.3: **@@HALMOS_TOTAL@@ checks passed, 0 counterexamples, 0 timeouts** (`bash proofs/run.sh`).
+- Lean 4.36.0 with mathlib v4.36.0: **30 theorems, no `sorry`, axioms limited to `propext`,
+  `Classical.choice`, `Quot.sound`** (`lean/scripts/check.sh`, local build mode; `lake build` was
+  not run, see below).
+- Mutation checks: @@MUTATION_SUMMARY@@
+- `forge test`: 121 tests passed, 0 failed.
+
+How the two tools combine, for the properties marked "Halmos + Lean":
+
+1. A Halmos **bridge check** proves on the compiled bytecode that a library function returns a
+   stated formula in EVM word arithmetic, for every input in the supported range. Bridge checks:
+   `check_mulDivDown_isQuotientOfProduct`, `check_toShares_isMulDivDown`,
+   `check_toAssets_isMulDivDown`, `check_virtualSharesConstant`, `check_maxAmountConstant`
+   (share arithmetic); `check_isValidWirePx_matchesRulePerMagnitude`,
+   `check_isValidWirePx_rejectsZero`, `check_floorWirePx_matchesFormulaPerMagnitude`,
+   `check_floorWirePx_zero` (tick rule); `check_wireNotionalDown_isQuotientOfProduct`,
+   `check_rawNotional_isProduct`, `check_lotsToWireSz_exact`, `check_perpPxToWire_exact`,
+   `check_spotPxToWire_exact` (notional).
+2. A Lean theorem proves that the EVM-word formula equals the exact formula over the natural
+   numbers in the supported range (nothing wraps), and that the exact formula has the property.
+3. The joint: the formula in the Solidity assertion and the Lean definition are the same formula.
+   **This is established by reading the two texts; no tool checks it.** Mutation checks confirm
+   that each bridge check fails when the library function is changed.
 
 Three kinds of evidence are kept apart throughout:
 
 - **Halmos, passed**: symbolic execution of the compiled bytecode over all inputs in the stated
   domain, every assertion query answered "no counterexample" by the solver.
-- **Halmos, not decided**: the check exists and was run, the solver hit its timeout. These are not
-  proofs and are not counted as such. They are in the `*Open*` test contracts.
+- **Lean, checked**: the theorem is accepted by the Lean kernel; `lean/scripts/check.sh` rejects
+  `sorry`, `admit`, `native_decide` and new axioms.
 - **Fuzzed / unit tested only**: Foundry tests (`forge test`), including invariant tests of the
   vault.
 
@@ -173,15 +197,14 @@ Halmos 0.3.3:
 
 ```sh
 uv tool install halmos==0.3.3      # or: pip install halmos==0.3.3
-bash proofs/run.sh                 # required set: every check is expected to pass
-bash proofs/run.sh --open          # the checks that are not decided (expected: timeouts)
+bash proofs/run.sh                 # every check is expected to pass
 python proofs/mutation_check.py    # mutation checks (modifies and restores files under src/)
 ```
 
-`proofs/run.sh` uses the `cvc5-int` solver configuration of Halmos for the arithmetic checks
-(Halmos downloads the cvc5 binary on first use when `HALMOS_ALLOW_DOWNLOAD=1`, which the script
-sets) and Yices, the Halmos default, for the vault contract. The solver for each test contract is
-stated in the script and in the report.
+`proofs/run.sh` uses the `cvc5-int` solver configuration of Halmos for the arithmetic checks and
+Bitwuzla for the vault contract (Halmos downloads both binaries on first use when
+`HALMOS_ALLOW_DOWNLOAD=1`, which the script sets). The solver for each test contract is stated in
+the script and in the report.
 
 On Windows without a C compiler, `halmos` fails to install because its dependency `safe-pysha3`
 has no binary wheel. `tools/windows-sha3-shim` is a pure-Python stand-in that was used for the
@@ -192,8 +215,23 @@ echo "safe-pysha3 @ file:///ABSOLUTE/PATH/TO/tools/windows-sha3-shim" > override
 uv tool install halmos==0.3.3 --overrides overrides.txt
 ```
 
+Lean (toolchain and mathlib tag are pinned in `lean/lean-toolchain` and `lean/lakefile.toml`):
+
+```sh
+bash lean/scripts/check.sh         # lake build (fetches mathlib v4.36.0), then the checks
+```
+
+The script builds the four Lean files, fails if `sorry`, `admit`, `native_decide` or an `axiom`
+declaration occurs in them, and prints `#print axioms` for every public theorem, failing if any
+depends on an axiom other than `propext`, `Classical.choice` and `Quot.sound`. **The recorded
+result was not produced by `lake build`.** It was produced in the script's local mode,
+`HV_MATHLIB_FROM=<project> bash lean/scripts/check.sh`, which compiles each file with `lean`
+directly against an existing mathlib build of the same tag in another project on the same
+machine, because the machine lacked the disk space to build mathlib a second time. The `lake`
+route has not been exercised.
+
 The continuous-integration workflow in `.github/workflows/ci.yml` runs `forge fmt --check`,
-`forge build`, `forge test` and `proofs/run.sh`. It has **not been executed**: the repository has
+`forge build`, `forge test`, `proofs/run.sh` and `lean/scripts/check.sh`. It has **not been executed**: the repository has
 no remote. The recorded results come from a local Windows machine.
 
 ## Items that could not be confirmed
@@ -209,10 +247,13 @@ Confirmed from the documentation but not observed in operation:
 
 - No action was ever submitted to HyperCore. "Confirmed" for an action means its encoding matches
   the documented table, not that HyperCore was seen to accept it.
-- All 21 precompile addresses answered a read-only call on mainnet. For `0x811`
-  (`borrowLendUserState`) the probed arguments returned an error, so its response layout is taken
-  from the reference file only.
-- Testnet was not probed.
+- All 21 precompile addresses answered a read-only call on mainnet. `0x811`
+  (`borrowLendUserState`) answered every probe with an error: 30 argument encodings on mainnet
+  and 13 on testnet, including tokens for which `0x812` returns a reserve state. No successful
+  response was observed, so its response layout is taken from the reference file only.
+- Testnet was probed read-only on 2026-12-15: CoreWriter bytecode is present and `0x800` to
+  `0x814` respond, except `0x802` (error for the probed arguments) and `0x811`. Details are in
+  `docs/SOURCES.md`.
 
 The library deliberately encodes no scale for USD-denominated fields (`usd`, `ntl`,
 `withdrawable`, `accountValue`, and so on) or for `Position.szi`, `SpotBalance.total` and
@@ -224,16 +265,17 @@ The library deliberately encodes no scale for USD-denominated fields (`usd`, `nt
 - **The interface can change.** HyperCore has added actions and precompiles over time. The library
   reflects the documentation on 2026-12-15. Action 14 does not exist in the documented table and
   is not implemented.
-- **Proofs are about the compiled EVM bytecode under Halmos' model of the EVM**, with the solver,
-  timeout and bounds stated per property. They do not cover HyperCore's behaviour, the compiler, or
-  gas.
-- **Not everything is proven.** In particular, for the reference vault the inflation loss bound,
-  the unprofitability of the first-depositor attack and the no-dilution properties are fuzzed and
-  were checked by an external brute-force computation, but the solver did not decide them.
-  `isValidWirePx` is proven against a per-magnitude statement of the tick rule; that the result of
-  `floorWirePx` is a valid price is only fuzzed, and a mutation check confirmed that the proven
-  `floorWirePx` properties alone would not detect a `floorWirePx` that does nothing. See
-  `proofs/PROPERTIES.md` and `docs/REVIEW.md`.
+- **What the proofs are about.** Halmos results concern the compiled EVM bytecode under Halmos'
+  model of the EVM, with the solver, timeout and bounds stated per property. Lean results concern
+  formulas over the natural numbers and a transition-system model of the vault. The Halmos bridge
+  checks connect code to formula; the identity of the formula on both sides, and the
+  correspondence between the vault model and the contract, are established by reading. Nothing
+  covers HyperCore's behaviour, the compiler, or gas.
+- **Not everything is proven.** No action was ever submitted to HyperCore. A successful response
+  of `0x811` was never observed. Dynamic data is proven up to stated lengths only (names up to 128
+  bytes, fixed-size responses up to 256 bytes, bounded strings and arrays in variable-size
+  responses). Re-entrancy protection is tested, not proven. The CI workflow and `lake build` have
+  never run. The full list is the section "Still not proven" of `proofs/PROPERTIES.md`.
 - **The vault is a reference.** The manager is fully trusted: it reports the external value and
   receives deployed assets. The proofs concern the accounting given a report, not the truth of the
   report. Redemptions are paid from idle assets only. Fee-on-transfer and rebasing tokens are not
@@ -260,7 +302,8 @@ src/                 library, reference vault, example
 test/unit/           unit and fuzz tests (precompiles mocked with vm.etch / vm.mockCall, no fork)
 test/fuzz/           fuzz tests of the share arithmetic, invariant tests of the vault
 test/symbolic/       Halmos checks (functions named check_*)
-proofs/              run scripts, Halmos report, properties table, mutation report
+lean/                Lean 4 proofs (share arithmetic, tick rule, notional, vault invariants)
+proofs/              run scripts, Halmos and Lean reports, properties table, mutation report
 docs/SOURCES.md      every source, with URL and date
 docs/REVIEW.md       review findings and the changes they led to
 tools/               Windows install shim for Halmos
@@ -268,4 +311,5 @@ tools/               Windows install shim for Halmos
 
 ## License and citation
 
-MIT, see `LICENSE`. Citation metadata is in `CITATION.cff` (the author fields are placeholders).
+MIT, see `LICENSE`. Copyright (c) 2026 Patrick S J Loughran. Citation metadata is in
+`CITATION.cff` (the repository URL there is a placeholder until the repository is published).

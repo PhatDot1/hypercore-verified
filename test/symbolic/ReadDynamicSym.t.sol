@@ -128,6 +128,49 @@ contract ReadDynamicSymTest is SymTest, Test {
         }
     }
 
+    // A reverting path is not reported by Halmos. Each reader call below therefore goes through
+    // try/catch and asserts false when the reader reverts, so these checks cannot pass vacuously.
+
+    function _perpAssetInfo(uint32 arg) internal view returns (R.PerpAssetInfo memory v) {
+        try this.ext_perpAssetInfo(arg) returns (R.PerpAssetInfo memory got) {
+            v = got;
+        } catch {
+            assert(false);
+        }
+    }
+
+    function _spotInfo(uint32 arg) internal view returns (R.SpotInfo memory v) {
+        try this.ext_spotInfo(arg) returns (R.SpotInfo memory got) {
+            v = got;
+        } catch {
+            assert(false);
+        }
+    }
+
+    function _tokenInfoOrFail(uint32 arg) internal view returns (R.TokenInfo memory v) {
+        try this.ext_tokenInfo(arg) returns (R.TokenInfo memory got) {
+            v = got;
+        } catch {
+            assert(false);
+        }
+    }
+
+    function _tokenSupply(uint32 arg) internal view returns (R.TokenSupply memory v) {
+        try this.ext_tokenSupply(arg) returns (R.TokenSupply memory got) {
+            v = got;
+        } catch {
+            assert(false);
+        }
+    }
+
+    function _delegations(address user) internal view returns (R.Delegation[] memory v) {
+        try this.ext_delegations(user) returns (R.Delegation[] memory got) {
+            v = got;
+        } catch {
+            assert(false);
+        }
+    }
+
     /// @dev Coin name of every length from 0 to 40 bytes.
     function check_perpAssetInfo_returnsEncodedValue(uint8 len, uint32 arg) public {
         for (uint256 l = 0; l <= 40; l++) {
@@ -139,7 +182,7 @@ contract ReadDynamicSymTest is SymTest, Test {
                 v.maxLeverage = uint8(svm.createUint(8, "maxLeverage"));
                 v.onlyIsolated = svm.createBool("onlyIsolated");
                 _install(R.PERP_ASSET_INFO, false, abi.encode(v));
-                R.PerpAssetInfo memory got = this.ext_perpAssetInfo(arg);
+                R.PerpAssetInfo memory got = _perpAssetInfo(arg);
                 _sameBytes(bytes(got.coin), bytes(v.coin));
                 assert(got.marginTableId == v.marginTableId && got.szDecimals == v.szDecimals);
                 assert(got.maxLeverage == v.maxLeverage && got.onlyIsolated == v.onlyIsolated);
@@ -157,7 +200,7 @@ contract ReadDynamicSymTest is SymTest, Test {
                 v.tokens[0] = uint64(svm.createUint(64, "token0"));
                 v.tokens[1] = uint64(svm.createUint(64, "token1"));
                 _install(R.SPOT_INFO, false, abi.encode(v));
-                R.SpotInfo memory got = this.ext_spotInfo(arg);
+                R.SpotInfo memory got = _spotInfo(arg);
                 _sameBytes(bytes(got.name), bytes(v.name));
                 assert(got.tokens[0] == v.tokens[0] && got.tokens[1] == v.tokens[1]);
                 return;
@@ -193,7 +236,7 @@ contract ReadDynamicSymTest is SymTest, Test {
         v.weiDecimals = uint8(svm.createUint(8, "weiDecimals"));
         v.evmExtraWeiDecimals = int8(int256(svm.createInt(8, "extra")));
         _install(R.TOKEN_INFO, false, abi.encode(v));
-        R.TokenInfo memory got = this.ext_tokenInfo(arg);
+        R.TokenInfo memory got = _tokenInfoOrFail(arg);
         _sameBytes(bytes(got.name), bytes(v.name));
         assert(got.spots.length == n);
         for (uint256 i = 0; i < n; i++) {
@@ -220,7 +263,7 @@ contract ReadDynamicSymTest is SymTest, Test {
                     v.nonCirculatingUserBalances[i].balance = uint64(svm.createUint(64, "balance"));
                 }
                 _install(R.TOKEN_SUPPLY, false, abi.encode(v));
-                R.TokenSupply memory got = this.ext_tokenSupply(arg);
+                R.TokenSupply memory got = _tokenSupply(arg);
                 assert(got.maxSupply == v.maxSupply && got.totalSupply == v.totalSupply);
                 assert(got.circulatingSupply == v.circulatingSupply);
                 assert(got.futureEmissions == v.futureEmissions);
@@ -247,7 +290,7 @@ contract ReadDynamicSymTest is SymTest, Test {
                     v[i].lockedUntilTimestamp = uint64(svm.createUint(64, "lockedUntil"));
                 }
                 _install(R.DELEGATIONS, false, abi.encode(v));
-                R.Delegation[] memory got = this.ext_delegations(user);
+                R.Delegation[] memory got = _delegations(user);
                 assert(got.length == n);
                 for (uint256 i = 0; i < n; i++) {
                     assert(got[i].validator == v[i].validator && got[i].amount == v[i].amount);

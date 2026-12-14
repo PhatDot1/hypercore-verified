@@ -1,0 +1,14 @@
+## ReadDynamicSymTest
+date: 2026-12-14T21:28:00Z
+tool: halmos 0.3.3
+command: halmos --contract ReadDynamicSymTest --function check_ --solver cvc5-int --solver-timeout-assertion 60s --loop 300 --no-status
+exit status: 0
+Running 7 tests for test/symbolic/ReadDynamicSym.t.sol:ReadDynamicSymTest
+[PASS] check_delegations_returnsEncodedValue(uint8,address) (paths: 8, time: 0.72s, bounds: [])
+[PASS] check_dynamicReaders_revertOnFailedCall(uint8,uint32) (paths: 7, time: 0.16s, bounds: [])
+[PASS] check_dynamicReaders_revertOnShortResponse(uint8,uint32,uint8) (paths: 324, time: 9.99s, bounds: [])
+[PASS] check_perpAssetInfo_returnsEncodedValue(uint8,uint32) (paths: 44, time: 2.51s, bounds: [])
+[PASS] check_spotInfo_returnsEncodedValue(uint8,uint32) (paths: 44, time: 2.07s, bounds: [])
+[PASS] check_tokenInfo_returnsEncodedValue(uint8,uint8,uint32) (paths: 143, time: 11.92s, bounds: [])
+[PASS] check_tokenSupply_returnsEncodedValue(uint8,uint32) (paths: 8, time: 0.30s, bounds: [])
+Symbolic test result: 7 passed; 0 failed; time: 27.71s

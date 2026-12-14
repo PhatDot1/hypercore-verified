@@ -5,6 +5,10 @@ This document records a deliberately adversarial review of the repository, carri
 (and tools) that wrote the code also reviewed it. Four readings were made, each from a different
 point of view. Each section lists what was checked, what was found, and what was changed.
 
+Sections 1 to 4 describe the first pass. A second pass on the same day closed the items that the
+first pass had left as "not decided", "argument" or "bounded"; it is section 5. Where a finding of
+the first pass was later resolved, the row says so under "Later".
+
 ## 1. Formal-methods reading
 
 Question: is every property that the repository calls "proven" actually discharged by the solver
@@ -14,18 +18,21 @@ on the machine used for the report, with no vacuous pass, and are bounds and tim
 
 | # | Finding | Action |
 |---|---------|--------|
-| F1 | Six of the bounded share-arithmetic checks did not finish within the solver timeout (cvc5 in integer mode; Yices and Bitwuzla were also tried on the rounding checks): the rounding check of each of the two conversions, the loss bound, the inflation attack, and the two no-dilution checks. An earlier draft of the properties table would have listed them with the others. | The rounding checks were replaced by a decomposition that the solver decides over the **full** supported range (`ShareMathLemmaSymTest`, steps L1 to L4 in `proofs/PROPERTIES.md`), with one remaining step (L5, a bounded product does not wrap) stated as an arithmetic argument because no solver decided it. The other four checks were moved to `ShareMathOpenSym16Test`, are reported as **not decided**, and are excluded from every count of proven properties. `ShareMath` gained a `mulDivDown` function so that the lemmas refer to library code. |
+| F1 | Six of the bounded share-arithmetic checks did not finish within the solver timeout (cvc5 in integer mode; Yices and Bitwuzla were also tried on the rounding checks): the rounding check of each of the two conversions, the loss bound, the inflation attack, and the two no-dilution checks. An earlier draft of the properties table would have listed them with the others. | The rounding checks were replaced by a decomposition that the solver decides over the **full** supported range (`ShareMathLemmaSymTest`, steps L1 to L4 in `proofs/PROPERTIES.md`), with one remaining step (L5, a bounded product does not wrap) stated as an arithmetic argument because no solver decided it. The other four checks were moved to `ShareMathOpenSym16Test`, are reported as **not decided**, and are excluded from every count of proven properties. `ShareMath` gained a `mulDivDown` function so that the lemmas refer to library code. **Later:** L5 and the four properties are proven in Lean (section 5); the four undecided checks were removed. |
 | F2 | The bound of the multi-step share checks hid the interesting case. All amounts were limited to 16 (or 32) bits, while the library uses 10^6 (about 2^20) virtual shares. With a share supply below 2^16 the virtual shares always dominate, so states in which real depositors hold most of the supply were outside the bound. | Share amounts are now bounded 20 bits above asset amounts (2^36 and 2^52). The two decided multi-step checks pass with the wider bound. |
 | F3 | A deliberately false variant of a share-arithmetic property ("deposit then redeem returns exactly the deposit") was given to the solver as a probe. It timed out instead of producing a counterexample, while another false variant ("returns strictly less") failed immediately with a counterexample. So for this class of query a timeout carries no information in either direction. | Stated in `proofs/PROPERTIES.md`: "not decided" is neither a proof nor evidence of a defect. |
-| F4 | The vault step checks constrain only executions in which the operation succeeds. If an assumption made every execution revert, they would pass vacuously. | Covered by mutation checks (below): a defect placed on the success path of deposit, redeem, report, deploy and the donation check is found, which shows the success path is explored. The assumptions are listed in `proofs/PROPERTIES.md` section 6. None of them is contradictory: `caller` is not the vault or the token, `receiver` is not the vault, a third account is distinct from both, and `idleAssets <= balance`. |
+| F4 | The vault step checks constrain only executions in which the operation succeeds. If an assumption made every execution revert, they would pass vacuously. | Covered by mutation checks (below): a defect placed on the success path of deposit, redeem, report, deploy and the donation check is found, which shows the success path is explored. The assumptions are listed in `proofs/PROPERTIES.md` section 6. None of them is contradictory: `caller` is not the vault or the token, `receiver` is not the vault (this assumption was removed later, section 5, S4), a third account is distinct from both, and `idleAssets <= balance`. |
 | F5 | The loop bound (`loop = 20` in `halmos.toml`) must not cut off executions. | The only loop with a symbolic condition in the library, `CoreUnits._fiveFigureUnit`, multiplies a limit by ten from 10^5 while the `uint64` argument is not below it; 2^64 is below 10^20, so it runs at most 15 times. Loops in test helpers have concrete bounds. Halmos reported no bound in any result line (`bounds: []`). |
-| F6 | Three tick-rule checks written against the existential form of the rule ("p = m * 10^k for some k with m below 10^5") did not finish; one ran for 346 seconds. | They were moved to `UnitsOpenSymTest` and reported as not decided. A per-magnitude statement of the same rule, with the magnitude index as an extra symbolic input, is decided and is what the table calls proven. That the *result* of `floorWirePx` is a valid price is **not decided** in either form; the README says so. An idempotence check that produced 1841 paths and timed out was removed during development; idempotence is no longer claimed as proven. |
-| F7 | Two notional-consistency checks (a product of two unknowns) time out. | Moved to `UnitsOpenSymTest`; a fuzz test was added (`testFuzz_notional_consistentWithWire`). |
-| F8 | The vault checks timed out with the solver used for everything else (including a plain share transfer), and passed in seconds with the Halmos default solver. A single-solver run would have reported four vault properties as timeouts, or, worse, a report assembled from different ad hoc runs would not be reproducible. | `proofs/run.sh` fixes the solver per test contract and records the exact command in the report. |
-| F9 | Dynamic data. The add-API-wallet checks cover name lengths 0, 1, 31, 32, 33, 64 and 65 only, canonical-decoding checks cover the exact length of each action only, and the read-decoder checks cover five response lengths per type. | Already stated in the test files; now stated per row in `proofs/PROPERTIES.md`. Other lengths are fuzzed. |
-| F10 | "Supply equals the sum of balances" and other whole-history statements are not single solver results: the solver proves each step, the induction is an argument. | Labelled as such in `proofs/PROPERTIES.md`. |
+| F6 | Three tick-rule checks written against the existential form of the rule ("p = m * 10^k for some k with m below 10^5") did not finish; one ran for 346 seconds. | They were moved to `UnitsOpenSymTest` and reported as not decided. A per-magnitude statement of the same rule, with the magnitude index as an extra symbolic input, is decided and is what the table calls proven. That the *result* of `floorWirePx` is a valid price is **not decided** in either form; the README says so. An idempotence check that produced 1841 paths and timed out was removed during development; idempotence is no longer claimed as proven. **Later:** validity of the result, idempotence and the existential form are proven with Halmos + Lean (section 5); `UnitsOpenSymTest` was removed. |
+| F7 | Two notional-consistency checks (a product of two unknowns) time out. | Moved to `UnitsOpenSymTest`; a fuzz test was added (`testFuzz_notional_consistentWithWire`). **Later:** proven with Halmos + Lean (section 5). |
+| F8 | The vault checks timed out with the solver used for everything else (including a plain share transfer), and passed in seconds with the Halmos default solver. A single-solver run would have reported four vault properties as timeouts, or, worse, a report assembled from different ad hoc runs would not be reproducible. | `proofs/run.sh` fixes the solver per test contract and records the exact command in the report. **Later:** the vault solver was changed from Yices to Bitwuzla (section 5, S4). |
+| F9 | Dynamic data. The add-API-wallet checks cover name lengths 0, 1, 31, 32, 33, 64 and 65 only, canonical-decoding checks cover the exact length of each action only, and the read-decoder checks cover five response lengths per type. | Already stated in the test files; now stated per row in `proofs/PROPERTIES.md`. Other lengths are fuzzed. **Later:** extended to every name length up to 128 and every response length up to 256 (section 5); still bounded. |
+| F10 | "Supply equals the sum of balances" and other whole-history statements are not single solver results: the solver proves each step, the induction is an argument. | Labelled as such in `proofs/PROPERTIES.md`. **Later:** the induction is a Lean theorem over a model of the steps (section 5). |
 
-### Mutation checks
+### Mutation checks (first pass)
+
+The table below is the state after the first pass. The current list and outcomes, including the
+mutants added in the second pass, are in section 5 and in `proofs/mutation-report.txt`.
 
 For each headline property one or more defects were introduced into the library, the
 corresponding Halmos check was run, and the source was restored. The check must fail. The script
@@ -67,8 +74,9 @@ increment", "leaves valid prices unchanged", "never reverts"). Those three state
 that the result is a valid price. The statements that do say it are the ones the solver does not
 decide (`UnitsOpenSymTest`). The Foundry tests do catch this defect: with it applied,
 `test_floorWirePx_examples` and `testFuzz_floorWirePx_isGreatestValidBelow` fail. Consequence for
-the claims: "`floorWirePx` returns a valid price" is **tested, not proven**, and the README and
-`proofs/PROPERTIES.md` say so.
+the claims at that time: "`floorWirePx` returns a valid price" was tested, not proven. **Later:**
+the bridge check `check_floorWirePx_matchesFormulaPerMagnitude` was added; it kills this mutant
+(section 5), and validity of the result is proven in Lean from the bridged formula.
 
 **M2.** The defect "quotient rounds up" was not found by cvc5 in integer mode within 60 seconds
 (the query has a counterexample, the solver did not produce it) and was found by Yices
@@ -105,8 +113,8 @@ the ones recorded in `docs/SOURCES.md`. Then:
 | P2 | All structs are textually identical to the reference file, except that the reference wraps two single values in structs (`Withdrawable { uint64 }`, `CoreUserExists { bool }`) and the library returns the bare value. The ABI encoding of a struct with one static field is that field, so the decoding is the same. | None needed; noted here. |
 | P3 | All 21 addresses and all argument encodings match, including the order `(perp_dex_index, user)` of the account margin summary and the `uint16` perp index of `position` versus `uint32` of `position2`. | None needed. |
 | P4 | The notes column of the table (builder fee rate in tenths of a basis point, empty API wallet name, sub-account source, zero amount meaning "maximal", unused outcome fields, amount a multiple of the outcome size) was compared with the NatSpec of the encoders. | All are reflected. None needed. |
-| P5 | `0x811` (borrow-lend user state) answered the probe with an error for the arguments tried, so no successful response was observed. Its layout is confirmed from the reference file only. | Already in `docs/SOURCES.md`; repeated in the README. |
-| P6 | Nothing was observed in operation: no action was submitted, testnet was not probed, and the unit of USD-denominated fields is not given by the sources. | Stated in the README under "Items that could not be confirmed". The two negative-decimals conversions remain `@custom:unverified`. |
+| P5 | `0x811` (borrow-lend user state) answered the probe with an error for the arguments tried, so no successful response was observed. Its layout is confirmed from the reference file only. | Already in `docs/SOURCES.md`; repeated in the README. **Later:** probed again with 30 argument encodings on mainnet and 13 on testnet; every one returned an error (section 5, S6). |
+| P6 | Nothing was observed in operation: no action was submitted, testnet was not probed (it was probed read-only later, section 5, S6), and the unit of USD-denominated fields is not given by the sources. | Stated in the README under "Items that could not be confirmed". The two negative-decimals conversions remain `@custom:unverified`. |
 
 ## 3. Vault security reading
 
@@ -117,10 +125,10 @@ Question: how would an attacker, or an unlucky sequence of events, take value fr
 |---|-------|------------|--------------------|
 | V1 | Asset address without code | **Defect found.** A call to an address without code succeeds with empty return data, which `_callAsset` accepts (to support tokens that return nothing). A vault deployed with such an asset would mint shares for free. | **Fixed**: the constructor now reverts with `AssetNotContract`. Unit test `test_constructor_rejectsAssetWithoutCode`. |
 | V2 | First-depositor inflation by donation | Excluded. The vault accounts for its assets internally; tokens sent to it do not change `totalAssets()` or any preview. | Proven (Halmos): `check_donation_doesNotMovePrice`. |
-| V3 | First-depositor inflation by other means | Without the manager, total assets rise only through deposits, which mint shares at the current price. With an inflated report (manager error or collusion) the virtual shares bound a depositor's immediate loss to less than `(A + 1) / 10^6 + 2` units, and the attacker cannot recover more than it put in. | **Not proven**: both statements are fuzzed (`test/fuzz/ShareMathFuzz.t.sol`) and unit tested; the Halmos checks are not decided (`ShareMathOpenSym16Test`). |
-| V4 | Rounding direction | Deposits round the minted shares down, redemptions round the paid assets down. There are no exact-output functions (`mint`, `withdraw`), which is where rounding up would be required, so there is no third path. | Proven (Halmos) with one arithmetic argument: `proofs/PROPERTIES.md` section 5.1. |
-| V5 | Withdrawal above pro-rata | Excluded: `out * S <= s * A`. | Same section; bounded direct check `check_redeem_neverExceedsProRata`. |
-| V6 | Deposit then immediate redemption for profit | Excluded within the stated bounds. | Proven (Halmos) for assets below 2^32 and shares below 2^52; fuzzed over the full range. |
+| V3 | First-depositor inflation by other means | Without the manager, total assets rise only through deposits, which mint shares at the current price. With an inflated report (manager error or collusion) the virtual shares bound a depositor's immediate loss to less than `(A + 1) / 10^6 + 2` units, and the attacker cannot recover more than it put in. | First pass: not proven (fuzzed; Halmos checks not decided). **Later: proven** with Halmos + Lean, `deposit_loss_bound` and `inflation_attack_never_profits` (`proofs/PROPERTIES.md` section 5.2). |
+| V4 | Rounding direction | Deposits round the minted shares down, redemptions round the paid assets down. There are no exact-output functions (`mint`, `withdraw`), which is where rounding up would be required, so there is no third path. | Proven (Halmos + Lean): `proofs/PROPERTIES.md` sections 5.1 and 5.2. |
+| V5 | Withdrawal above pro-rata | Excluded: `out * S <= s * A`. | Same sections (`toAssets_mul_shares_le`); bounded direct check `check_redeem_neverExceedsProRata`. |
+| V6 | Deposit then immediate redemption for profit | Excluded. | Proven (Halmos + Lean) over the full supported range, `deposit_then_redeem_le`; the direct Halmos check is kept for assets below 2^32 and shares below 2^52. |
 | V7 | Reported-value manipulation | The manager is trusted. It can report any external value, and it receives deployed assets, so a malicious manager can take everything; no bound in this repository limits that. What the checks show is that a report changes only the external value and the report time, and that deposits and redemptions are refused when the report is older than `maxReportAge` (unless nothing is held outside). A wrong report shifts value between depositors who enter or leave before it is corrected. | `check_report_effects` (Halmos); `test_staleReport_blocksDepositAndRedeem`. Documented in the README. |
 | V8 | Re-entrancy | Every state-changing function carries a lock, and state is updated before the token call. | **Added while preparing this review**: the lock, the hooked token mock and `test/unit/VaultReentrancy.t.sol`, which re-enters each of the six functions from a token hook during deposit, redeem, deploy and recall. Tested, not proven: the symbolic checks use a plain token. |
 | V9 | Zero supply with non-zero assets (everyone redeemed and dust or a positive report remains) | The next depositor's loss is within the bound of V3; the value attributed to the virtual shares stays in the vault and cannot be withdrawn by anyone. | **Test added**: `test_zeroSupplyWithValue_lossWithinBound`. Documented as a limitation. |
@@ -146,6 +154,42 @@ stated plainly?
 | U7 | The CI workflow has never run, and the install command contains a placeholder owner because the repository is not published. | Stated in the README. |
 | U8 | "Not audited" and the list of unproven properties must be impossible to miss. | First block of the README, and the Limitations section. |
 
+## 5. Second pass: closing the open items
+
+Question: for each item that the first pass left as "not decided", "argument", "bounded" or "not
+observed", can a tool that runs on this machine prove it, and if not, why not?
+
+Method. The SMT solvers did not decide the non-linear arithmetic. Each such property was split:
+Halmos proves that the compiled function equals a formula (a bridge check), and Lean 4 with
+mathlib proves the property of the formula over the natural numbers, including that nothing wraps
+in the supported range. The chain and its one unchecked joint are described in
+`proofs/PROPERTIES.md`.
+
+| # | Item | Result |
+|---|------|--------|
+| S1 | Inflation loss bound, first-depositor attack, no dilution on deposit and on redemption (four checks that timed out) | Proven in Lean for the exact formulas (`deposit_loss_bound`, `inflation_attack_never_profits`, `deposit_does_not_dilute`, `redeem_does_not_dilute`), bridged by the Halmos lemma checks. Statement changes are listed in `proofs/PROPERTIES.md`, "Changes to statements". |
+| S2 | Result of `floorWirePx` valid, idempotence, existential tick rule | New bridge check `check_floorWirePx_matchesFormulaPerMagnitude`; Lean `floorPx_zero_or_docValid`, `floorPx_eq_self_of_docValid`, `ruleAt_iff_docValid`, `exists_magnitude`. The mutant of M1 is now killed. |
+| S3 | Notional consistency; the no-wrap step L5; full-range deposit-then-redeem and pro-rata | Lean `perp_notional_consistent`, `spot_notional_consistent`, `evmToShares_eq`, `evmToAssets_eq`, `deposit_then_redeem_le`, `toAssets_mul_shares_le`, with bridge checks. |
+| S4 | Whole-history vault invariants | Lean induction over a transition system (`inv_of_reachable`). While matching the model to the checks, the assumption "receiver is not the vault" was removed from the Halmos checks. The redeem check then timed out with Yices in the case receiver = vault; it was split into two checks and the vault solver was changed to Bitwuzla, which decides all nine. The step checks now also assert the pre-conditions the model uses (shares at most the balance, amounts at most idle or external assets, supply at most the cap) and the two constants. **The correspondence between model and contract is by reading**, and is listed as not proven. |
+| S5 | Dynamic lengths | Every add-API-wallet name length up to 128 bytes and every fixed-size response length up to 256 bytes, by branching on a symbolic length. A first run of these checks silently explored only 20 lengths: Halmos' loop bound applies to the repeated symbolic comparison, and it printed a warning. The bound was raised to 300 for the three test contracts with such checks and `proofs/run.sh` now copies any such warning into the report; the recorded run has none. (Raising it for every contract made the unit-conversion checks, which contain the library's one symbolic loop, several times slower, so the other contracts keep 20.) The five variable-size readers got their first symbolic checks (failed call, short response, well-formed response with bounded lengths). Unbounded lengths and malformed variable-size responses remain unproven: Halmos needs a concrete length for each case. |
+| S6 | Precompile `0x811`; testnet | Read-only probes only. `0x811` returned an error for all 30 argument encodings tried on mainnet, including tokens for which `0x812` reports a reserve, and for all 13 on testnet. No successful response was observed; this stays unproven. Testnet otherwise matches mainnet (`docs/SOURCES.md`). |
+
+Findings of the second pass about the method itself:
+
+- **A silent bound.** S5 above: without reading the warning, "every length up to 256" would have
+  been claimed on the strength of 20 lengths.
+- **Solver dependence.** One vault check is decided by Bitwuzla and not by Yices or cvc5 in
+  integer mode within 60 seconds. As before, a timeout carries no information.
+- **The unchecked joint.** A Lean theorem says nothing about Solidity code. The Halmos bridge
+  checks are what tie the two together, and the identity of the formulas on both sides is read,
+  not checked. Each bridge check therefore has a mutation check.
+- **Lean build mode.** The Lean files were compiled with `lean` directly against an existing
+  mathlib build; `lake build` was not run.
+
+### Mutation checks (current)
+
+@@MUTATION_TABLE@@
+
 ## Summary of changes made by this review
 
 - `ShareMath`: explicit supported range (`MAX_AMOUNT`), `mulDivDown`, full-range rounding lemmas in
@@ -159,3 +203,13 @@ stated plainly?
 - `proofs/mutation_check.py` and its report.
 - Documentation: statuses in `proofs/PROPERTIES.md` distinguish proven, not decided, tested and
   argument; README limitations rewritten to match.
+
+Second pass:
+
+- `lean/`: Lean 4 proofs of the share arithmetic, the tick rule, notional consistency and the
+  vault invariants, with a check script and an axiom report.
+- Symbolic tests: bridge checks for the Lean proofs; the eleven undecided checks removed;
+  every-length checks; `ReadDynamicSymTest`; redeem with the vault as receiver; vault solver
+  changed to Bitwuzla; loop bound 300 for the every-length contracts and bound warnings recorded.
+- `proofs/mutation_check.py`: mutants for every new check.
+- No change to the library source under `src/` was needed in the second pass.

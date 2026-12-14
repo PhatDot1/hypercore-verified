@@ -63,7 +63,7 @@ MUTATIONS = [
         "if (!success || r.length < 128) return (false, p);\n        if (!_i64(r, 0)",
         "ReadSymTest",
         "check_decodePosition_len(128|159)",
-        "cvc5-int",
+        "bitwuzla",
     ),
     (
         "read: position decoder skips the range check of one field",
@@ -72,7 +72,7 @@ MUTATIONS = [
         "if (!_i64(r, 0) || !_u(r, 1, 64) || !_i64(r, 2) || !_u(r, 4, 1)) return (false, p);",
         "ReadSymTest",
         "check_decodePosition_len160",
-        "cvc5-int",
+        "bitwuzla",
     ),
     (
         "read: position decoder rejects a well-formed 200-byte response (a length not among the five listed)",
@@ -81,7 +81,7 @@ MUTATIONS = [
         "if (!success || r.length < 160 || r.length == 200) return (false, p);\n        if (!_i64(r, 0)",
         "ReadSymTest",
         "check_decodePosition_everyLengthUpTo256",
-        "cvc5-int",
+        "bitwuzla",
     ),
     (
         "read: variable-size readers accept a 40-byte response",
@@ -102,6 +102,15 @@ MUTATIONS = [
         "cvc5-int",
     ),
     (
+        "read: perpAssetInfo reads the spot info precompile",
+        "src/CoreRead.sol",
+        "abi.decode(_readDynamic(PERP_ASSET_INFO, abi.encode(perp)), (PerpAssetInfo));",
+        "abi.decode(_readDynamic(SPOT_INFO, abi.encode(perp)), (PerpAssetInfo));",
+        "ReadDynamicSymTest",
+        "check_perpAssetInfo_returnsEncodedValue",
+        "cvc5-int",
+    ),
+    (
         "codec: add API wallet decoder skips the padding check for names longer than 96 bytes",
         "src/CoreActionCodec.sol",
         "if (w & padMask != 0) revert NonCanonicalString();",
@@ -117,7 +126,7 @@ MUTATIONS = [
         "address internal constant BBO = 0x000000000000000000000000000000000000080b;",
         "ReadSymTest",
         "check_precompileAddresses",
-        "cvc5-int",
+        "bitwuzla",
     ),
     (
         "asset ids: wrong spot offset",
@@ -414,9 +423,10 @@ ANSI = re.compile(r"\x1b\[[0-9;]*m")
 
 def run_halmos(contract, function, solver):
     env = dict(os.environ, PYTHONUNBUFFERED="1", HALMOS_ALLOW_DOWNLOAD="1")
+    loop = "300" if contract in ("CodecSymTest", "ReadSymTest", "ReadDynamicSymTest") else "20"
     cmd = [
         "halmos", "--contract", contract, "--function", function,
-        "--solver", solver, "--solver-timeout-assertion", "60s", "--loop", "300", "--no-status",
+        "--solver", solver, "--solver-timeout-assertion", "60s", "--loop", loop, "--no-status",
     ]
     proc = subprocess.run(cmd, cwd=ROOT, env=env, capture_output=True, text=True, errors="replace")
     out = ANSI.sub("", proc.stdout + proc.stderr)

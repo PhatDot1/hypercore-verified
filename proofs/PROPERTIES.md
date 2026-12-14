@@ -8,11 +8,43 @@ assumptions of the check, and the outcome of the recorded run.
 | Status | Meaning |
 |--------|---------|
 | **Proven (Halmos)** | The named `check_*` function was executed symbolically by Halmos on the machine used for the report and every assertion query returned "no counterexample". The raw result line is in `halmos-report.txt`. |
-| **Not decided** | The check exists and was run; at least one solver query hit the timeout. This is not a proof and not a counterexample. The property is covered by fuzz tests only. |
+| **Proven (Halmos + Lean)** | A two-link chain, described below. The named Halmos checks prove that the compiled function equals a stated formula; the named Lean theorems prove that the formula has the property. Both tools ran and passed on the machine used for the report (`halmos-report.txt`, `lean-report.txt`). |
+| **Proven (Lean) for the model** | A Lean theorem about a transition system that is written in Lean. The link to the contract is described with the property. |
 | **Tested** | Foundry unit, fuzz or invariant tests only. |
-| **Argument** | A step that is ordinary arithmetic written out in this file, not checked by a tool. |
 
-No check in the recorded run produced a counterexample.
+No check in the recorded run produced a counterexample, and none timed out.
+
+### The Halmos + Lean chain
+
+Some properties are statements about products and quotients of several unknowns over the whole
+supported range. The SMT solvers used by Halmos did not decide them within the timeout (they were
+listed as "not decided" in an earlier state of this file). They are now proven in two links.
+
+1. **Bridge (Halmos).** A `check_*` function proves, on the compiled bytecode and for every input
+   in the supported range, that a library function returns the value of a stated formula in EVM
+   word arithmetic (for example: `mulDivDown(x, y, d)` is the EVM quotient by `d` of the EVM
+   product `x * y`). The bridge checks are named in each row.
+2. **Mathematics (Lean 4 with mathlib).** A theorem proves that the EVM-word formula equals the
+   exact formula over the natural numbers when the arguments are in the supported range (no
+   wrap-around), and that the exact formula has the property. The theorems are in `lean/`, named
+   in each row.
+
+What joins the two links is that the formula asserted in the Solidity check and the Lean
+definition are the same formula. **That identity is established by reading the two texts side by
+side; no tool checks it.** The definitions are short (`lean/HyperCoreVerified/ShareMath.lean`
+lines defining `evmMulDivDown`, `evmToShares`, `evmToAssets`; `Tick.lean` defining `increment` and
+`floorPx`), each cites the Solidity check it mirrors, and the mutation checks confirm that each
+bridge check fails when the library function is changed. The Lean model of EVM arithmetic is
+only this: multiplication and addition are taken modulo 2^256 and division rounds down.
+
+### Lean check
+
+| Item | Value |
+|------|-------|
+| Toolchain | Lean 4.36.0 (`lean/lean-toolchain`), mathlib tag `v4.36.0` (`lean/lakefile.toml`, `lean/lake-manifest.json`) |
+| Command | `HV_MATHLIB_FROM=<a project with mathlib v4.36.0 built> bash lean/scripts/check.sh` |
+| Result | All four modules compile; no `sorry`, `admit`, `native_decide` or `axiom` in the sources; 30 public theorems, 30 audited with `#print axioms`; every one depends only on a subset of `propext`, `Classical.choice`, `Quot.sound`. Output: `lean-report.txt`. |
+| Build mode | **Local mode.** Each file was compiled with `lean` directly against a mathlib build that already existed on the machine (same toolchain, same tag). The standard route, `lake build`, which fetches mathlib from git at the pinned tag, is implemented in the same script and **was not run** (the machine did not have the disk space for a second mathlib build). |
 
 ## Recorded run
 
@@ -20,17 +52,18 @@ No check in the recorded run produced a counterexample.
 |------|-------|
 | Date | 2026-12-15 |
 | Halmos | 0.3.3 |
-| Solvers | cvc5 1.2.1 through the Halmos solver name `cvc5-int` (bit-vectors translated to integers: `--solve-bv-as-int=iand --iand-mode=bitwise`) for all contracts except `VaultSymTest`; Yices (Halmos default) for `VaultSymTest` |
-| Per-assertion solver timeout | 60 s for the required set and for `ShareMathOpenSym16Test`; 30 s for `UnitsOpenSymTest` |
-| Loop bound | 20 (`halmos.toml`). The only loop with a symbolic condition in the library is `CoreUnits._fiveFigureUnit`, which runs at most 15 times for a `uint64`, so the bound does not cut off any execution. Loops in the test helpers have concrete bounds. |
+| Solvers | cvc5 1.2.1 through the Halmos solver name `cvc5-int` (bit-vectors translated to integers: `--solve-bv-as-int=iand --iand-mode=bitwise`) for all contracts except `VaultSymTest`; Bitwuzla for `VaultSymTest` |
+| Per-assertion solver timeout | 60 s |
+| Loop bound | 20 by default (`halmos.toml`); 300 for `CodecSymTest`, `ReadSymTest` and `ReadDynamicSymTest` (`proofs/run.sh`). The bound limits how often a branch with a symbolic condition is taken at one program location. In the library the only such code is `CoreUnits._fiveFigureUnit`, which loops at most 15 times for a `uint64`. The "every length up to N" checks compare a symbolic length with up to 257 concrete lengths in turn, which needs the larger bound. Halmos prints a warning when the bound cuts off a path; `proofs/run.sh` copies such warnings into the report, and the recorded run has none. |
 | Compiler | solc 0.8.28, optimizer 200 runs, EVM version cancun |
 | Machine | Windows 11, Halmos installed with the pure-Python `safe-pysha3` stand-in in `tools/windows-sha3-shim` |
-| Commands | `bash proofs/run.sh` (required set), `bash proofs/run.sh ShareMathOpenSym16Test`, `TIMEOUT=30s bash proofs/run.sh UnitsOpenSymTest` |
+| Command | `bash proofs/run.sh` |
 
-Why two solvers: with the default bit-vector solvers (Yices, Bitwuzla, Z3) the checks that contain
-a division or remainder did not finish within the timeout; with `cvc5-int` they do. Conversely
-the vault checks, which reason about storage mappings keyed by symbolic addresses, timed out with
-`cvc5-int` and pass with Yices in seconds.
+Why two solvers: with the bit-vector solvers (Yices, Bitwuzla, Z3) the checks that contain a
+division or remainder did not finish within the timeout; with `cvc5-int` they do. Conversely the
+vault checks, which reason about storage mappings keyed by symbolic addresses, timed out with
+`cvc5-int`. Bitwuzla decides all nine vault checks. Yices, the Halmos default, decides eight of
+them and timed out on `check_redeem_toVault_effects`.
 
 Totals of the recorded run are in the README and at the end of this file.
 
@@ -43,14 +76,14 @@ type.
 |----------|--------|------------------------|--------|
 | Layout. For each of the 16 actions the encoding has the documented length, starts with `0x01` and the 3-byte big-endian action id (written as literals from the documentation table), and holds each field in its own 32-byte ABI word in the documented order. | `check_<action>_layout_roundTrip` (15 fixed-size actions), `check_header_layout` | All field values. | Proven (Halmos) |
 | Round trip. `decode(encode(x)) == x` for every action. | same checks | All field values. | Proven (Halmos) |
-| Canonical decoding. If a decoder accepts a byte string, re-encoding the decoded fields reproduces the input byte for byte. Hence, at the action's length, the decoder accepts exactly the image of the encoder. | `check_<action>_decode_isCanonical` | All byte strings **of the exact length of that action** (symbolic content, concrete length). Other lengths are rejected by a length comparison, which is unit tested and not symbolically checked. | Proven (Halmos) |
+| Canonical decoding. If a decoder accepts a byte string, re-encoding the decoded fields reproduces the input byte for byte. Hence, at the action's length, the decoder accepts exactly the image of the encoder. | `check_<action>_decode_isCanonical` | All byte strings **of the exact length of that action** (symbolic content, concrete length). Other lengths are rejected by a comparison of the length with a constant, which is unit tested and not symbolically checked. | Proven (Halmos) |
 | Documented code values: time in force 1/2/3, finalize variant 1/2/3, borrow-lend 0/1, abstraction 1/2/3, spot dex `uint32` max. | `check_limitOrder_tifCodes`, `check_finalizeEvmContract_variantCodes`, `check_borrowLend_opCodes`, `check_setAbstraction_codes`, `check_sendAsset_spotDexConstant` | Concrete. | Proven (Halmos) |
 | Outcome operation: the typed encoders set the unused fields to zero and agree with the generic encoder; the decoder rejects a non-zero unused field. | `check_outcomeOperation_layout_roundTrip`, `check_outcomeOperation_typedEncoders`, `check_outcomeOperation_decode_isCanonical` | All field values that the encoder accepts. | Proven (Halmos) |
 | The encoding of a USD class transfer equals the expression in the documentation's example contract. | `check_usdClassTransfer_matchesDocumentationExample` | All field values. | Proven (Halmos) |
-| Add API wallet (dynamic string): layout and round trip. | `check_addApiWallet_layout_roundTrip_len{0,1,31,32,33,64,65}` | **Name lengths 0, 1, 31, 32, 33, 64 and 65 bytes only**, symbolic content. Halmos needs a concrete length for dynamic data. Other lengths are fuzzed (`testFuzz_addApiWallet_roundTrip`). | Proven (Halmos) for the listed lengths; Tested otherwise |
-| Add API wallet: canonical decoding. | `check_addApiWallet_decode_isCanonical_100bytes` (fully symbolic 100-byte input), `..._len{1,31,32,33,64,65}` (concrete length word, symbolic rest) | The listed input sizes only. | Proven (Halmos) for the listed sizes |
+| Add API wallet (dynamic string): layout and round trip. | `check_addApiWallet_layout_roundTrip_everyLengthUpTo128` (the length is a symbolic argument and the check branches on each value), and `..._len{0,1,31,32,33,64,65}` | **Every name length from 0 to 128 bytes**, symbolic content. Longer names are fuzzed (`testFuzz_addApiWallet_roundTrip`). | Proven (Halmos) for names of at most 128 bytes; Tested above |
+| Add API wallet: canonical decoding. | `check_addApiWallet_decode_isCanonical_everyLengthUpTo128` (length word 1 to 128, every other byte symbolic), `..._100bytes` (fully symbolic 100-byte input, the only size with an empty name), `..._len{1,31,32,33,64,65}` | Inputs whose length word is at most 128. | Proven (Halmos) for names of at most 128 bytes |
 | `peekHeader` inverts `header`. | `check_peekHeader_inverse` | All action ids below 2^24. | Proven (Halmos) |
-| Known-answer encodings, rejection of wrong length, version and id, arbitrary name lengths. | `test/unit/CoreActionCodec.t.sol` | 1000 fuzz runs per fuzz test. | Tested |
+| Known-answer encodings, rejection of wrong length, version and id, name lengths above 128. | `test/unit/CoreActionCodec.t.sol` | 1000 fuzz runs per fuzz test. | Tested |
 | The sender functions pass exactly the codec bytes to CoreWriter. | `test/unit/CoreActionSender.t.sol` | A mock at the CoreWriter address (`vm.etch`). | Tested |
 
 What this does **not** show: that HyperCore accepts these bytes. The byte layout is compared with
@@ -58,19 +91,25 @@ the documentation, not with the chain. No action was submitted.
 
 ## 2. Read precompile decoders (`src/CoreRead.sol`)
 
-Test contract `ReadSymTest`. For each fixed-size response type (N = documented size) the response
-length is one of **0, N - 32, N - 1, N, N + 32 bytes**; the success flag and every response byte
-are symbolic.
+Test contracts `ReadSymTest` (fixed-size responses) and `ReadDynamicSymTest` (variable-size
+responses). The success flag and every response byte are symbolic. For each fixed-size response
+type (N = documented size, at most 256 bytes) the response length is **every length from 0 to 256
+bytes**: the length is a symbolic argument and the check branches on each value, because Halmos
+cannot allocate a byte array of symbolic length. The older checks at the five lengths 0, N - 32,
+N - 1, N and N + 32 are kept.
 
 | Property | Checks | Domain and assumptions | Status |
 |----------|--------|------------------------|--------|
-| The decoder never reverts. | `check_decode<Type>_len<L>` for `Position`, `SpotBalance`, `UserVaultEquity`, `DelegatorSummary`, `Bbo`, `AccountMarginSummary`, `BorrowLendUserState`, `BorrowLendReserveState`, `OutcomeStatus`, `Uint64`, `Bool` | The five lengths above (four for `Uint64` and `Bool`). Other lengths are fuzzed. | Proven (Halmos) for the listed lengths |
-| `ok` is true exactly when the call succeeded, the response has at least N bytes, and every field fits its documented Solidity type. | same | same | Proven (Halmos) for the listed lengths |
-| When `ok`, every returned field equals the corresponding 32-byte word of the response; when not `ok`, the returned value is zero. | same | same | Proven (Halmos) for the listed lengths |
+| The decoder never reverts. | `check_decode<Type>_everyLengthUpTo256` and `check_decode<Type>_len<L>` for `Position`, `SpotBalance`, `UserVaultEquity`, `DelegatorSummary`, `Bbo`, `AccountMarginSummary`, `BorrowLendUserState`, `BorrowLendReserveState`, `OutcomeStatus`, `Uint64`, `Bool` | Response lengths 0 to 256 bytes. Longer responses are fuzzed. | Proven (Halmos) for responses of at most 256 bytes |
+| `ok` is true exactly when the call succeeded, the response has at least N bytes, and every field fits its documented Solidity type. | same | same | same |
+| When `ok`, every returned field equals the corresponding 32-byte word of the response; when not `ok`, the returned value is zero. | same | same | same |
 | The 21 address constants are `0x800` to `0x814` in the documented order. | `check_precompileAddresses` | Concrete. | Proven (Halmos) |
 | `documentedGasCost` is `2000 + 65 * (input + output)`. | `check_documentedGasCost` | Lengths below 2^32. | Proven (Halmos) |
+| Variable-size readers (`delegations`, `perpAssetInfo`, `spotInfo`, `tokenInfo`, `tokenSupply`): a failed call makes the reader revert with `PrecompileReadFailed(precompile)`. | `check_dynamicReaders_revertOnFailedCall` | A stub contract installed at the precompile address (`vm.etch`); any argument. | Proven (Halmos) |
+| Variable-size readers: a response shorter than 64 bytes makes the reader revert with `PrecompileReadFailed(precompile)`. | `check_dynamicReaders_revertOnShortResponse` | Every response length from 0 to 63 bytes, symbolic content. | Proven (Halmos) |
+| Variable-size readers: when the response is the ABI encoding of a value, the reader returns that value, field by field. | `check_perpAssetInfo_returnsEncodedValue` (name of 0 to 40 bytes), `check_spotInfo_returnsEncodedValue` (name of 0 to 40 bytes), `check_tokenInfo_returnsEncodedValue` (name of 0 to 33 bytes, 0 to 3 spot markets), `check_tokenSupply_returnsEncodedValue` (0 to 4 balances), `check_delegations_returnsEncodedValue` (0 to 4 delegations) | Symbolic field values; **string and array lengths within the stated bounds only**; the response is produced by `abi.encode`, so this covers well-formed responses only. | Proven (Halmos) within the bounds |
+| Variable-size readers: a response of 64 bytes or more that is **not** a valid ABI encoding. | none | The library passes it to the compiler-generated `abi.decode`, which reverts or decodes. No property is claimed and none is checked symbolically. | Not proven (unit tested for one malformed case) |
 | The reading functions (`x`, `tryX`) send the documented argument encoding to the documented address, revert or return `false` on a failed call, and decode responses recorded from mainnet. | `test/unit/CoreRead.t.sol` | Mocked precompiles (`vm.mockCall`, `vm.etch`); no fork. | Tested |
-| Dynamic responses (`delegations`, `perpAssetInfo`, `spotInfo`, `tokenInfo`, `tokenSupply`): failure on a failed call or a response shorter than 64 bytes; otherwise Solidity's `abi.decode`. | `test/unit/CoreRead.t.sol` | Malformed dynamic data reverts inside `abi.decode`; that path is not symbolically checked. | Tested |
 
 ## 3. Asset ids (`src/CoreAssetIds.sol`)
 
@@ -85,7 +124,7 @@ Test contract `AssetIdsSymTest`, unbounded inputs.
 
 ## 4. Unit conversions (`src/CoreUnits.sol`)
 
-Test contracts `UnitsSymTest` (decided) and `UnitsOpenSymTest` (not decided). Inputs are unbounded
+Test contract `UnitsSymTest`. Inputs are unbounded
 within their Solidity types (`uint64` amounts and prices, `uint8` decimals, `int8` extra
 decimals, `uint256` EVM amounts). The specification side uses a literal table of powers of ten.
 
@@ -98,11 +137,14 @@ decimals, `uint256` EVM amounts). The specification side uses a literal table of
 | Price round trips; wire to raw rounds down or up by less than one raw unit, and up equals down exactly on multiples. | `check_perpPx_roundTrip`, `check_spotPx_roundTrip`, `check_wireToPerpPx_rounding`, `check_wireToSpotPx_rounding` | Proven (Halmos) |
 | Tick rule: for a price with 5 + k digits (k = 0..15, which covers every non-zero `uint64`), `isValidWirePx` is true exactly when the price is a multiple of the decimal-place unit and is an integer price or a multiple of 10^k. Zero is never valid. | `check_isValidWirePx_matchesRulePerMagnitude`, `check_isValidWirePx_rejectsZero` | Proven (Halmos) |
 | `floorWirePx` never reverts for valid decimals, rounds down by less than one increment, returns zero only below the increment, and leaves unchanged every price that passes `isValidWirePx`. | `check_floorWirePx_neverRevertsForValidDecimals`, `check_floorWirePx_roundsDownWithinIncrement`, `check_floorWirePx_fixesPricesThatPassIsValid` | Proven (Halmos) |
-| **The result of `floorWirePx` is zero or a valid price** (and therefore `floorWirePx` is idempotent). The proven rows above do not imply this: a function that returned its input unchanged would satisfy them (mutation check M1 in `docs/REVIEW.md`). | `UnitsOpenSymTest`: `check_floorWirePx_resultPassesIsValid`, `check_floorWirePx_resultSatisfiesRulePerMagnitude`; fuzzed in `testFuzz_floorWirePx_isGreatestValidBelow` | **Not decided**; Tested |
-| Tick rule against the existential statement ("p = m * 10^k for some k, m < 10^5"). | `UnitsOpenSymTest`: `check_isValidWirePx_matchesDocumentedRule`, `check_floorWirePx_resultIsValid`, `check_floorWirePx_fixesValidPrices`; fuzzed against a separate reference in `testFuzz_isValidWirePx_matchesReference` and `..._structured` | **Not decided**; Tested |
+| Bridge: for a price with 5 + k digits, `wirePxIncrement` is 10^8 when 10^k >= 10^8 and otherwise the larger of 10^k and the decimal-place unit, and `floorWirePx(p) == p - p % increment`. Zero is mapped to zero. | `check_floorWirePx_matchesFormulaPerMagnitude`, `check_floorWirePx_zero` | Proven (Halmos) |
+| **The result of `floorWirePx` is zero or a valid price**, where valid is the documented rule in its existential form: positive, a multiple of the decimal-place unit, and an integer price or of the form m * 10^j with m < 10^5. | Bridge: previous row. Lean: `floorPx_zero_or_docValid`, `exists_magnitude` (every non-zero price below 2^64 has a magnitude k <= 15). | **Proven (Halmos + Lean)** |
+| **`floorWirePx` is idempotent**: a price that is valid by the documented rule is returned unchanged, so flooring a floored price changes nothing. | Bridge: the same row. Lean: `floorPx_eq_self_of_docValid`, with the previous row. | **Proven (Halmos + Lean)** |
+| **Tick rule in its existential form**: `isValidWirePx(p)` is true exactly when p is positive, a multiple of the decimal-place unit, and an integer price or equal to m * 10^j for some j and some m < 10^5. | Bridge: `check_isValidWirePx_matchesRulePerMagnitude`, `check_isValidWirePx_rejectsZero`. Lean: `atMostFiveFigures_iff`, `ruleAt_iff_docValid`, `exists_magnitude`. | **Proven (Halmos + Lean)** |
 | EVM to Core wei (extra decimals 0..18): `evm == core * scale + dust` with `dust < scale`; reverts exactly when the extra decimals are out of `[-2, 18]` or the result exceeds `uint64`. Negative extra decimals: exact multiplication. | `check_evmToCoreWei_decomposition`, `check_evmToCoreWei_negativeExtra_exact`, `check_evmToCoreWei_revertsOnlyWhenUnrepresentable`, `check_weiConversions_rejectOutOfRangeExtra` | Proven (Halmos). The negative case is proven to match this library's stated formula; whether HyperCore uses the same formula is `@custom:unverified`. |
 | Core to EVM wei is exact and cannot overflow (extra >= 0); decomposition with remainder (extra < 0); Core to EVM to Core returns the original; EVM to Core to EVM never increases the amount and loses exactly the dust. | `check_coreToEvmWei_exact`, `check_coreToEvmWei_negativeExtra_decomposition`, `check_coreEvmCore_roundTrip`, `check_evmCoreEvm_neverIncreases` | Proven (Halmos) |
-| Raw-unit notional agrees with wire-format notional. | `UnitsOpenSymTest`: `check_perpNotional_consistentWithWire`, `check_spotNotional_consistentWithWire` (product of two unknowns); fuzzed in `testFuzz_notional_consistentWithWire` | **Not decided**; Tested |
+| Bridge: `wireNotionalDown(px, sz)` is the EVM quotient by 10^8 of the EVM product; `perpNotional` and `spotNotional` are the EVM product of their arguments. | `check_wireNotionalDown_isQuotientOfProduct`, `check_rawNotional_isProduct` | Proven (Halmos) |
+| **Notional consistency.** For a position of `lots` at raw price `rawPx`, with `wireSz = lotsToWireSz(lots)` and `wirePx = perpPxToWire(rawPx)`: `wireNotionalDown(wirePx, wireSz) == perpNotional(lots, rawPx) * 100` exactly (the wire notional is in units of 10^-8, the raw perp notional in units of 10^-6). For spot: `wireNotionalDown(wirePx, wireSz) == spotNotional(lots, rawPx)` exactly. No product wraps. | Bridges: previous row, `check_lotsToWireSz_exact` (`wireSz == lots * 10^(8 - d)`), `check_perpPxToWire_exact`, `check_spotPxToWire_exact` (`wirePx * 10^(6 - d) == rawPx * 10^8`, respectively with 8). Lean: `perp_notional_consistent`, `spot_notional_consistent`, `mul_mod_word_of_lt_two_pow_64`. Also fuzzed in `testFuzz_notional_consistentWithWire`. | **Proven (Halmos + Lean)** |
 | Documentation examples of the tick and lot size page. | `test/unit/CoreUnits.t.sol` | Tested |
 
 ## 5. Share arithmetic (`src/vault/ShareMath.sol`)
@@ -111,82 +153,121 @@ Notation: A total assets, S total shares, V = 10^6 virtual shares, a deposited a
 `toShares(a, A, S) = floor(a * (S + V) / (A + 1))`, `toAssets(s, A, S) = floor(s * A / (S + V))`.
 Supported range: every argument at most `MAX_AMOUNT` = 2^127 - 1.
 
-### 5.1 Full supported range
+### 5.1 Bridge: the code computes the exact formulas
 
 Test contracts `ShareMathLemmaSymTest` and `ShareMathRangeSymTest`. No bound on operand width.
 
-| Step | Statement | Checks | Status |
-|------|-----------|--------|--------|
+| Step | Statement | Checks or theorems | Status |
+|------|-----------|--------------------|--------|
 | L1 | For all 256-bit x, y and d != 0: `mulDivDown(x, y, d) == p / d` and `mulDivDown(x, y, d) * d <= p`, where p is `x * y` modulo 2^256. | `check_mulDivDown_isQuotientOfProduct`, `check_mulDivDown_quotientTimesDivisorAtMostProduct` | Proven (Halmos) |
 | L2 | For all 256-bit p and d != 0, with q = p / d: `q * d <= p` and `p - q * d < d`. (A statement about EVM division; it involves no library code.) | `check_evmQuotient_remainderBelowDivisor` | Proven (Halmos) |
 | L3 | In range, `toShares(a, A, S) == mulDivDown(a, S + V, A + 1)` and `toAssets(s, A, S) == mulDivDown(s, A, S + V)`. | `check_toShares_isMulDivDown`, `check_toAssets_isMulDivDown` | Proven (Halmos) |
 | L4 | In range, a, s, A < 2^127, S + V < 2^128, A + 1 < 2^128, and both divisors are non-zero. | `check_factorsAreBelow128Bits` | Proven (Halmos) |
-| L5 | Therefore each product in L3 is below 2^127 * 2^128 = 2^255 < 2^256, so p in L1 is the true product. | none | **Argument** (one multiplication of two bounds; the solvers did not decide the direct statement "the bounded product does not wrap") |
-| R | The conversions revert exactly when an argument exceeds `MAX_AMOUNT`; in particular they never revert, overflow or divide by zero in range. | `check_toShares_revertsExactlyOutsideRange`, `check_toAssets_revertsExactlyOutsideRange`, `check_maxAmountConstant` | Proven (Halmos) |
+| C | The constants: V is 10^6 and `MAX_AMOUNT` is 2^127 - 1. | `check_virtualSharesConstant`, `check_maxAmountConstant` | Proven (Halmos) |
+| L5 | **No wrap.** In range, the EVM expressions of L1 and L3 (product modulo 2^256, then quotient) equal the exact formulas `floor(a * (S + V) / (A + 1))` and `floor(s * A / (S + V))` over the natural numbers. | Lean: `evmToShares_eq`, `evmToAssets_eq` | **Proven (Lean)**. This step was an unchecked arithmetic argument before. |
+| R | The conversions revert exactly when an argument exceeds `MAX_AMOUNT`; in particular they never revert, overflow or divide by zero in range. | `check_toShares_revertsExactlyOutsideRange`, `check_toAssets_revertsExactlyOutsideRange` | Proven (Halmos) |
 
-Consequences of L1 to L5, over the whole supported range:
+L1, L3, C and L5 together: **in the supported range, `ShareMath.toShares` and `ShareMath.toAssets`
+return the exact formulas.** Everything in 5.2 is a Lean theorem about those formulas.
 
-| Property | Follows from | Status |
-|----------|--------------|--------|
-| **Deposit rounding favours the vault**: `s * (A + 1) <= a * (S + V)`, and the error is below one share: `a * (S + V) < (s + 1) * (A + 1)`. | L1, L2, L3, L5 | Proven (Halmos) for L1 to L4, plus Argument L5 |
-| **Redemption rounding favours the vault**: `out * (S + V) <= s * A`, and the error is below one asset unit. | same | same |
-| **A redemption never exceeds the exact pro-rata claim**: `out * S <= out * (S + V) <= s * A`, and `out <= A` when `s <= S`. | previous row | same |
+### 5.2 Properties of the exact formulas, full range
 
-### 5.2 Multi-step properties, bounded
+All rows: **Proven (Halmos + Lean)**, bridge = 5.1. The Lean theorems hold for all natural
+numbers; they apply to the library whenever every conversion involved is called with arguments
+in the supported range (for the multi-step properties this includes the intermediate totals
+`A + a` and `S + s`). In `ReferenceShareVault` the caps on total assets (2^112 - 1) and on the
+share supply (2^127 - 1) keep every conversion in range.
 
-Test contracts `ShareMathSym16Test` and `ShareMathSym32Test`. **Bounds: asset amounts below 2^16
-(respectively 2^32), share amounts below 2^36 (respectively 2^52).** The shares bound is 20 bits
-wider so that states in which real shares exceed the 10^6 virtual shares are included.
+| Property | Lean theorem |
+|----------|--------------|
+| **Deposit rounding favours the vault**: `s * (A + 1) <= a * (S + V)`, with an error below one share: `a * (S + V) < (s + 1) * (A + 1)`. | `toShares_mul_le`, `lt_toShares_succ_mul` |
+| **Redemption rounding favours the vault**: `out * (S + V) <= s * A`, with an error below one asset unit. | `toAssets_mul_le`, `lt_toAssets_succ_mul` |
+| **A redemption never exceeds the exact pro-rata claim**: `out * S <= s * A`; and `out <= A` when `s <= S`. | `toAssets_mul_shares_le`, `toAssets_le_totalAssets` |
+| **Deposit then redeem never profits**: depositing a and immediately redeeming the minted shares returns at most a, from any prior state. | `deposit_then_redeem_le` |
+| **Inflation loss bound**: with `out` the amount returned by depositing a and immediately redeeming, `(a - out - 2) * V < A + 1`, where A is the total assets before the deposit and the subtraction stops at zero. In words: the loss `a - out` is below `(A + 1) / V + 2` asset units. | `deposit_loss_bound` |
+| **First-depositor inflation attack never profits**: the attacker deposits a0 into an empty vault, total assets are raised by d (by any means), a victim deposits a, the attacker redeems all its shares and receives at most `a0 + d`. | `inflation_attack_never_profits` (from `sole_holder_redeems_at_most_prior_assets`: the same for any sole holder of s0 shares) |
+| **A deposit does not dilute**: for any number h of shares, `toAssets(h, A, S) <= toAssets(h, A + a, S + toShares(a, A, S))`. | `deposit_does_not_dilute` |
+| **A redemption does not dilute**: for any h and any `s <= S`, `toAssets(h, A, S) <= toAssets(h, A - toAssets(s, A, S), S - s)`. | `redeem_does_not_dilute` |
+
+### 5.3 Direct checks kept for comparison, bounded
+
+Test contracts `ShareMathSym16Test` and `ShareMathSym32Test`. Bounds: asset amounts below 2^16
+(respectively 2^32), share amounts below 2^36 (respectively 2^52). These are the direct Halmos
+statements of two properties of 5.2 on the compiled code, without Lean, inside the bounds. They
+add no range to 5.2; they are an independent check of the same statements.
 
 | Property | Checks | Status |
 |----------|--------|--------|
-| **Deposit then redeem never profits**: for any prior state, depositing a and immediately redeeming the minted shares returns at most a. | `check_depositThenRedeem_neverProfits` | Proven (Halmos) within the bounds; Tested over the full range (`testFuzz_depositThenRedeem_neverProfits`) |
-| A redemption never exceeds the pro-rata claim (direct statement). | `check_redeem_neverExceedsProRata` | Proven (Halmos) within the bounds; full range in 5.1 |
+| Deposit then redeem never profits. | `check_depositThenRedeem_neverProfits` | Proven (Halmos) within the bounds |
+| A redemption never exceeds the pro-rata claim. | `check_redeem_neverExceedsProRata` | Proven (Halmos) within the bounds |
 | The library constant V is 10^6. | `check_virtualSharesConstant` | Proven (Halmos) |
 
-### 5.3 Multi-step properties, not decided
-
-Test contract `ShareMathOpenSym16Test`, same 16-bit bounds, solver `cvc5-int`, 60 s. Yices and
-Bitwuzla were tried on related rounding checks during development, also without a result.
-
-| Property | Check | Status |
-|----------|-------|--------|
-| **Inflation bound**: for any prior state, the depositor's immediate loss satisfies `loss < (A + 1) / V + 2` asset units, where A is the total assets before the deposit. | `check_deposit_lossBound` | **Not decided**. Tested: `testFuzz_depositThenRedeem_neverProfits` asserts the bound; unit tests `test_inflationAttack_isUnprofitable`, `test_zeroSupplyWithValue_lossWithinBound`. |
-| **First-depositor inflation attack never profits**: attacker deposits a0 into an empty vault, total assets are inflated by d, a victim deposits a, the attacker redeems everything and receives at most a0 + d. | `check_inflationAttack_neverProfits` | **Not decided**. Tested: `testFuzz_inflationAttack_neverProfits`. |
-| A deposit does not lower the redemption value of existing shares. | `check_deposit_doesNotDiluteHolders` | **Not decided**. Tested: `testFuzz_deposit_doesNotDiluteHolders`. |
-| A redemption does not lower the redemption value of the remaining shares. | `check_redeem_doesNotDiluteHolders` | **Not decided**. Tested: `testFuzz_redeem_doesNotDiluteHolders`. |
-
-During development the first three properties of this table were also evaluated on two million
-random cases with exact integer arithmetic in a separate script, with no violation. That script is
-not part of the repository and its result is not a proof.
+Direct Halmos statements of the loss bound, the inflation attack and the two no-dilution
+properties existed earlier and timed out; they were removed when the Lean proofs replaced them
+(see "Changes to statements" below).
 
 ## 6. Reference vault (`src/vault/ReferenceShareVault.sol`)
 
-Test contract `VaultSymTest`, solver Yices. Each check is an **inductive step**: the vault is put
-in an arbitrary accounting state (symbolic idle assets, external assets, share supply, report
+### 6.1 Single operations
+
+Test contract `VaultSymTest`, solver Bitwuzla. Each check is an **inductive step**: the vault is
+put in an arbitrary accounting state (symbolic idle assets, external assets, share supply, report
 time, share balances of three symbolic accounts, token balances and allowances, block time) that
 satisfies `idleAssets <= asset.balanceOf(vault)`, one operation is executed with a symbolic caller
-and symbolic arguments, and the exact post-state is asserted.
+and symbolic arguments, and the exact post-state is asserted. The third account is any address
+other than the caller and the receiver, so "its balance is unchanged" covers every other account.
 
 Assumptions: the asset is `MockERC20`, a plain ERC-20 (no fees, no hooks, no rebasing); the
-caller is not the vault or the token; the receiver is not the vault; the manager is a fixed
-address; one operation per check (properties of sequences follow by induction over the checked
-steps, which is an argument, not a tool result). Executions in which the operation reverts are
-not constrained by these checks.
+caller is not the vault or the token; the manager is a fixed address. The receiver may be any
+address, including the vault. Executions in which the operation reverts are not constrained by
+these checks.
 
 | Property | Checks | Status |
 |----------|--------|--------|
-| Initial state is empty and solvent. | `check_initialState` | Proven (Halmos) |
-| **Deposit**: mints exactly the previewed shares, never zero; supply and the receiver's balance grow by the same amount; idle assets grow by exactly the deposit; exactly that many tokens move from the caller to the vault; total assets stay within the cap; other balances, the external value and the report time are unchanged; solvency is preserved. | `check_deposit_effects` | Proven (Halmos) |
-| **Redeem**: pays exactly the previewed assets, at most the idle assets; burns exactly the shares from the caller; supply shrinks by the same amount; exactly that many tokens move to the receiver; solvency is preserved. | `check_redeem_effects` | Proven (Halmos) |
-| **Supply and accounting consistency**: every operation changes the supply and the sum of the affected balances by the same amount (deposit, redeem), or leaves both unchanged (transfer, report, deploy, recall). | the six `_effects` checks | Proven (Halmos) per step. "Supply equals the sum of all balances" for a whole history is the induction over these steps (Argument) and is also an invariant test. |
-| Share transfer moves shares only. | `check_transfer_effects` | Proven (Halmos) |
+| Initial state is empty and solvent; `MAX_TOTAL_ASSETS` is 2^112 - 1 and `ShareMath.MAX_AMOUNT` is 2^127 - 1. | `check_initialState` | Proven (Halmos) |
+| **Deposit**: mints exactly the previewed shares, never zero; supply and the receiver's balance grow by the same amount; the supply stays at most `MAX_AMOUNT`; idle assets grow by exactly the deposit; exactly that many tokens move from the caller to the vault; total assets stay within the cap; other balances, the external value and the report time are unchanged; solvency is preserved. | `check_deposit_effects` | Proven (Halmos) |
+| **Redeem**: pays exactly the previewed assets, at most the idle assets; burns exactly the shares from the caller, who held at least that many; supply shrinks by the same amount; exactly that many tokens move to the receiver; solvency is preserved. | `check_redeem_effects` (receiver other than the vault), `check_redeem_toVault_effects` (receiver is the vault: same accounting, no token moves) | Proven (Halmos) |
+| Share transfer moves shares only, and at most the caller's balance. | `check_transfer_effects` | Proven (Halmos) |
 | **Report** is manager-only, sets the external value and the report time, respects the cap, and touches nothing else. | `check_report_effects` | Proven (Halmos) |
-| **Deploy and recall** are manager-only and value-neutral: total assets are unchanged, tokens move between vault and manager by exactly the amount. | `check_deploy_effects`, `check_recall_effects` | Proven (Halmos) |
+| **Deploy and recall** are manager-only and value-neutral: total assets are unchanged, tokens move between vault and manager by exactly the amount, which is at most the idle (respectively external) assets. | `check_deploy_effects`, `check_recall_effects` | Proven (Halmos) |
 | **Donations do not move the price**: tokens sent directly to the vault change no accounting variable and no preview. | `check_donation_doesNotMovePrice` | Proven (Halmos) |
-| Withdrawal never exceeds pro-rata; rounding favours the vault on both paths. | `redeem` pays `ShareMath.toAssets(...)` and `deposit` mints `ShareMath.toShares(...)` (asserted through the previews in the two checks above), so section 5.1 applies. | Proven (Halmos) + Argument L5 |
+| Withdrawal never exceeds pro-rata; rounding favours the vault on both paths. | `redeem` pays `ShareMath.toAssets(...)` and `deposit` mints `ShareMath.toShares(...)` (asserted through the previews in the checks above), so section 5.2 applies. | Proven (Halmos + Lean) |
+
+### 6.2 Whole histories
+
+`lean/HyperCoreVerified/Vault.lean` defines a transition system: a state holds idle assets,
+external assets, the share supply, the share balance of every account and the tokens held by the
+vault; there is one kind of step per operation (deposit, redeem, redeem to the vault itself,
+transfer, report, deploy, recall, and a donation of tokens by anyone), with the pre-conditions and
+effects that the checks of 6.1 prove for the contract. Deposit and redemption amounts are
+arbitrary in the model: these invariants do not depend on the price.
+
+| Property, for every state reachable from the initial state by any finite sequence of steps | Lean theorem | Status |
+|----------|--------------|--------|
+| **The share supply equals the sum of all share balances.** | `inv_of_reachable` (field `supply_eq_sum`), by `inv_init` and `inv_step` | Proven (Lean) for the model |
+| **Solvency**: idle assets are at most the tokens held. | `inv_of_reachable` (`idle_le_held`) | Proven (Lean) for the model |
+| Total assets are at most the cap. | `inv_of_reachable` (`total_le_cap`) | Proven (Lean) for the model |
+| The share supply is at most `MAX_AMOUNT`, so every later conversion is in the supported range. | `inv_of_reachable` (`supply_le_max`) | Proven (Lean) for the model |
+| No account holds more shares than the supply. | `bal_le_supply_of_reachable` | Proven (Lean) for the model |
+| All shares together claim at most the total assets. | `all_shares_claim_le_total` | Proven (Lean) for the model |
+
+**What links the model to the contract, and what does not.** The induction over histories is
+machine-checked. Each step of the model was written to state the effect that a 6.1 check proves
+for the compiled contract, and the mutation checks show that those checks fail when the contract
+deviates. The correspondence between a Lean step and a Solidity check is established **by reading
+them side by side; no tool checks it**. Three further assumptions are in the model and not in any
+check: (a) the list of steps is complete, that is, the contract has no other function that changes
+state (true by inspection of the source: `deposit`, `redeem`, `transfer`, `report`, `deploy`,
+`recall`); (b) the vault's tokens leave only through the vault's own calls (true for a plain
+ERC-20, because the vault never grants an allowance); (c) the asset is a plain ERC-20. The same
+invariants are also exercised by invariant fuzzing of the contract itself (below).
+
+### 6.3 Tested only
+
+| Property | Where | Status |
+|----------|-------|--------|
 | Re-entry from a token hook into any state-changing function is rejected. | `test/unit/VaultReentrancy.t.sol` | Tested |
-| Six invariants over random sequences of operations: idle assets are backed by tokens, surplus equals donations, supply equals the sum of balances, total assets equal net flows plus reported profit and loss, all shares together claim at most total assets, total assets within the cap. | `test/fuzz/VaultInvariant.t.sol` | Tested (64 runs of 64 calls) |
+| Six invariants over random sequences of operations on the contract: idle assets are backed by tokens, surplus equals donations, supply equals the sum of balances, total assets equal net flows plus reported profit and loss, all shares together claim at most total assets, total assets within the cap. | `test/fuzz/VaultInvariant.t.sol` | Tested (64 runs of 64 calls) |
 | Behaviour with stale reports, zero supply with value, zero assets with supply, dust redemptions, an asset address without code. | `test/unit/ReferenceShareVault.t.sol` | Tested |
 
 Not covered by any check: the truth of the manager's report; fee-on-transfer, rebasing or
@@ -197,35 +278,48 @@ idle assets are insufficient or the report is stale).
 
 `python proofs/mutation_check.py` introduces one defect at a time into the library and runs the
 corresponding check, which must then fail. Results are in `mutation-report.txt`; the list of
-defects and the findings are discussed in `docs/REVIEW.md`.
+defects and the findings are discussed in `docs/REVIEW.md`. For a property proven with Lean, the
+mutated function must make a **bridge check** fail: the Lean theorem is about the formula, so a
+change of the code can only be noticed where code and formula are compared.
+
+## Changes to statements
+
+This section lists every place where the statement that is now proven differs from the statement
+that was previously listed as not decided, argued or bounded.
+
+| Property | Before | Now |
+|----------|--------|-----|
+| No dilution on deposit and on redemption | A Halmos check for one holder with h shares, h at most the supply, amounts below 2^16 (shares below 2^36). Not decided. | Lean, any natural numbers, **any h** (the bound "h at most the supply" is not needed). Redemption keeps the hypothesis `s <= S`. Stronger than before. |
+| Inflation loss bound | `loss < (A + 1) / V + 2`, with a rounded-down quotient, as a bounded Halmos check. Not decided. | `(a - out - 2) * V < A + 1` with subtraction that stops at zero. For whole numbers this is the same inequality as `a - out < (A + 1) / V + 2` read with an exact quotient, and it implies `a - out <= (A + 1) / V + 2` with the rounded-down quotient. **The strict inequality with the rounded-down quotient is not claimed.** |
+| First-depositor attack | Bounded Halmos check with an explicit attacker deposit into an empty vault. Not decided. | Lean, all natural numbers; also proven in the more general form "a sole holder of any s0 shares". |
+| Deposit then redeem; redemption at most pro-rata | Halmos, bounded at 2^32 / 2^52. | Lean, all natural numbers; applies to the code in the supported range through the bridge. The bounded checks are kept. |
+| No wrap (step L5) | Written arithmetic argument. | Lean theorems `evmToShares_eq`, `evmToAssets_eq`. |
+| Result of `floorWirePx` is valid | Halmos check `isValidWirePx(floorWirePx(p))` and a per-magnitude variant. Not decided. | Stated against the **documented rule in existential form** in Lean (`DocValid`), not against the library function `isValidWirePx`. That `isValidWirePx` agrees with `DocValid` is the separate row "Tick rule in its existential form". Zero input is a separate Halmos check. The composition "the result passes `isValidWirePx`" follows from the two rows by logic across the two tools and is not a single machine-checked statement. |
+| Idempotence of `floorWirePx` | Not claimed as proven. | Lean: a valid price is a fixed point, where the magnitude index is that of the price itself. |
+| Notional consistency | Halmos check on a product of unknowns. Not decided. | Lean, from four bridge checks. |
+| Whole-history vault invariants | "Induction over the proven steps", argued. | Lean induction over a model of the steps; the link from model to contract is by reading (section 6.2). |
+| Vault redeem check | Assumed the receiver is not the vault. | The assumption is removed; the case is a second check, `check_redeem_toVault_effects`. |
+| Dynamic lengths | Seven name lengths; five response lengths per type. | Every name length up to 128 and every response length up to 256. Still bounded. |
+
+Removed checks: `UnitsOpenSymTest` (7 checks) and `ShareMathOpenSym16Test` (4 checks), all of which
+timed out and none of which was ever counted as a proof. Their statements are the rows above.
+
+## Still not proven
+
+| Item | Why |
+|------|-----|
+| Acceptance by HyperCore of any encoded action | No action was ever submitted: no transaction, no key. The encodings are compared with the documentation only. |
+| A successful response of precompile `0x811` | Every read-only probe on mainnet (30 argument encodings) and testnet (13) returned an error. See `docs/SOURCES.md`. The decoder is checked against the layout of the reference file only. |
+| Continuous integration | `.github/workflows/ci.yml` has never been executed; the repository has no remote. |
+| `lake build` of the Lean project | Not run; the Lean files were compiled in local mode (see "Lean check"). |
+| The identity between each Solidity bridge assertion and the Lean definition it mirrors; the correspondence between the Lean vault model and the contract | Established by reading. No tool that ran here connects Solidity source or bytecode to Lean terms. |
+| Add-API-wallet names longer than 128 bytes; fixed-size responses longer than 256 bytes; strings and arrays in variable-size responses beyond the stated bounds | Halmos cannot allocate memory of symbolic length, so each length is a separate concrete case; the set of lengths is unbounded. Fuzzed. |
+| Variable-size responses that are not valid ABI encodings | Handled by compiler-generated `abi.decode`; no property is claimed. |
+| The two conversions marked `@custom:unverified` (negative `evmExtraWeiDecimals`) | Proven to match this library's stated formula; whether HyperCore uses that formula is not documented by a worked example. |
+| Re-entrancy protection of the vault | Unit tested with a hooked token; the symbolic checks use a plain token. |
+| Behaviour of the vault with a non-standard asset token | Out of scope of every check. |
+| The compiler, the solvers, Halmos' model of the EVM, the Lean kernel and mathlib | Trusted. |
 
 ## Totals of the recorded run
 
-| Test contract | Solver | Passed | Not decided | Counterexamples |
-|---------------|--------|--------|-------------|-----------------|
-| `CodecSymTest` | cvc5-int | 53 | 0 | 0 |
-| `ReadSymTest` | cvc5-int | 55 | 0 | 0 |
-| `AssetIdsSymTest` | cvc5-int | 5 | 0 | 0 |
-| `UnitsSymTest` | cvc5-int | 29 | 0 | 0 |
-| `ShareMathLemmaSymTest` | cvc5-int | 6 | 0 | 0 |
-| `ShareMathRangeSymTest` | cvc5-int | 3 | 0 | 0 |
-| `ShareMathSym16Test` | cvc5-int | 3 | 0 | 0 |
-| `ShareMathSym32Test` | cvc5-int | 3 | 0 | 0 |
-| `VaultSymTest` | yices | 8 | 0 | 0 |
-| **Required set** | | **165** | **0** | **0** |
-| `ShareMathOpenSym16Test` | cvc5-int, 60 s | 0 | 4 | 0 |
-| `UnitsOpenSymTest` | cvc5-int, 30 s | 0 | 7 | 0 |
-| **Open set** | | **0** | **11** | **0** |
-
-Halmos prints a check that timed out as "failed" in its summary line ("0 passed; 4 failed"); the
-individual lines show `[TIMEOUT]`, not `[FAIL]`.
-
-The section headers of `halmos-report.txt` carry UTC timestamps (2026-12-14 evening UTC, which is
-2026-12-15 in the local time zone of the machine).
-
-`forge test` on the same tree: 121 tests passed, 0 failed, 0 skipped, in 10 suites (fuzz tests
-with 1000 runs each; one invariant suite with 6 invariants, 64 runs of 64 calls).
-
-Mutation checks: 25 defects, 23 killed, 1 killed only with a second solver, 1 survived. The
-survivor shows that the proven `floorWirePx` properties do not imply that its result is a valid
-price; see `docs/REVIEW.md`, M1.
+@@TOTALS@@

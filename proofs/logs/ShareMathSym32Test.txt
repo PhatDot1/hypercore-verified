@@ -1,10 +1,10 @@
 ## ShareMathSym32Test
-date: 2026-12-14T18:56:53Z
+date: 2026-12-14T21:35:41Z
 tool: halmos 0.3.3
-command: halmos --contract ShareMathSym32Test --function check_ --solver cvc5-int --solver-timeout-assertion 60s --no-status
+command: halmos --contract ShareMathSym32Test --function check_ --solver cvc5-int --solver-timeout-assertion 60s --loop 20 --no-status
 exit status: 0
 Running 3 tests for test/symbolic/ShareMathSym.t.sol:ShareMathSym32Test
-[PASS] check_depositThenRedeem_neverProfits(uint256,uint256,uint256) (paths: 8, time: 0.29s, bounds: [])
-[PASS] check_redeem_neverExceedsProRata(uint256,uint256,uint256) (paths: 7, time: 0.16s, bounds: [])
+[PASS] check_depositThenRedeem_neverProfits(uint256,uint256,uint256) (paths: 8, time: 0.31s, bounds: [])
+[PASS] check_redeem_neverExceedsProRata(uint256,uint256,uint256) (paths: 7, time: 0.22s, bounds: [])
 [PASS] check_virtualSharesConstant() (paths: 1, time: 0.00s, bounds: [])
-Symbolic test result: 3 passed; 0 failed; time: 0.49s
+Symbolic test result: 3 passed; 0 failed; time: 0.55s

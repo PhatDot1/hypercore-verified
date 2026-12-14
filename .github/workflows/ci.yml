@@ -39,3 +39,18 @@ jobs:
       - run: halmos --version
       # The same commands that produced proofs/halmos-report.txt. See proofs/PROPERTIES.md.
       - run: bash proofs/run.sh
+
+  lean:
+    name: Lean proofs
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      # Fetches the prebuilt mathlib for the pinned tag instead of compiling it.
+      - run: cd lean && lake exe cache get
+      # lake build, no sorry/admit/native_decide/axiom, axiom report.
+      - run: bash lean/scripts/check.sh
