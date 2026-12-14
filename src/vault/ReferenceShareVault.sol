@@ -35,7 +35,8 @@ contract ReferenceShareVault {
     /// @notice Maximum age of the external value report for deposits and redemptions.
     uint256 public immutable maxReportAge;
 
-    /// @notice Upper bound on `totalAssets()`, which keeps all share arithmetic free of overflow.
+    /// @notice Upper bound on `totalAssets()`. Together with the cap on the share supply enforced in
+    ///         `deposit`, it keeps every conversion inside the supported range of `ShareMath`.
     uint256 public constant MAX_TOTAL_ASSETS = type(uint112).max;
 
     uint256 public totalSupply;
@@ -44,6 +45,8 @@ contract ReferenceShareVault {
     uint256 public idleAssets;
     uint256 public externalAssets;
     uint256 public lastReportAt;
+
+    bool private _entered;
 
     event Deposit(address indexed sender, address indexed receiver, uint256 assets, uint256 shares);
     event Redeem(address indexed owner, address indexed receiver, uint256 shares, uint256 assets);
@@ -54,13 +57,25 @@ contract ReferenceShareVault {
 
     error NotManager();
     error ZeroAddress();
+    error AssetNotContract();
     error ZeroShares();
     error StaleReport();
     error TotalAssetsCapExceeded();
+    error ShareSupplyCapExceeded();
     error InsufficientShares();
     error InsufficientIdleAssets();
     error InsufficientExternalAssets();
     error AssetTransferFailed();
+    error Reentrancy();
+
+    /// @dev Rejects re-entry into any state-changing function, for example from a token with
+    ///      transfer hooks. State is also updated before every token transfer.
+    modifier nonReentrant() {
+        if (_entered) revert Reentrancy();
+        _entered = true;
+        _;
+        _entered = false;
+    }
 
     modifier onlyManager() {
         if (msg.sender != manager) revert NotManager();
@@ -69,6 +84,9 @@ contract ReferenceShareVault {
 
     constructor(IERC20Minimal asset_, address manager_, uint256 maxReportAge_) {
         if (address(asset_) == address(0) || manager_ == address(0)) revert ZeroAddress();
+        // A call to an address without code succeeds and returns nothing, which `_callAsset` would
+        // accept as a successful transfer.
+        if (address(asset_).code.length == 0) revert AssetNotContract();
         asset = asset_;
         manager = manager_;
         maxReportAge = maxReportAge_;
@@ -98,7 +116,7 @@ contract ReferenceShareVault {
 
     /// @notice Deposits `assets` from the caller and mints shares to `receiver`.
     /// @dev Reverts if the deposit would mint zero shares, so a depositor never pays for nothing.
-    function deposit(uint256 assets, address receiver) external returns (uint256 shares) {
+    function deposit(uint256 assets, address receiver) external nonReentrant returns (uint256 shares) {
         if (receiver == address(0)) revert ZeroAddress();
         _requireFreshReport();
         uint256 assetsBefore = totalAssets();
@@ -106,6 +124,9 @@ contract ReferenceShareVault {
 
         shares = ShareMath.toShares(assets, assetsBefore, totalSupply);
         if (shares == 0) revert ZeroShares();
+        // Keeps every later conversion inside the supported range of ShareMath, so that shares can
+        // always be redeemed.
+        if (totalSupply + shares > ShareMath.MAX_AMOUNT) revert ShareSupplyCapExceeded();
 
         idleAssets += assets;
         totalSupply += shares;
@@ -118,7 +139,7 @@ contract ReferenceShareVault {
 
     /// @notice Burns `shares` of the caller and pays the corresponding assets to `receiver`.
     /// @dev Pays from idle assets only and reverts if they do not cover the payment.
-    function redeem(uint256 shares, address receiver) external returns (uint256 assets) {
+    function redeem(uint256 shares, address receiver) external nonReentrant returns (uint256 assets) {
         if (receiver == address(0)) revert ZeroAddress();
         _requireFreshReport();
         if (shares > balanceOf[msg.sender]) revert InsufficientShares();
@@ -136,7 +157,7 @@ contract ReferenceShareVault {
     }
 
     /// @notice Transfers `shares` from the caller to `to`.
-    function transfer(address to, uint256 shares) external returns (bool) {
+    function transfer(address to, uint256 shares) external nonReentrant returns (bool) {
         if (to == address(0)) revert ZeroAddress();
         if (shares > balanceOf[msg.sender]) revert InsufficientShares();
         balanceOf[msg.sender] -= shares;
@@ -150,7 +171,7 @@ contract ReferenceShareVault {
     // ---------------------------------------------------------------------
 
     /// @notice Sets the value of the assets held outside the vault.
-    function report(uint256 newExternalAssets) external onlyManager {
+    function report(uint256 newExternalAssets) external nonReentrant onlyManager {
         if (idleAssets + newExternalAssets > MAX_TOTAL_ASSETS) revert TotalAssetsCapExceeded();
         externalAssets = newExternalAssets;
         lastReportAt = block.timestamp;
@@ -158,7 +179,7 @@ contract ReferenceShareVault {
     }
 
     /// @notice Moves `assets` from the vault to the manager. `totalAssets()` is unchanged.
-    function deploy(uint256 assets) external onlyManager {
+    function deploy(uint256 assets) external nonReentrant onlyManager {
         if (assets > idleAssets) revert InsufficientIdleAssets();
         // With nothing held outside, the external value is known exactly at this moment.
         if (externalAssets == 0) lastReportAt = block.timestamp;
@@ -169,7 +190,7 @@ contract ReferenceShareVault {
     }
 
     /// @notice Moves `assets` from the manager back to the vault. `totalAssets()` is unchanged.
-    function recall(uint256 assets) external onlyManager {
+    function recall(uint256 assets) external nonReentrant onlyManager {
         if (assets > externalAssets) revert InsufficientExternalAssets();
         externalAssets -= assets;
         idleAssets += assets;

@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  forge:
+    name: Foundry build, format and tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: foundry-rs/foundry-toolchain@v1
+      - run: forge --version
+      - run: forge fmt --check
+      - run: forge build --sizes
+      - run: forge test -vv
+
+  halmos:
+    name: Halmos symbolic tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      # Lets Halmos download the pinned solver binaries (cvc5, bitwuzla) on first use.
+      HALMOS_ALLOW_DOWNLOAD: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: foundry-rs/foundry-toolchain@v1
+      - uses: astral-sh/setup-uv@v5
+      - run: uv tool install halmos==0.3.3
+      - run: halmos --version
+      # The same commands that produced proofs/halmos-report.txt. See proofs/PROPERTIES.md.
+      - run: bash proofs/run.sh

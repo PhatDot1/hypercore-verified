@@ -8,6 +8,8 @@ evm_version = "cancun"
 optimizer = true
 optimizer_runs = 200
 bytecode_hash = "none"
+# Halmos needs the AST in the build artifacts; keeping it on for every build avoids stale artifacts.
+ast = true
 
 [fuzz]
 runs = 1000

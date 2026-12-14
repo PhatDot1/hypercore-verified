@@ -55,7 +55,7 @@ library CoreUnits {
     /// @notice Converts a size in lots (units of `10^-szDecimals`) to wire format. Exact.
     /// @dev Reverts if `szDecimals > 8` or the result does not fit in 64 bits.
     function lotsToWireSz(uint64 lots, uint8 szDecimals) internal pure returns (uint64) {
-        return _toUint64(uint256(lots) * _lotUnit(szDecimals));
+        return _toUint64(_mul(lots, _lotUnit(szDecimals)));
     }
 
     /// @notice Converts a wire size to lots, rounding down.
@@ -87,7 +87,7 @@ library CoreUnits {
     /// @notice Converts a raw perp price (scaled by `10^(6 - szDecimals)`) to wire format. Exact.
     /// @dev Reverts if `szDecimals > 6` or the result does not fit in 64 bits.
     function perpPxToWire(uint64 rawPx, uint8 szDecimals) internal pure returns (uint64) {
-        return _toUint64(uint256(rawPx) * _pxUnit(szDecimals, PERP_MAX_DECIMALS));
+        return _toUint64(_mul(rawPx, _pxUnit(szDecimals, PERP_MAX_DECIMALS)));
     }
 
     /// @notice Converts a wire price to a raw perp price, rounding down.
@@ -103,7 +103,7 @@ library CoreUnits {
     /// @notice Converts a raw spot price (scaled by `10^(8 - szDecimals)`) to wire format. Exact.
     /// @dev Reverts if `szDecimals > 8` or the result does not fit in 64 bits.
     function spotPxToWire(uint64 rawPx, uint8 szDecimals) internal pure returns (uint64) {
-        return _toUint64(uint256(rawPx) * _pxUnit(szDecimals, SPOT_MAX_DECIMALS));
+        return _toUint64(_mul(rawPx, _pxUnit(szDecimals, SPOT_MAX_DECIMALS)));
     }
 
     /// @notice Converts a wire price to a raw spot price, rounding down.
@@ -155,19 +155,19 @@ library CoreUnits {
     /// @dev Exact: lots are units of `10^-szDecimals` and the raw perp price is scaled by
     ///      `10^(6 - szDecimals)`, so the product is scaled by 10^6 for every `szDecimals`.
     function perpNotional(uint64 lots, uint64 rawPx) internal pure returns (uint256) {
-        return uint256(lots) * uint256(rawPx);
+        return _mul(lots, rawPx);
     }
 
     /// @notice Notional of `lots` at raw spot price `rawPx`, in units of 10^-8 of the quote asset.
     /// @dev Exact, for the same reason as `perpNotional` with 8 in place of 6.
     function spotNotional(uint64 lots, uint64 rawPx) internal pure returns (uint256) {
-        return uint256(lots) * uint256(rawPx);
+        return _mul(lots, rawPx);
     }
 
     /// @notice Notional of a wire size at a wire price, in units of 10^-8 of the quote asset,
     ///         rounded down.
     function wireNotionalDown(uint64 wirePx, uint64 wireSz) internal pure returns (uint256) {
-        return (uint256(wirePx) * uint256(wireSz)) / WIRE_ONE;
+        return _mul(wirePx, wireSz) / WIRE_ONE;
     }
 
     // ---------------------------------------------------------------------
@@ -196,7 +196,7 @@ library CoreUnits {
         } else {
             // scale <= 100, so the check on the operand rules out overflow of the product.
             if (evmAmount > type(uint64).max) revert ResultExceedsUint64(evmAmount);
-            coreWei = _toUint64(evmAmount * scale);
+            coreWei = _toUint64(_mul(evmAmount, scale));
         }
     }
 
@@ -217,7 +217,7 @@ library CoreUnits {
     {
         (uint256 scale, bool evmIsFiner) = _weiScale(evmExtraWeiDecimals);
         if (evmIsFiner) {
-            evmAmount = uint256(coreWei) * scale;
+            evmAmount = _mul(coreWei, scale);
         } else {
             evmAmount = coreWei / scale;
             coreDust = uint64(coreWei % scale);
@@ -234,11 +234,14 @@ library CoreUnits {
     function pow10(uint256 exponent) internal pure returns (uint256 r) {
         if (exponent > 31) revert ExponentTooLarge(exponent);
         r = 1;
-        if (exponent & 1 != 0) r *= 1e1;
-        if (exponent & 2 != 0) r *= 1e2;
-        if (exponent & 4 != 0) r *= 1e4;
-        if (exponent & 8 != 0) r *= 1e8;
-        if (exponent & 16 != 0) r *= 1e16;
+        // The product of all five factors is 10^31 < 2^256, so no step can overflow.
+        unchecked {
+            if (exponent & 1 != 0) r *= 1e1;
+            if (exponent & 2 != 0) r *= 1e2;
+            if (exponent & 4 != 0) r *= 1e4;
+            if (exponent & 8 != 0) r *= 1e8;
+            if (exponent & 16 != 0) r *= 1e16;
+        }
     }
 
     // ---------------------------------------------------------------------
@@ -262,9 +265,12 @@ library CoreUnits {
     function _fiveFigureUnit(uint64 value) private pure returns (uint256 unit) {
         unit = 1;
         uint256 limit = 10 ** MAX_SIGNIFICANT_FIGURES;
-        while (value >= limit) {
-            limit *= 10;
-            unit *= 10;
+        // value < 2^64 < 10^20, so the loop ends with limit <= 10^20: no overflow.
+        unchecked {
+            while (value >= limit) {
+                limit *= 10;
+                unit *= 10;
+            }
         }
     }
 
@@ -277,6 +283,16 @@ library CoreUnits {
         }
         evmIsFiner = evmExtraWeiDecimals >= 0;
         scale = pow10(evmIsFiner ? uint256(uint8(evmExtraWeiDecimals)) : uint256(uint8(-evmExtraWeiDecimals)));
+    }
+
+    /// @dev Unchecked product. Every call site passes one factor below 2^64 and the other either
+    ///      below 2^64 or a power of ten of at most 10^31, so the product is below 2^256 and cannot
+    ///      wrap. Avoiding the checked multiplication saves gas; the equality of every result with
+    ///      the exact product is part of the symbolic checks.
+    function _mul(uint256 a, uint256 b) private pure returns (uint256 c) {
+        unchecked {
+            c = a * b;
+        }
     }
 
     function _divUp(uint256 value, uint256 unit) private pure returns (uint64) {
