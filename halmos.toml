@@ -1,0 +1,9 @@
+# Halmos configuration. Run `halmos` from the repository root.
+[global]
+# Symbolic tests are the functions whose names start with `check_`.
+function = "check_"
+# Upper bound on iterations of loops whose condition is symbolic. The only such loop in the
+# library runs at most 15 times (CoreUnits._fiveFigureUnit on a uint64).
+loop = 20
+# Per-assertion solver timeout in milliseconds.
+solver-timeout-assertion = 120000

@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "safe-pysha3"
+version = "1.0.7"
+description = "Pure-Python stand-in for safe-pysha3 on Windows machines without a C compiler; delegates Keccak to pycryptodome."
+requires-python = ">=3.9"
+dependencies = ["pycryptodome>=3.15"]
+
+[tool.setuptools]
+py-modules = ["sha3"]

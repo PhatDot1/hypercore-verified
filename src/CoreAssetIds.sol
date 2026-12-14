@@ -1,0 +1,78 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+/// @title CoreAssetIds
+/// @notice Asset id and system address arithmetic documented for HyperCore.
+/// @dev Sources: "Asset IDs" and "HyperCore <> HyperEVM transfers" in the Hyperliquid
+///      documentation.
+library CoreAssetIds {
+    /// @notice Offset of spot asset ids: `10000 + spot index`.
+    uint32 internal constant SPOT_ASSET_OFFSET = 10_000;
+    /// @notice Offset of builder-deployed perp asset ids.
+    uint32 internal constant BUILDER_PERP_OFFSET = 100_000;
+    /// @notice Number of asset ids reserved per builder-deployed perp dex.
+    uint32 internal constant BUILDER_PERP_DEX_SPAN = 10_000;
+    /// @notice Offset of outcome asset ids.
+    uint32 internal constant OUTCOME_ASSET_OFFSET = 100_000_000;
+
+    /// @notice System address of HYPE, the exception to the token system address rule. Sending
+    ///         native HYPE to this address on HyperEVM transfers it to HyperCore.
+    address internal constant HYPE_SYSTEM_ADDRESS = 0x2222222222222222222222222222222222222222;
+
+    uint160 private constant SYSTEM_ADDRESS_PREFIX = uint160(0x20) << 152;
+
+    /// @notice The index is outside the range for which the documented formula is unambiguous.
+    error IndexOutOfRange(uint256 index);
+    /// @notice An outcome side other than 0 or 1.
+    error InvalidOutcomeSide(uint8 side);
+    /// @notice The address does not have the form of a token system address.
+    error NotATokenSystemAddress(address account);
+
+    /// @notice Asset id of a spot market: `10000 + spotIndex`.
+    /// @dev Reverts for `spotIndex >= 90000`, where the result would enter the builder-perp range.
+    function spotAssetId(uint32 spotIndex) internal pure returns (uint32) {
+        if (spotIndex >= BUILDER_PERP_OFFSET - SPOT_ASSET_OFFSET) revert IndexOutOfRange(spotIndex);
+        return SPOT_ASSET_OFFSET + spotIndex;
+    }
+
+    /// @notice Asset id of a builder-deployed perp:
+    ///         `100000 + perpDexIndex * 10000 + indexInMeta`.
+    /// @dev Reverts if `indexInMeta >= 10000` (it would collide with the next dex) or if the
+    ///      result would reach the outcome asset id range.
+    function builderPerpAssetId(uint32 perpDexIndex, uint32 indexInMeta) internal pure returns (uint32) {
+        if (indexInMeta >= BUILDER_PERP_DEX_SPAN) revert IndexOutOfRange(indexInMeta);
+        uint256 id =
+            uint256(BUILDER_PERP_OFFSET) + uint256(perpDexIndex) * BUILDER_PERP_DEX_SPAN + indexInMeta;
+        if (id >= OUTCOME_ASSET_OFFSET) revert IndexOutOfRange(perpDexIndex);
+        return uint32(id);
+    }
+
+    /// @notice Encoding of an outcome side: `10 * outcome + side`, with `side` 0 or 1.
+    function outcomeEncoding(uint32 outcome, uint8 side) internal pure returns (uint32) {
+        if (side > 1) revert InvalidOutcomeSide(side);
+        uint256 encoding = uint256(outcome) * 10 + side;
+        if (encoding > type(uint32).max - OUTCOME_ASSET_OFFSET) revert IndexOutOfRange(outcome);
+        return uint32(encoding);
+    }
+
+    /// @notice Asset id of an outcome side: `100000000 + 10 * outcome + side`.
+    function outcomeAssetId(uint32 outcome, uint8 side) internal pure returns (uint32) {
+        return OUTCOME_ASSET_OFFSET + outcomeEncoding(outcome, side);
+    }
+
+    /// @notice System address of a token: first byte 0x20, token index in the low bytes
+    ///         (big-endian), all other bytes zero.
+    /// @dev HYPE is the exception and uses `HYPE_SYSTEM_ADDRESS`. The token index of HYPE
+    ///      differs between mainnet and testnet, so this function cannot apply the exception;
+    ///      callers must do so.
+    function tokenSystemAddress(uint64 tokenIndex) internal pure returns (address) {
+        return address(SYSTEM_ADDRESS_PREFIX | uint160(tokenIndex));
+    }
+
+    /// @notice Inverse of `tokenSystemAddress`. Reverts if `account` does not have that form.
+    function tokenIndexOfSystemAddress(address account) internal pure returns (uint64) {
+        uint160 raw = uint160(account);
+        if (raw >> 64 != SYSTEM_ADDRESS_PREFIX >> 64) revert NotATokenSystemAddress(account);
+        return uint64(raw);
+    }
+}
