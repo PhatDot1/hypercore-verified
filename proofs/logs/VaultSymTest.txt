@@ -1,0 +1,15 @@
+## VaultSymTest
+date: 2026-12-14T18:56:33Z
+tool: halmos 0.3.3
+command: halmos --contract VaultSymTest --function check_ --solver yices --solver-timeout-assertion 60s --no-status
+exit status: 0
+Running 8 tests for test/symbolic/VaultSym.t.sol:VaultSymTest
+[PASS] check_deploy_effects(uint256) (paths: 17, time: 2.81s, bounds: [])
+[PASS] check_deposit_effects(uint256) (paths: 72, time: 6.88s, bounds: [])
+[PASS] check_donation_doesNotMovePrice(uint256,uint256) (paths: 8, time: 1.65s, bounds: [])
+[PASS] check_initialState() (paths: 1, time: 0.01s, bounds: [])
+[PASS] check_recall_effects(uint256) (paths: 18, time: 2.61s, bounds: [])
+[PASS] check_redeem_effects(uint256) (paths: 38, time: 3.80s, bounds: [])
+[PASS] check_report_effects(uint256) (paths: 4, time: 1.28s, bounds: [])
+[PASS] check_transfer_effects(uint256) (paths: 10, time: 1.50s, bounds: [])
+Symbolic test result: 8 passed; 0 failed; time: 20.58s

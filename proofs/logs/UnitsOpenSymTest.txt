@@ -1,0 +1,14 @@
+## UnitsOpenSymTest
+date: 2026-12-14T19:25:03Z
+tool: halmos 0.3.3
+command: halmos --contract UnitsOpenSymTest --function check_ --solver cvc5-int --solver-timeout-assertion 30s --no-status
+exit status: 1
+Running 7 tests for test/symbolic/UnitsSym.t.sol:UnitsOpenSymTest
+[TIMEOUT] check_floorWirePx_fixesValidPrices(uint64,uint8,bool) (paths: 743, time: 239.18s, bounds: [])
+[TIMEOUT] check_floorWirePx_resultIsValid(uint64,uint8,bool) (paths: 846, time: 202.96s, bounds: [])
+[TIMEOUT] check_floorWirePx_resultPassesIsValid(uint64,uint8,bool) (paths: 1598, time: 237.86s, bounds: [])
+[TIMEOUT] check_floorWirePx_resultSatisfiesRulePerMagnitude(uint64,uint8,bool,uint8) (paths: 1261, time: 131.21s, bounds: [])
+[TIMEOUT] check_isValidWirePx_matchesDocumentedRule(uint64,uint8,bool) (paths: 549, time: 363.31s, bounds: [])
+[TIMEOUT] check_perpNotional_consistentWithWire(uint64,uint64,uint8) (paths: 36, time: 32.72s, bounds: [])
+[TIMEOUT] check_spotNotional_consistentWithWire(uint64,uint64,uint8) (paths: 39, time: 61.01s, bounds: [])
+Symbolic test result: 0 passed; 7 failed; time: 1268.28s

@@ -1,0 +1,11 @@
+## ShareMathOpenSym16Test
+date: 2026-12-14T19:03:37Z
+tool: halmos 0.3.3
+command: halmos --contract ShareMathOpenSym16Test --function check_ --solver cvc5-int --solver-timeout-assertion 60s --no-status
+exit status: 1
+Running 4 tests for test/symbolic/ShareMathSym.t.sol:ShareMathOpenSym16Test
+[TIMEOUT] check_deposit_doesNotDiluteHolders(uint256,uint256,uint256,uint256) (paths: 9, time: 60.33s, bounds: [])
+[TIMEOUT] check_deposit_lossBound(uint256,uint256,uint256) (paths: 10, time: 60.21s, bounds: [])
+[TIMEOUT] check_inflationAttack_neverProfits(uint256,uint256,uint256) (paths: 9, time: 60.23s, bounds: [])
+[TIMEOUT] check_redeem_doesNotDiluteHolders(uint256,uint256,uint256,uint256) (paths: 9, time: 60.32s, bounds: [])
+Symbolic test result: 0 passed; 4 failed; time: 241.11s

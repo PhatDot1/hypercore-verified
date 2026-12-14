@@ -1,0 +1,12 @@
+## AssetIdsSymTest
+date: 2026-12-14T18:55:43Z
+tool: halmos 0.3.3
+command: halmos --contract AssetIdsSymTest --function check_ --solver cvc5-int --solver-timeout-assertion 60s --no-status
+exit status: 0
+Running 5 tests for test/symbolic/AssetIdsSym.t.sol:AssetIdsSymTest
+[PASS] check_builderPerpAssetId(uint32,uint32,uint32,uint32) (paths: 17, time: 0.36s, bounds: [])
+[PASS] check_outcomeAssetId(uint32,uint8,uint32,uint8) (paths: 13, time: 0.22s, bounds: [])
+[PASS] check_spotAssetId(uint32) (paths: 3, time: 0.01s, bounds: [])
+[PASS] check_tokenIndexOfSystemAddress_inverse(address) (paths: 3, time: 0.01s, bounds: [])
+[PASS] check_tokenSystemAddress_layout(uint64) (paths: 2, time: 0.00s, bounds: [])
+Symbolic test result: 5 passed; 0 failed; time: 0.62s

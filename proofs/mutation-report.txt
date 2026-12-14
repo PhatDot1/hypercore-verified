@@ -1,0 +1,174 @@
+Mutation checks
+===============
+Each entry: one change to the library source, the Halmos check run against it,
+and the outcome. KILLED means the check failed on the mutated code, as it should.
+
+[KILLED] codec: swap limitPx and sz in the limit order encoding
+  file: src/CoreActionCodec.sol
+  check: CodecSymTest check_limitOrder_layout_roundTrip (solver cvc5-int)
+  date: 2026-12-14T19:04:36Z
+  [FAIL] check_limitOrder_layout_roundTrip(uint32,bool,uint64,uint64,bool,uint8,uint128) (paths: 14, time: 1.06s, bounds: [])
+
+[KILLED] codec: wrong action id for spot send
+  file: src/CoreActionCodec.sol
+  check: CodecSymTest check_spotSend_layout_roundTrip (solver cvc5-int)
+  date: 2026-12-14T19:05:28Z
+  [FAIL] check_spotSend_layout_roundTrip(address,uint64,uint64) (paths: 4, time: 1.39s, bounds: [])
+
+[KILLED] codec: time-in-force code off by one
+  file: src/CoreActionCodec.sol
+  check: CodecSymTest check_limitOrder_tifCodes (solver cvc5-int)
+  date: 2026-12-14T19:06:20Z
+  [FAIL] check_limitOrder_tifCodes() (paths: 1, time: 0.81s, bounds: [])
+
+[KILLED] codec: decoder accepts a non-canonical bool
+  file: src/CoreActionCodec.sol
+  check: CodecSymTest check_vaultTransfer_decode_isCanonical (solver cvc5-int)
+  date: 2026-12-14T19:07:10Z
+  [FAIL] check_vaultTransfer_decode_isCanonical() (paths: 5, time: 0.70s, bounds: [])
+
+[KILLED] read: position decoder accepts a short response
+  file: src/CoreRead.sol
+  check: ReadSymTest check_decodePosition_len(128|159) (solver cvc5-int)
+  date: 2026-12-14T19:07:54Z
+  [FAIL] check_decodePosition_len128() (paths: 8, time: 0.79s, bounds: [])
+  [FAIL] check_decodePosition_len159() (paths: 9, time: 0.27s, bounds: [])
+
+[KILLED] read: position decoder skips the range check of one field
+  file: src/CoreRead.sol
+  check: ReadSymTest check_decodePosition_len160 (solver cvc5-int)
+  date: 2026-12-14T19:08:30Z
+  [FAIL] check_decodePosition_len160() (paths: 26, time: 1.30s, bounds: [])
+
+[KILLED] read: wrong precompile address
+  file: src/CoreRead.sol
+  check: ReadSymTest check_precompileAddresses (solver cvc5-int)
+  date: 2026-12-14T19:09:10Z
+  [FAIL] check_precompileAddresses() (paths: 1, time: 0.38s, bounds: [])
+
+[KILLED] asset ids: wrong spot offset
+  file: src/CoreAssetIds.sol
+  check: AssetIdsSymTest check_spotAssetId (solver cvc5-int)
+  date: 2026-12-14T19:09:47Z
+  [FAIL] check_spotAssetId(uint32) (paths: 3, time: 0.40s, bounds: [])
+
+[KILLED] units: size conversion truncates to 64 bits instead of reverting
+  file: src/CoreUnits.sol
+  check: UnitsSymTest check_lotsToWireSz_exact (solver cvc5-int)
+  date: 2026-12-14T19:10:33Z
+  [FAIL] check_lotsToWireSz_exact(uint64,uint8) (paths: 20, time: 2.47s, bounds: [])
+
+[KILLED] units: perp price scaled with the spot exponent
+  file: src/CoreUnits.sol
+  check: UnitsSymTest check_perpPxToWire_exact (solver cvc5-int)
+  date: 2026-12-14T19:11:05Z
+  [FAIL] check_perpPxToWire_exact(uint64,uint8) (paths: 27, time: 2.50s, bounds: [])
+
+[KILLED] units: EVM to Core conversion drops the dust
+  file: src/CoreUnits.sol
+  check: UnitsSymTest check_evmToCoreWei_decomposition (solver cvc5-int)
+  date: 2026-12-14T19:11:48Z
+  [FAIL] check_evmToCoreWei_decomposition(uint256,int8) (paths: 59, time: 6.88s, bounds: [])
+
+[INCONCLUSIVE] share math: quotient rounds up
+  file: src/vault/ShareMath.sol
+  check: ShareMathLemmaSymTest check_mulDivDown_(quotientTimesDivisorAtMostProduct|isQuotientOfProduct) (solver cvc5-int)
+  date: 2026-12-14T19:16:14Z
+  [TIMEOUT] check_mulDivDown_isQuotientOfProduct(uint256,uint256,uint256) (paths: 3, time: 167.26s, bounds: [])
+  [TIMEOUT] check_mulDivDown_quotientTimesDivisorAtMostProduct(uint256,uint256,uint256) (paths: 3, time: 60.36s, bounds: [])
+
+[KILLED] share math: deposit ignores the virtual asset in the divisor
+  file: src/vault/ShareMath.sol
+  check: ShareMathLemmaSymTest check_toShares_isMulDivDown (solver cvc5-int)
+  date: 2026-12-14T19:16:55Z
+  [FAIL] check_toShares_isMulDivDown(uint256,uint256,uint256) (paths: 6, time: 1.03s, bounds: [])
+
+[KILLED] share math: redemption pays from a virtual asset
+  file: src/vault/ShareMath.sol
+  check: ShareMathLemmaSymTest check_toAssets_isMulDivDown (solver cvc5-int)
+  date: 2026-12-14T19:17:17Z
+  [FAIL] check_toAssets_isMulDivDown(uint256,uint256,uint256) (paths: 5, time: 0.46s, bounds: [])
+
+[KILLED] share math: range check removed
+  file: src/vault/ShareMath.sol
+  check: ShareMathRangeSymTest check_toShares_revertsExactlyOutsideRange (solver cvc5-int)
+  date: 2026-12-14T19:18:12Z
+  [FAIL] check_toShares_revertsExactlyOutsideRange(uint256,uint256,uint256) (paths: 4, time: 0.86s, bounds: [])
+
+[KILLED] share math: deposit rounds up (bounded deposit-then-redeem check)
+  file: src/vault/ShareMath.sol
+  check: ShareMathSym16Test check_depositThenRedeem_neverProfits (solver cvc5-int)
+  date: 2026-12-14T19:19:08Z
+  [FAIL] check_depositThenRedeem_neverProfits(uint256,uint256,uint256) (paths: 9, time: 1.49s, bounds: [])
+
+[KILLED] vault: deposit credits one unit too many
+  file: src/vault/ReferenceShareVault.sol
+  check: VaultSymTest check_deposit_effects (solver yices)
+  date: 2026-12-14T19:20:57Z
+  [FAIL] check_deposit_effects(uint256) (paths: 61, time: 56.51s, bounds: [])
+
+[KILLED] vault: redeem does not reduce the supply
+  file: src/vault/ReferenceShareVault.sol
+  check: VaultSymTest check_redeem_effects (solver yices)
+  date: 2026-12-14T19:22:05Z
+  [FAIL] check_redeem_effects(uint256) (paths: 45, time: 31.65s, bounds: [])
+
+[KILLED] vault: redeem pays without reducing idle assets (insolvency)
+  file: src/vault/ReferenceShareVault.sol
+  check: VaultSymTest check_redeem_effects (solver yices)
+  date: 2026-12-14T19:23:07Z
+  [FAIL] check_redeem_effects(uint256) (paths: 43, time: 35.69s, bounds: [])
+
+[KILLED] vault: total assets read from the token balance (donation moves the price)
+  file: src/vault/ReferenceShareVault.sol
+  check: VaultSymTest check_donation_doesNotMovePrice (solver yices)
+  date: 2026-12-14T19:23:33Z
+  [FAIL] check_donation_doesNotMovePrice(uint256,uint256) (paths: 12, time: 4.69s, bounds: [])
+
+[KILLED] vault: deploy without the manager check
+  file: src/vault/ReferenceShareVault.sol
+  check: VaultSymTest check_deploy_effects (solver yices)
+  date: 2026-12-14T19:24:25Z
+  [FAIL] check_deploy_effects(uint256) (paths: 16, time: 14.70s, bounds: [])
+
+[KILLED] vault: report without the total assets cap
+  file: src/vault/ReferenceShareVault.sol
+  check: VaultSymTest check_report_effects (solver yices)
+  date: 2026-12-14T19:24:45Z
+  [FAIL] check_report_effects(uint256) (paths: 4, time: 1.76s, bounds: [])
+
+[INCONCLUSIVE] share math: quotient rounds up
+  file: src/vault/ShareMath.sol
+  check: ShareMathLemmaSymTest check_mulDivDown_(quotientTimesDivisorAtMostProduct|isQuotientOfProduct) (solver cvc5-int)
+  date: 2026-12-14T19:27:23Z
+  [TIMEOUT] check_mulDivDown_isQuotientOfProduct(uint256,uint256,uint256) (paths: 3, time: 60.25s, bounds: [])
+  [TIMEOUT] check_mulDivDown_quotientTimesDivisorAtMostProduct(uint256,uint256,uint256) (paths: 3, time: 60.15s, bounds: [])
+
+[KILLED] share math: quotient rounds up, second solver
+  file: src/vault/ShareMath.sol
+  check: ShareMathLemmaSymTest check_mulDivDown_(quotientTimesDivisorAtMostProduct|isQuotientOfProduct) (solver yices)
+  date: 2026-12-14T19:27:32Z
+  [FAIL] check_mulDivDown_isQuotientOfProduct(uint256,uint256,uint256) (paths: 3, time: 0.87s, bounds: [])
+  [FAIL] check_mulDivDown_quotientTimesDivisorAtMostProduct(uint256,uint256,uint256) (paths: 3, time: 0.57s, bounds: [])
+
+[KILLED] share math: quotient too large by one
+  file: src/vault/ShareMath.sol
+  check: ShareMathLemmaSymTest check_mulDivDown_(quotientTimesDivisorAtMostProduct|isQuotientOfProduct) (solver cvc5-int)
+  date: 2026-12-14T19:27:45Z
+  [FAIL] check_mulDivDown_isQuotientOfProduct(uint256,uint256,uint256) (paths: 2, time: 0.17s, bounds: [])
+  [FAIL] check_mulDivDown_quotientTimesDivisorAtMostProduct(uint256,uint256,uint256) (paths: 3, time: 0.19s, bounds: [])
+
+[KILLED] tick rule: six significant figures accepted
+  file: src/CoreUnits.sol
+  check: UnitsSymTest check_isValidWirePx_matchesRulePerMagnitude (solver cvc5-int)
+  date: 2026-12-14T19:30:52Z
+  [FAIL] check_isValidWirePx_matchesRulePerMagnitude(uint64,uint8,bool,uint8) (paths: 999, time: 29.65s, bounds: [])
+
+[SURVIVED] tick rule: floorWirePx returns its input unchanged (known gap, see docs/REVIEW.md)
+  file: src/CoreUnits.sol
+  check: UnitsSymTest check_floorWirePx_(roundsDownWithinIncrement|fixesPricesThatPassIsValid|neverRevertsForValidDecimals) (solver cvc5-int)
+  date: 2026-12-14T19:31:17Z
+  [PASS] check_floorWirePx_fixesPricesThatPassIsValid(uint64,uint8,bool) (paths: 699, time: 8.23s, bounds: [])
+  [PASS] check_floorWirePx_neverRevertsForValidDecimals(uint64,uint8,bool) (paths: 261, time: 0.97s, bounds: [])
+  [PASS] check_floorWirePx_roundsDownWithinIncrement(uint64,uint8,bool) (paths: 277, time: 4.89s, bounds: [])
+

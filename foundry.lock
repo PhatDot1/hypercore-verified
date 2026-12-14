@@ -4,5 +4,8 @@
       "name": "v1.18.0",
       "rev": "429be6ed31a005436cf769b5919680a53d3cefac"
     }
+  },
+  "lib\\halmos-cheatcodes": {
+    "rev": "6da4e692c357ba6d641a2e677a28298cac9f76ab"
   }
 }
