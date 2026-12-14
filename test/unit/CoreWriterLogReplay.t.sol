@@ -65,7 +65,8 @@ contract Reencoder {
             return C.encodeSetAbstraction(user, abstraction);
         }
         if (id == C.ACTION_OUTCOME) {
-            (C.OutcomeOp op, uint32 question, uint32 outcome, uint64 weiAmount) = C.decodeOutcomeOperation(data);
+            (C.OutcomeOp op, uint32 question, uint32 outcome, uint64 weiAmount) =
+                C.decodeOutcomeOperation(data);
             return C.encodeOutcomeOperation(op, question, outcome, weiAmount);
         }
         revert UnknownAction(version, id);
@@ -111,11 +112,13 @@ contract CoreWriterLogReplayTest is Test {
         uint256[18] memory seen;
         uint256[18] memory roundTripped;
         uint256 other;
+        uint256 undocumented14;
         for (uint256 i = 0; i < payloads.length; i++) {
             bytes memory p = payloads[i];
             uint256 id = 0;
             try r.actionIdOf(p) returns (uint8 version, uint24 actionId) {
-                if (version == 1 && actionId >= 1 && actionId <= 17) id = actionId;
+                if (version == 1 && actionId >= 1 && actionId <= 17 && actionId != 14) id = actionId;
+                if (version == 1 && actionId == 14) undocumented14++;
             } catch {}
             if (id == 0) {
                 other++;
@@ -139,7 +142,12 @@ contract CoreWriterLogReplayTest is Test {
             total += seen[id];
             ok += roundTripped[id];
         }
-        console2.log("  payloads without a version-1 header of a documented action:", other);
+        console2.log(
+            "  payloads with action id 14 (not in the documented table, not decoded):", undocumented14
+        );
+        console2.log(
+            "  other payloads without a version-1 header of a documented action:", other - undocumented14
+        );
     }
 
     function test_replay_mainnetLogs() public {

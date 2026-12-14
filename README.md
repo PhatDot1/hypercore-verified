@@ -127,7 +127,8 @@ Recorded run, 2026-12-15:
   `Classical.choice`, `Quot.sound`** (`lean/scripts/check.sh`, local build mode; `lake build` was
   not run, see below).
 - Mutation checks: 42 distinct defects, every one detected by at least one check (45 runs: 42 killed; 2 solver timeouts whose defects are killed with a second solver; 1 survivor kept on purpose, the old `floorWirePx` gap, which the new bridge check kills). See `docs/REVIEW.md`.
-- `forge test`: 121 tests passed, 0 failed.
+- `forge test`: 123 tests passed, 0 failed, including the replay of 201 real CoreWriter payloads
+  (see "Evidence from real chain data").
 
 How the two tools combine, for the properties marked "Halmos + Lean":
 
@@ -159,6 +160,80 @@ Every headline property also has a mutation check: a deliberate defect is introd
 library and the corresponding Halmos check must then fail. Results are in
 [`proofs/mutation-report.txt`](proofs/mutation-report.txt) and the method is described in
 [`docs/REVIEW.md`](docs/REVIEW.md).
+
+## Evidence from real chain data
+
+No action has been submitted with this library. To get evidence that does not need a key, the
+codec was tested against payloads that other accounts really sent.
+
+The CoreWriter contract emits a `RawAction(address,bytes)` log for every action sent through it.
+`tools/fetch_corewriter_logs.py` sampled these logs over read-only RPC (`eth_getLogs`), and
+`test/unit/CoreWriterLogReplay.t.sol` decodes each sampled payload with the library decoder,
+encodes the result again with the library encoder, and requires the bytes to be equal. The sample
+is stored in `test/fixtures/` with block numbers and transaction hashes, so the test runs offline
+as part of `forge test`.
+
+Sample of 2026-12-15: mainnet blocks 53,881,637 to 53,912,136 (5,348 CoreWriter logs seen; 123
+payloads from 46 senders in the fixture, at most 12 per action id); testnet blocks 72,245,857 to
+72,265,856 (584 logs seen; 87 payloads from 21 senders in the fixture). The fixture is a subset
+of the logs seen, not all of them.
+
+| Action id | Logs seen (mainnet / testnet) | Payloads replayed, all byte-identical (mainnet / testnet) | HyperCore effect paired with a log |
+|-----------|-------------------------------|------------------------------------------------------------|-------------------------------------|
+| 1 limit order | 1048 / 99 | 11 / 12 | Yes: 6 of 6 and 6 of 6 checked (matching order in the sender's order history) |
+| 2 vault transfer | 0 / 0 | 0 / 0 | **Never seen in the sample** |
+| 3 token delegate | 3 / 328 | 3 / 12 | Yes: 3 of 3 and 6 of 6 (staking history entry) |
+| 4 staking deposit | 2 / 0 | 2 / 0 | Yes: 2 of 2 (staking history entry) |
+| 5 staking withdraw | 0 / 0 | 0 / 0 | **Never seen in the sample** |
+| 6 spot send | 1173 / 37 | 11 / 12 | Yes: 6 of 6 and 5 of 6 (ledger entry with the same destination, token and amount) |
+| 7 USD class transfer | 98 / 5 | 11 / 5 | Yes: 6 of 6 and 4 of 5 (ledger entry with the same amount and direction) |
+| 8 finalize EVM contract | 0 / 0 | 0 / 0 | **Never seen in the sample** |
+| 9 add API wallet | 36 / 4 | 12 / 4 | Not checked: emitted only |
+| 10 cancel by oid | 4 / 0 | 4 / 0 | Not checked: emitted only |
+| 11 cancel by cloid | 31 / 11 | 12 / 11 | Partly: 1 of 6 and 2 of 6 (an order with that client id shown as canceled at that time); no record found for the others |
+| 12 approve builder fee | 14 / 10 | 12 / 10 | Not checked: emitted only |
+| 13 send asset | 2456 / 81 | 12 / 12 | Yes: 6 of 6 and 5 of 6 (ledger entry with the same destination, token and amount) |
+| 15 borrow-lend | 426 / 3 | 12 / 3 | Not checked: emitted only |
+| 16 set abstraction | 48 / 4 | 12 / 4 | Not checked: emitted only |
+| 17 outcome operation | 0 / 2 | 0 / 2 | Not checked: emitted only |
+
+All 114 mainnet and 87 testnet payloads with a documented action id round-tripped. How to read
+the last column:
+
+- **A log alone is not acceptance.** It shows that an account sent those bytes to CoreWriter, not
+  that HyperCore acted on them.
+- "Yes" means that `tools/pair_effects.py` found, through the public info API, a HyperCore record
+  of the same sender that matches the decoded fields (amount, destination, token, direction,
+  price, size or client order id) and is dated within 120 seconds after the EVM block of the log.
+  Up to six payloads per id and network were checked; the results with the matching record are
+  in `test/fixtures/corewriter-effects-*.json`. This is evidence that **the byte layout this
+  library decodes is the layout HyperCore acted on** for ids 1, 3, 4, 6, 7 and 13, and for 11 in
+  the cases found. It is still not a submission by this library.
+- "No record found" is not evidence of rejection: the record may be outside what the API returns.
+- For ids 9, 10, 12, 15, 16 and 17 there is only "emitted by a real sender, decodes and
+  re-encodes exactly". For ids 2, 5 and 8 there is nothing from chain data.
+
+**Action id 14.** Nine mainnet logs in the sample, all from one sender, carry action id 14, which
+is not in the documented table. Each has three 32-byte words after the header. The library does
+not implement it and the test counts these payloads separately. Their meaning is not known from
+the sources used here.
+
+### Why a local fork does not settle this
+
+A forked EVM has no HyperCore behind it. This was checked and not assumed: an `anvil` (1.8.1) fork
+of HyperEVM mainnet returned **empty data** for calls to the read precompiles `0x807`, `0x809`,
+`0x80a` and `0x810`, while the live RPC returned real values for the same calls at the same time;
+the CoreWriter bytecode at `0x3333...3333` is present on the fork, so a forked call to it emits
+the log and nothing else happens (`docs/fork-probe-2026-12-15.txt`). A fork can therefore test the
+EVM side only: that the call reaches CoreWriter with the intended bytes. It cannot show what
+HyperCore does with them.
+
+### Testnet submission harness (written, not run)
+
+`script/TestnetSubmit.s.sol` sends each of the 16 actions once with dust sizes from one testnet
+account and `tools/testnet_readback.py` reads the resulting HyperCore state. The key is taken
+from the environment variable `HV_TESTNET_PRIVATE_KEY` only. **It has never been run**; see
+`docs/TESTNET.md`.
 
 ## Reproducing
 
@@ -192,7 +267,9 @@ Ran 22 tests for test/unit/CoreUnits.t.sol:CoreUnitsTest
 Suite result: ok. 22 passed; 0 failed; 0 skipped
 Ran 1 test for test/fuzz/VaultInvariant.t.sol:VaultInvariantTest
 Suite result: ok. 1 passed; 0 failed; 0 skipped
-Ran 10 test suites: 121 tests passed, 0 failed, 0 skipped (121 total tests)
+Ran 2 tests for test/unit/CoreWriterLogReplay.t.sol:CoreWriterLogReplayTest
+Suite result: ok. 2 passed; 0 failed; 0 skipped
+Ran 11 test suites: 123 tests passed, 0 failed, 0 skipped (123 total tests)
 ```
 
 Halmos 0.3.3:
@@ -247,8 +324,10 @@ Marked `@custom:unverified` in the source:
 
 Confirmed from the documentation but not observed in operation:
 
-- No action was ever submitted to HyperCore. "Confirmed" for an action means its encoding matches
-  the documented table, not that HyperCore was seen to accept it.
+- No action was ever submitted to HyperCore with this library. "Confirmed" for an action means
+  its encoding matches the documented table and, for 13 of the 16 ids, payloads that other
+  accounts sent on chain; for 7 ids a matching HyperCore effect of such a payload was found (see
+  "Evidence from real chain data"). Ids 2, 5 and 8 were not seen on chain at all.
 - All 21 precompile addresses answered a read-only call on mainnet. `0x811`
   (`borrowLendUserState`) answered every probe with an error: 30 argument encodings on mainnet
   and 13 on testnet, including tokens for which `0x812` returns a reserve state. No successful
@@ -273,7 +352,8 @@ The library deliberately encodes no scale for USD-denominated fields (`usd`, `nt
   checks connect code to formula; the identity of the formula on both sides, and the
   correspondence between the vault model and the contract, are established by reading. Nothing
   covers HyperCore's behaviour, the compiler, or gas.
-- **Not everything is proven.** No action was ever submitted to HyperCore. A successful response
+- **Not everything is proven.** No action was ever submitted to HyperCore with this library; the
+  evidence from chain data covers 13 of 16 action ids and shows an effect for 7. A successful response
   of `0x811` was never observed. Dynamic data is proven up to stated lengths only (names up to 128
   bytes, fixed-size responses up to 256 bytes, bounded strings and arrays in variable-size
   responses). Re-entrancy protection is tested, not proven. The CI workflow and `lake build` have
@@ -308,7 +388,10 @@ lean/                Lean 4 proofs (share arithmetic, tick rule, notional, vault
 proofs/              run scripts, Halmos and Lean reports, properties table, mutation report
 docs/SOURCES.md      every source, with URL and date
 docs/REVIEW.md       review findings and the changes they led to
-tools/               Windows install shim for Halmos
+docs/TESTNET.md      the testnet harness and what it needs
+test/fixtures/       sampled CoreWriter logs (public chain data) and their paired effects
+script/              testnet submission script (never run)
+tools/               Windows install shim for Halmos; read-only fetch, pairing and read-back tools
 ```
 
 ## License and citation

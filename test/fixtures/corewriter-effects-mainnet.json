@@ -1,0 +1,823 @@
+{
+ "network": "mainnet",
+ "checked": "2026-12-14",
+ "windowSeconds": 120,
+ "note": "effect-observed: a HyperCore record of the sender matching the decoded fields, dated within the window after the EVM block. A log alone does not show acceptance.",
+ "summaryByActionId": {
+  "1": {
+   "effect-observed": 6
+  },
+  "3": {
+   "effect-observed": 3
+  },
+  "4": {
+   "effect-observed": 2
+  },
+  "6": {
+   "effect-observed": 6
+  },
+  "7": {
+   "effect-observed": 6
+  },
+  "9": {
+   "not-checked": 6
+  },
+  "10": {
+   "not-checked": 4
+  },
+  "11": {
+   "effect-observed": 1,
+   "no-record-found": 5
+  },
+  "12": {
+   "not-checked": 6
+  },
+  "13": {
+   "effect-observed": 6
+  },
+  "14": {
+   "not-checked": 6
+  },
+  "15": {
+   "not-checked": 6
+  },
+  "16": {
+   "not-checked": 6
+  }
+ },
+ "results": [
+  {
+   "actionId": "6",
+   "block": 53911639,
+   "tx": "0x992ca291ae028a0285742621bac6b5c56bc6d19211630bd0679e04e4497701b1",
+   "logIndex": 40,
+   "sender": "0x544f134be3a833fc56db4f64a8a0f0c331f58b7c",
+   "verdict": "effect-observed",
+   "evidence": {
+    "source": "userNonFundingLedgerUpdates",
+    "time": 1797285018380,
+    "hash": "0x3402b5a55ea98be5357c044af9272a00003dcd8af9acaab7d7cb60f81dad65cf",
+    "type": "spotTransfer"
+   }
+  },
+  {
+   "actionId": "13",
+   "block": 53911653,
+   "tx": "0x7d449f54933ff8c04a9efd6d552264f2648e203ada7d061b3328c1541a98643f",
+   "logIndex": 19,
+   "sender": "0x6b9e773128f453f5c2c60935ee2de2cbc5390a24",
+   "verdict": "effect-observed",
+   "evidence": {
+    "source": "userNonFundingLedgerUpdates",
+    "time": 1797285032393,
+    "hash": "0x89d681b7d372e5868b50044af927e1010200999d6e7604582d9f2d0a9276bf71",
+    "type": "send"
+   }
+  },
+  {
+   "actionId": "13",
+   "block": 53911660,
+   "tx": "0xc2a9d6b3028383827cd52b2fb52d18229c4247f264a8d5a3d4ee3bf6d5088f7e",
+   "logIndex": 12,
+   "sender": "0x6b9e773128f453f5c2c60935ee2de2cbc5390a24",
+   "verdict": "effect-observed",
+   "evidence": {
+    "source": "userNonFundingLedgerUpdates",
+    "time": 1797285039475,
+    "hash": "0xc5b62d9e4a93d1fec72f044af928480101004583e596f0d0697ed8f10997abe9",
+    "type": "send"
+   }
+  },
+  {
+   "actionId": "1",
+   "block": 53911662,
+   "tx": "0x60ba036198f674e390432444b6e668153f3f6788470b9f2dc6e774f95e0e4cba",
+   "logIndex": 44,
+   "sender": "0xae4dfceba7ef6a2e160d8b70a836970f46e60db9",
+   "verdict": "effect-observed",
+   "evidence": {
+    "source": "historicalOrders",
+    "oid": 634747397966,
+    "coin": "xyz:NVDA",
+    "status": "filled",
+    "statusTimestamp": 1797285041375
+   }
+  },
+  {
+   "actionId": "13",
+   "block": 53911663,
+   "tx": "0xa8f04ab00ec4384a80dada3bac55797275a11789821befd7e3500ddffbe2f041",
+   "logIndex": 9,
+   "sender": "0x6b9e773128f453f5c2c60935ee2de2cbc5390a24",
+   "verdict": "effect-observed",
+   "evidence": {
+    "source": "userNonFundingLedgerUpdates",
+    "time": 1797285042379,
+    "hash": "0x40115e265ee39a1f418b044af92871010100760bf9e6b8f1e3da09791de77409",
+    "type": "send"
+   }
+  },
+  {
+   "actionId": "6",
+   "block": 53911663,
+   "tx": "0xdb0b7004e542f1374680db15124b225be095b52124d0ecd78ca868899e70116e",
+   "logIndex": 12,
+   "sender": "0x308338ad33f984d6562d5a197965416c7f69e402",
+   "verdict": "effect-observed",
+   "evidence": {
+    "source": "userNonFundingLedgerUpdates",
+    "time": 1797285042379,
+    "hash": "0xf2e4d4c17874dc9af45e044af92871010200eca71377fb6d96ad80143778b685",
+    "type": "spotTransfer"
+   }
+  },
+  {
+   "actionId": "13",
+   "block": 53911673,
+   "tx": "0x091516d5f046f7b9e7bda5f15d2f87ec492c0b7e4f5b17b6169c211be46f351c",
+   "logIndex": 12,
+   "sender": "0x6b9e773128f453f5c2c60935ee2de2cbc5390a24",
+   "verdict": "effect-observed",
+   "evidence": {
+    "source": "userNonFundingLedgerUpdates",
+    "time": 1797285052407,
+    "hash": "0x959c39298b18c7969715044af928f0010100510f261be6683964e47c4a1ca181",
+    "type": "send"
+   }
+  },
+  {
+   "actionId": "13",
+   "block": 53911684,
+   "tx": "0x86ae1071b9368d610c850c38ff98369be7135337469c27a109d485852f34478c",
+   "logIndex": 20,
+   "sender": "0x6b9e773128f453f5c2c60935ee2de2cbc5390a24",
+   "verdict": "effect-observed",
+   "evidence": {
+    "source": "userNonFundingLedgerUpdates",
+    "time": 1797285062466,
+    "hash": "0x183142c840d4e99519aa044af9297c0101005aaddbd80867bbf9ee1affd8c37f",
+    "type": "send"
+   }
+  },
+  {
+   "actionId": "13",
+   "block": 53911685,
+   "tx": "0x7ea09b2651ed5fcbb3868c09694da3c483343d7919d7ab3660de1dcce2d058b9",
+   "logIndex": 22,
+   "sender": "0x6b9e773128f453f5c2c60935ee2de2cbc5390a24",
+   "verdict": "effect-observed",
+   "evidence": {
+    "source": "userNonFundingLedgerUpdates",
+    "time": 1797285063357,
+    "hash": "0xf80ee7fee3fd2097f988044af92989010200ffe47ef03f6a9bd79351a2f0fa82",
+    "type": "send"
+   }
+  },
+  {
+   "actionId": "6",
+   "block": 53911687,
+   "tx": "0x5fef2edc923919d6eaa34a2dacc10103fe5e6e52cf7f369b31bc11a4ebf67eb3",
+   "logIndex": 18,
+   "sender": "0x5b691db610b9db4453f046e5531eff50eb7e7496",
+   "verdict": "effect-observed",
+   "evidence": {
+    "source": "userNonFundingLedgerUpdates",
+    "time": 1797285065376,
+    "hash": "0xd2f5a16ab33e59c4d46f044af929a7000030b9504e31789676be4cbd723233af",
+    "type": "spotTransfer"
+   }
+  },
+  {
+   "actionId": "6",
+   "block": 53911688,
+   "tx": "0xd9a9fb6c7cdda6e90001e58c5634c3d6fe312e2d3a10ed087cadd6686be9eb5c",
+   "logIndex": 0,
+   "sender": "0x6d7c122267a74ade5fbd92084d82d95c716f4c8f",
+   "verdict": "effect-observed",
+   "evidence": {
+    "source": "userNonFundingLedgerUpdates",
+    "time": 1797285066380,
+    "hash": "0xf33c74bbb46038d6f4b6044af929b60000778ca14f6357a99705200e736412c1",
+    "type": "spotTransfer"
+   }
+  },
+  {
+   "actionId": "6",
+   "block": 53911698,
+   "tx": "0xa7e9f141007367d8651f719a7768a5d515b26d8a0339c4ef46efd4e2ce103440",
+   "logIndex": 7,
+   "sender": "0xa8c48e7791fe23d8968e330d509a6babb661d9e7",
+   "verdict": "effect-observed",
+   "evidence": {
+    "source": "userNonFundingLedgerUpdates",
+    "time": 1797285076515,
+    "hash": "0x75d17e5a6a2c5ad5774b044af92a4200000c9640052f79a7199a29ad292034c0",
+    "type": "spotTransfer"
+   }
+  },
+  {
+   "actionId": "1",
+   "block": 53911699,
+   "tx": "0x43dc8b10dfbd1850749e55a37fdd8cb25f99682207f9c5af555225ca150f96c5",
+   "logIndex": 0,
+   "sender": "0xdb793f57d351595072296b59a2fcd66e7f56532b",
+   "verdict": "effect-observed",
+   "evidence": {
+    "source": "historicalOrders",
+    "oid": 634747754223,
+    "coin": "BTC",
+    "status": "filled",
+    "statusTimestamp": 1797285077475
+   }
+  },
+  {
+   "actionId": "9",
+   "block": 53911700,
+   "tx": "0x60873a539a38f7b694c865a247fe3977a11239881a3b70730cc04d579fd286f5",
+   "logIndex": 0,
+   "sender": "0xa5c1c29e30ff5c5fac4a988761d806e8fb27d0e0",
+   "verdict": "not-checked",
+   "evidence": null
+  },
+  {
+   "actionId": "12",
+   "block": 53911703,
+   "tx": "0x3885e917d525b03a48d3ff89768ba0f3089ace29d630d485cd1bb29bbd0543c7",
+   "logIndex": 0,
+   "sender": "0xa5c1c29e30ff5c5fac4a988761d806e8fb27d0e0",
+   "verdict": "not-checked",
+   "evidence": null
+  },
+  {
+   "actionId": "9",
+   "block": 53911720,
+   "tx": "0x8da7a7c51283402611cd0dbff23810e469f8be833ffab96d8f0677685904b69e",
+   "logIndex": 23,
+   "sender": "0x767df8345f09bf43e4f13c66f43fccdde083597c",
+   "verdict": "not-checked",
+   "evidence": null
+  },
+  {
+   "actionId": "12",
+   "block": 53911723,
+   "tx": "0x35ab66f41742900d27534efd373ed06c6f96a23d604fc1581ec3354efed13b08",
+   "logIndex": 0,
+   "sender": "0x767df8345f09bf43e4f13c66f43fccdde083597c",
+   "verdict": "not-checked",
+   "evidence": null
+  },
+  {
+   "actionId": "1",
+   "block": 53911727,
+   "tx": "0xcfe885f45696e1f0acc5dd896bf25ac9dcf7ca03b5d9f5fdfd8df7f3e3ccd48f",
+   "logIndex": 20,
+   "sender": "0xdb793f57d351595072296b59a2fcd66e7f56532b",
+   "verdict": "effect-observed",
+   "evidence": {
+    "source": "historicalOrders",
+    "oid": 634748020452,
+    "coin": "BTC",
+    "status": "filled",
+    "statusTimestamp": 1797285105522
+   }
+  },
+  {
+   "actionId": "1",
+   "block": 53911755,
+   "tx": "0x11eef23741d90f4b3ec5454ef51ad9ab1b75af515e5bbb1eb66cb8bad6e86c5e",
+   "logIndex": 15,
+   "sender": "0xdb793f57d351595072296b59a2fcd66e7f56532b",
+   "verdict": "effect-observed",
+   "evidence": {
+    "source": "historicalOrders",
+    "oid": 634748296507,
+    "coin": "HYPE",
+    "status": "filled",
+    "statusTimestamp": 1797285132402
+   }
+  },
+  {
+   "actionId": "6",
+   "block": 53911760,
+   "tx": "0x0cb559fb0bb4c2340fe2d0b4f23e4f8d5d2a78650ad457d4f1d1cb493fc07159",
+   "logIndex": 6,
+   "sender": "0xd6de712af2e90670c056b6eb4041cb8f9a492056",
+   "verdict": "effect-observed",
+   "evidence": {
+    "source": "userNonFundingLedgerUpdates",
+    "time": 1797285137354,
+    "hash": "0x0bb165b7f0dfb1870d2b044af92d890000ec7d9d8bd2d059af7a110aafd38b71",
+    "type": "spotTransfer"
+   }
+  },
+  {
+   "actionId": "1",
+   "block": 53911770,
+   "tx": "0x27a5a9e79c41983d7cbbe769b6c5b55da413f25bc51d4cd1d793c2061fcf1b84",
+   "logIndex": 1,
+   "sender": "0xdb793f57d351595072296b59a2fcd66e7f56532b",
+   "verdict": "effect-observed",
+   "evidence": {
+    "source": "historicalOrders",
+    "oid": 634748444996,
+    "coin": "HYPE",
+    "status": "filled",
+    "statusTimestamp": 1797285147372
+   }
+  },
+  {
+   "actionId": "1",
+   "block": 53911788,
+   "tx": "0xec8105206d9680317374fd4c5405b217b92f78b6709d93dd34df6f714656a817",
+   "logIndex": 15,
+   "sender": "0xae4dfceba7ef6a2e160d8b70a836970f46e60db9",
+   "verdict": "effect-observed",
+   "evidence": {
+    "source": "historicalOrders",
+    "oid": 634748645374,
+    "coin": "xyz:NVDA",
+    "status": "filled",
+    "statusTimestamp": 1797285165382
+   }
+  },
+  {
+   "actionId": "15",
+   "block": 53911887,
+   "tx": "0x8b5759e8ff6099922a845c518e1be7e9377df1200e1e090d2dd4d7b6a1e80afd",
+   "logIndex": 3,
+   "sender": "0x6cd5661646289fb6e65ea5c032310fded797d0a2",
+   "verdict": "not-checked",
+   "evidence": null
+  },
+  {
+   "actionId": "15",
+   "block": 53911940,
+   "tx": "0x7632766a93149200b225d34a30f10d8349ebfb4fdf35934e4684892b6065a164",
+   "logIndex": 13,
+   "sender": "0x6cd5661646289fb6e65ea5c032310fded797d0a2",
+   "verdict": "not-checked",
+   "evidence": null
+  },
+  {
+   "actionId": "15",
+   "block": 53911977,
+   "tx": "0x05588db9cc47b84cedbdb571ac6ca4843e992892393d9b9e9915323ab025a774",
+   "logIndex": 1,
+   "sender": "0x6cd5661646289fb6e65ea5c032310fded797d0a2",
+   "verdict": "not-checked",
+   "evidence": null
+  },
+  {
+   "actionId": "15",
+   "block": 53911244,
+   "tx": "0x968b412154391e1b9d4d97c04726bce1c8baed5a61516c7eee09dc0a73aa00a1",
+   "logIndex": 0,
+   "sender": "0x6cd5661646289fb6e65ea5c032310fded797d0a2",
+   "verdict": "not-checked",
+   "evidence": null
+  },
+  {
+   "actionId": "11",
+   "block": 53911328,
+   "tx": "0x0b4aeb0e5c98bb218f9e4b2aee28c407fd7375e77b7f6cae576b6d648ad6c711",
+   "logIndex": 0,
+   "sender": "0x940dd0f715da0a7386c76057ea7c64dc90b7ac0b",
+   "verdict": "effect-observed",
+   "evidence": {
+    "source": "historicalOrders",
+    "oid": 634322776669,
+    "coin": "@142",
+    "status": "canceled",
+    "statusTimestamp": 1797284712369
+   }
+  },
+  {
+   "actionId": "7",
+   "block": 53911367,
+   "tx": "0xae6ab25aff5b465cf4a9076bb0062ddd15adee5699259c2ddb53c5fa450df481",
+   "logIndex": 20,
+   "sender": "0x8690823c1d768bf0f97722713ddee272ea8c2fe1",
+   "verdict": "effect-observed",
+   "evidence": {
+    "source": "userNonFundingLedgerUpdates",
+    "time": 1797284751365,
+    "hash": "0xa23975c751bab4d1a3b3044af918a20101008dacecbdd3a34602211a10be8ebc",
+    "type": "accountClassTransfer"
+   }
+  },
+  {
+   "actionId": "16",
+   "block": 53911431,
+   "tx": "0x314739cbfffb96b2c7d7a4dee13167b20137e6137d8f042aee50a4fca463ff5f",
+   "logIndex": 9,
+   "sender": "0xce2dd3440e5fcbd0c06e1dceb210d7a117ed376c",
+   "verdict": "not-checked",
+   "evidence": null
+  },
+  {
+   "actionId": "15",
+   "block": 53911452,
+   "tx": "0xe46e957c64fdaa8b219919518ad2f55005ca46edbd88a8ce7c1a92572aed625e",
+   "logIndex": 21,
+   "sender": "0x6cd5661646289fb6e65ea5c032310fded797d0a2",
+   "verdict": "not-checked",
+   "evidence": null
+  },
+  {
+   "actionId": "15",
+   "block": 53911548,
+   "tx": "0xb91cd11d31f0cc3df3350d0c3f2af18f23f59b4399856b61e73bc47f6eade405",
+   "logIndex": 4,
+   "sender": "0x6cd5661646289fb6e65ea5c032310fded797d0a2",
+   "verdict": "not-checked",
+   "evidence": null
+  },
+  {
+   "actionId": "7",
+   "block": 53910713,
+   "tx": "0x85d53e0d80439e1e8acb7e6d85960dd516383c48256e0ad81562813a5d7e9102",
+   "logIndex": 0,
+   "sender": "0x8690823c1d768bf0f97722713ddee272ea8c2fe1",
+   "verdict": "effect-observed",
+   "evidence": {
+    "source": "userNonFundingLedgerUpdates",
+    "time": 1797284107450,
+    "hash": "0xad4af91da92052f1aec4044af8f4f20000861103442371c35113a47068242cdc",
+    "type": "accountClassTransfer"
+   }
+  },
+  {
+   "actionId": "7",
+   "block": 53910890,
+   "tx": "0xa1eeace73d44b78d0496e7d824be5e123986505111d272b2b9cc66d9fa87a043",
+   "logIndex": 2,
+   "sender": "0x8690823c1d768bf0f97722713ddee272ea8c2fe1",
+   "verdict": "effect-observed",
+   "evidence": {
+    "source": "userNonFundingLedgerUpdates",
+    "time": 1797284281391,
+    "hash": "0xd448ab5d27b8afd3d5c2044af8fe8f000083c342c2bbcea5781156afe6bc89be",
+    "type": "accountClassTransfer"
+   }
+  },
+  {
+   "actionId": "7",
+   "block": 53910941,
+   "tx": "0x7db247a610365a66f9993619e64f0698ed513be8541d2b187a73bd0ad139bc1e",
+   "logIndex": 0,
+   "sender": "0x8690823c1d768bf0f97722713ddee272ea8c2fe1",
+   "verdict": "effect-observed",
+   "evidence": {
+    "source": "userNonFundingLedgerUpdates",
+    "time": 1797284332416,
+    "hash": "0x149db7b78236d90e1617044af901570000d8cf9d1d39f7e0b866630a413ab2f8",
+    "type": "accountClassTransfer"
+   }
+  },
+  {
+   "actionId": "7",
+   "block": 53911008,
+   "tx": "0x923ac6283b1ac8c69e49996d79a91e6b2297acd0fe00db3b22c6219d515ad24a",
+   "logIndex": 0,
+   "sender": "0x8690823c1d768bf0f97722713ddee272ea8c2fe1",
+   "verdict": "effect-observed",
+   "evidence": {
+    "source": "userNonFundingLedgerUpdates",
+    "time": 1797284398388,
+    "hash": "0x529fdc65ff4b3f425419044af904fc0000daf44b9a4e5e14f66887b8be4f192c",
+    "type": "accountClassTransfer"
+   }
+  },
+  {
+   "actionId": "7",
+   "block": 53910145,
+   "tx": "0xe6d35066f9e3191692a05f536afb898f59a87a80c36887f8526dc4d9875c639b",
+   "logIndex": 0,
+   "sender": "0x8690823c1d768bf0f97722713ddee272ea8c2fe1",
+   "verdict": "effect-observed",
+   "evidence": {
+    "source": "userNonFundingLedgerUpdates",
+    "time": 1797283549367,
+    "hash": "0xa3128c0b2b536dffa48c044af8d65100004da3f0c6568cd146db375dea5747ea",
+    "type": "accountClassTransfer"
+   }
+  },
+  {
+   "actionId": "16",
+   "block": 53909713,
+   "tx": "0x4c78010dcf720d577fda9e1a6ebfbb5eb03c215b2150ef98764f0d4255b9cef5",
+   "logIndex": 12,
+   "sender": "0x71517b7b9b80377504bbc3cfaa1e228526b28054",
+   "verdict": "not-checked",
+   "evidence": null
+  },
+  {
+   "actionId": "16",
+   "block": 53910020,
+   "tx": "0x1e467c78b489091d37cb43aa3fee8c2f37842f1ccbe0ce53d9678beda5f41450",
+   "logIndex": 7,
+   "sender": "0xcd60471af412f8996e3b4938c9cd2439febebd45",
+   "verdict": "not-checked",
+   "evidence": null
+  },
+  {
+   "actionId": "11",
+   "block": 53908642,
+   "tx": "0x4ce811bab12b3a84a5744163e5ce4998380b8b6ad97463a3c2b19526d60b9384",
+   "logIndex": 41,
+   "sender": "0xcb39b3eb346527f3d69d23cf445ed6b0260a6fef",
+   "verdict": "no-record-found",
+   "evidence": null
+  },
+  {
+   "actionId": "16",
+   "block": 53908709,
+   "tx": "0x787d55601cdba50fa4d363f6ed0ed913f3d296818d948003a846579cf90556a6",
+   "logIndex": 54,
+   "sender": "0x8dd83fe55d7529fa1d4d397de24f205d68bbd7ba",
+   "verdict": "not-checked",
+   "evidence": null
+  },
+  {
+   "actionId": "11",
+   "block": 53908759,
+   "tx": "0xcd48ffb4d4a2dd61cadec01195d89372725e7d9901a1ce575ae42a32d64603d1",
+   "logIndex": 1,
+   "sender": "0xd2778440c4c1934185a2f8cb7e09a9a7a7cc21f0",
+   "verdict": "no-record-found",
+   "evidence": null
+  },
+  {
+   "actionId": "11",
+   "block": 53908892,
+   "tx": "0xcf5062cb096390e7e0e642c492da0ab5c63156f2840e0f2e6c0c99b2f95e3cd9",
+   "logIndex": 2,
+   "sender": "0x44dfb02ad095fea4f1c89e678dbda72a0cccaa8e",
+   "verdict": "no-record-found",
+   "evidence": null
+  },
+  {
+   "actionId": "9",
+   "block": 53908918,
+   "tx": "0x937285adb62160c243e6665f195ce34c556eb2c82a4175136d5cd608e9ffc469",
+   "logIndex": 0,
+   "sender": "0x6d7c122267a74ade5fbd92084d82d95c716f4c8f",
+   "verdict": "not-checked",
+   "evidence": null
+  },
+  {
+   "actionId": "9",
+   "block": 53908935,
+   "tx": "0x9231d4807480977ec64fa2e46c79ab55e8443c61f6e9db01703b540576419bfc",
+   "logIndex": 1,
+   "sender": "0x6d7c122267a74ade5fbd92084d82d95c716f4c8f",
+   "verdict": "not-checked",
+   "evidence": null
+  },
+  {
+   "actionId": "11",
+   "block": 53908960,
+   "tx": "0x02c7bb93ee476bc9a7767ebd0c52a24c4eb992c1d137b6c11d822e57541080aa",
+   "logIndex": 10,
+   "sender": "0x245119ef00ad8216b7dc9b73754033118df68944",
+   "verdict": "no-record-found",
+   "evidence": null
+  },
+  {
+   "actionId": "11",
+   "block": 53908997,
+   "tx": "0x224fd81a24272d0da6f1401fa9b521a5f1daa36f494cc83f6a6ef44e7c5e8c21",
+   "logIndex": 3,
+   "sender": "0x6a7b4c3db606a1273124a036f1e759bbaa044579",
+   "verdict": "no-record-found",
+   "evidence": null
+  },
+  {
+   "actionId": "9",
+   "block": 53908406,
+   "tx": "0x8066a1ba28658b7fdf0a8ca526fdcdf9ab24886fe366404502c4a365cb05c375",
+   "logIndex": 19,
+   "sender": "0x6d7c122267a74ade5fbd92084d82d95c716f4c8f",
+   "verdict": "not-checked",
+   "evidence": null
+  },
+  {
+   "actionId": "16",
+   "block": 53907639,
+   "tx": "0x584fc88092e9b11e67d075c589e8eb75ca7e62cbb99458f118dd0fb42a160ab5",
+   "logIndex": 24,
+   "sender": "0xe864be36769dfb387540fc0b3bcd8ad93c578760",
+   "verdict": "not-checked",
+   "evidence": null
+  },
+  {
+   "actionId": "9",
+   "block": 53907651,
+   "tx": "0xef89ef535dc104c56e1c0e72f4e192c091393b4136df001e39919153cf2bb374",
+   "logIndex": 0,
+   "sender": "0x866cf5d2b46274e0ccd5383a07cf51b4cf86bce4",
+   "verdict": "not-checked",
+   "evidence": null
+  },
+  {
+   "actionId": "12",
+   "block": 53907654,
+   "tx": "0xbd2c71346bec066b9bc189410b12238d8f70f1bff79aeffb51d225344f9bb719",
+   "logIndex": 0,
+   "sender": "0x866cf5d2b46274e0ccd5383a07cf51b4cf86bce4",
+   "verdict": "not-checked",
+   "evidence": null
+  },
+  {
+   "actionId": "16",
+   "block": 53908122,
+   "tx": "0xd99cfc389593178dee771af2e1453a96277e8872a4534225d73b0242338cce44",
+   "logIndex": 1,
+   "sender": "0x17d08b70d949f4c58167c1833df437b842dbb65d",
+   "verdict": "not-checked",
+   "evidence": null
+  },
+  {
+   "actionId": "12",
+   "block": 53907635,
+   "tx": "0xe733e39a93096097f1501037eb77a286eecceb1fb42e438c8c709a2028d13d5d",
+   "logIndex": 15,
+   "sender": "0x6d7c122267a74ade5fbd92084d82d95c716f4c8f",
+   "verdict": "not-checked",
+   "evidence": null
+  },
+  {
+   "actionId": "12",
+   "block": 53907014,
+   "tx": "0xe99b67fe43b0a061bd3e53ed018730de0f40e96f7c89a563b77779ae45989be2",
+   "logIndex": 0,
+   "sender": "0x0212f87e5a63ae8ef78c7bcc8f290c7a35bb38f9",
+   "verdict": "not-checked",
+   "evidence": null
+  },
+  {
+   "actionId": "12",
+   "block": 53907027,
+   "tx": "0x5853f9fff6d5b075ad13d4a3866ebcdd713e790d5f68cac96802a0f89b913ec5",
+   "logIndex": 0,
+   "sender": "0xefc8460761daa404ec08c1505fbc09a5e754c05b",
+   "verdict": "not-checked",
+   "evidence": null
+  },
+  {
+   "actionId": "3",
+   "block": 53900658,
+   "tx": "0xff5bb480d9119942fc59ae1c0b277c6f548389abc539ee812d28c52bd1a15a74",
+   "logIndex": 16,
+   "sender": "0xd58639e7ba6778d245198b83a0449b0753627168",
+   "verdict": "effect-observed",
+   "evidence": {
+    "source": "delegatorHistory",
+    "time": 1797274217424,
+    "hash": "0x5ec9979c5234247d6043044af6d257000004af81ed37434f029242ef1137fe68"
+   }
+  },
+  {
+   "actionId": "4",
+   "block": 53898103,
+   "tx": "0xa25287c659fe1dff907729d893f069c38d20e245fc7f72a404317d5a670a1a64",
+   "logIndex": 0,
+   "sender": "0xd58639e7ba6778d245198b83a0449b0753627168",
+   "verdict": "effect-observed",
+   "evidence": {
+    "source": "delegatorHistory",
+    "time": 1797271704374,
+    "hash": "0xee57b423d2772bb9efd1044af648ab000092cc096d7a4a8b92205f76917b05a4"
+   }
+  },
+  {
+   "actionId": "14",
+   "block": 53897362,
+   "tx": "0x88ae2d7ab845060c94337a1eaa120c26ee65307a37c653e10e4ec40846191745",
+   "logIndex": 14,
+   "sender": "0x111111a1a0667d36bd57c0a9f569b98057111111",
+   "verdict": "not-checked",
+   "evidence": null
+  },
+  {
+   "actionId": "14",
+   "block": 53896936,
+   "tx": "0x17c54b84cdfd1862b98acd9d6f79c84446a6e9c928b96310e680365e96778b73",
+   "logIndex": 6,
+   "sender": "0x111111a1a0667d36bd57c0a9f569b98057111111",
+   "verdict": "not-checked",
+   "evidence": null
+  },
+  {
+   "actionId": "10",
+   "block": 53893904,
+   "tx": "0xbb42a013fd8815ac7b14a94d9fd102f94ff1a416f902b5a46392b510c597532b",
+   "logIndex": 0,
+   "sender": "0xa7a4d2a8e5567d7cdb03fab0d3fbf1730461f633",
+   "verdict": "not-checked",
+   "evidence": null
+  },
+  {
+   "actionId": "10",
+   "block": 53893913,
+   "tx": "0x51cca99aff6b4a574252fbe3a69486628568356771b02e0ed20cbb1c54939422",
+   "logIndex": 3,
+   "sender": "0xa7a4d2a8e5567d7cdb03fab0d3fbf1730461f633",
+   "verdict": "not-checked",
+   "evidence": null
+  },
+  {
+   "actionId": "10",
+   "block": 53893921,
+   "tx": "0xa3ab2da4cc17b7223590005910e6c57676fba30d7e8fb7697b240fb02de911a8",
+   "logIndex": 1,
+   "sender": "0xa7a4d2a8e5567d7cdb03fab0d3fbf1730461f633",
+   "verdict": "not-checked",
+   "evidence": null
+  },
+  {
+   "actionId": "10",
+   "block": 53893929,
+   "tx": "0x82f26fc57213fc691bccfa5f84b3a65ad76c67a2b6c5c6bfbf46645bab74d4e0",
+   "logIndex": 0,
+   "sender": "0xa7a4d2a8e5567d7cdb03fab0d3fbf1730461f633",
+   "verdict": "not-checked",
+   "evidence": null
+  },
+  {
+   "actionId": "14",
+   "block": 53891184,
+   "tx": "0x112d0172ec15ab23a86a5471229e6699ce4d8f75e477be8e3cb79dfa97825ac9",
+   "logIndex": 7,
+   "sender": "0x111111a1a0667d36bd57c0a9f569b98057111111",
+   "verdict": "not-checked",
+   "evidence": null
+  },
+  {
+   "actionId": "14",
+   "block": 53891520,
+   "tx": "0x4326468aa4b648f65abbce0e2da5e11bb1be32a07f7a2bea5a62f4dfb997669b",
+   "logIndex": 5,
+   "sender": "0x111111a1a0667d36bd57c0a9f569b98057111111",
+   "verdict": "not-checked",
+   "evidence": null
+  },
+  {
+   "actionId": "3",
+   "block": 53890806,
+   "tx": "0x00066370d710aa29c2a878c8c655ce5f887cafdcb23cb0c5105540d00af812a0",
+   "logIndex": 1,
+   "sender": "0xb1489b976f87179b19b456190add44e0bbb1ffdc",
+   "verdict": "effect-observed",
+   "evidence": {
+    "source": "delegatorHistory",
+    "time": 1797264527391,
+    "hash": "0xd9b090bae1032a27db2a044af4bf480000eba8a07c0648f97d793c0da0070412"
+   }
+  },
+  {
+   "actionId": "14",
+   "block": 53889780,
+   "tx": "0x09d412aee5e8e97447154460a5532968faffdfc86c34dc5713e7f0d8164c8c32",
+   "logIndex": 5,
+   "sender": "0x111111a1a0667d36bd57c0a9f569b98057111111",
+   "verdict": "not-checked",
+   "evidence": null
+  },
+  {
+   "actionId": "4",
+   "block": 53888374,
+   "tx": "0x24efc6aba712cadcacef9ec5a68b6172e350d2bf96b96507f7ce9d22ff5d2b17",
+   "logIndex": 19,
+   "sender": "0xb1489b976f87179b19b456190add44e0bbb1ffdc",
+   "verdict": "effect-observed",
+   "evidence": {
+    "source": "delegatorHistory",
+    "time": 1797262135348,
+    "hash": "0x11ac9431606669ee1326044af43b760000e7ac16fb6988c0b5753f841f6a43d8"
+   }
+  },
+  {
+   "actionId": "14",
+   "block": 53887981,
+   "tx": "0x9c95a07b78f0f7206a6d736fb67a01521cb82b44a0c7271321a6351cdd54c572",
+   "logIndex": 19,
+   "sender": "0x111111a1a0667d36bd57c0a9f569b98057111111",
+   "verdict": "not-checked",
+   "evidence": null
+  },
+  {
+   "actionId": "3",
+   "block": 53882256,
+   "tx": "0xd8a45db5f67c9f8dce042cefa8fba38c2787f0360c926ad2cd10630c61bc0882",
+   "logIndex": 0,
+   "sender": "0xf54756a01f93d374e23c2648241708ac6c74ae3e",
+   "verdict": "effect-observed",
+   "evidence": {
+    "source": "delegatorHistory",
+    "time": 1797256117337,
+    "hash": "0x45fd74723d152dca4777044af2ef9d0000388c57d8184c9ce9c61fc4fc1907b4"
+   }
+  }
+ ]
+}

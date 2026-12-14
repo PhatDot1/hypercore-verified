@@ -276,6 +276,23 @@ Not covered by any check: the truth of the manager's report; fee-on-transfer, re
 malicious asset tokens beyond the re-entrancy test; liveness (a redemption can be refused when
 idle assets are insufficient or the report is stale).
 
+## 7. Real CoreWriter payloads (`test/unit/CoreWriterLogReplay.t.sol`)
+
+Status of everything in this section: **Tested** against a sample of public chain data, not
+proven. The sample, the per-id counts and the meaning of each column are in the README section
+"Evidence from real chain data".
+
+| Property | Where | Result |
+|----------|-------|--------|
+| Every sampled payload with a documented action id is accepted by the library decoder and re-encodes to the same bytes. | `test_replay_mainnetLogs` (114 payloads, ids 1, 3, 4, 6, 7, 9, 10, 11, 12, 13, 15, 16), `test_replay_testnetLogs` (87 payloads, ids 1, 3, 6, 7, 9, 11, 12, 13, 15, 16, 17) | 201 of 201 |
+| A HyperCore record matching the decoded fields exists shortly after the log. | `tools/pair_effects.py`, results in `test/fixtures/corewriter-effects-*.json` (not re-checked by `forge test`: it needs the network) | Found for ids 1, 3, 4, 6, 7, 13 (55 of 58 checked payloads) and for 3 of 12 checked payloads of id 11. Not attempted for ids 9, 10, 12, 15, 16, 17. |
+| Ids 2, 5, 8 | | Not in the sample. |
+
+Limits: the sample covers about 30,500 mainnet blocks and 20,000 testnet blocks of one day; at
+most 12 payloads per id were kept and replayed; a strict decoder that accepts real payloads says
+nothing about payloads nobody sent; the pairing relies on the public info API and on a time
+window, and "no record found" does not mean rejected.
+
 ## Mutation checks
 
 `python proofs/mutation_check.py` introduces one defect at a time into the library and runs the
@@ -310,7 +327,8 @@ timed out and none of which was ever counted as a proof. Their statements are th
 
 | Item | Why |
 |------|-----|
-| Acceptance by HyperCore of any encoded action | No action was ever submitted: no transaction, no key. The encodings are compared with the documentation only. |
+| Acceptance by HyperCore of an action encoded by this library | No action was ever submitted: no transaction, no key. The testnet harness (`docs/TESTNET.md`) is written and was not run. What exists instead is section 7: real payloads of 13 of the 16 action ids decode and re-encode exactly, and for 7 ids a matching HyperCore effect was found. For ids 9, 10, 12, 15, 16, 17 there is no evidence of acceptance; for ids 2, 5, 8 there is no chain data at all. |
+| Action id 14 | Seen on mainnet (9 logs, one sender), absent from the documented table, not implemented. |
 | A successful response of precompile `0x811` | Every read-only probe on mainnet (30 argument encodings) and testnet (13) returned an error. See `docs/SOURCES.md`. The decoder is checked against the layout of the reference file only. |
 | Continuous integration | `.github/workflows/ci.yml` has never been executed; the repository has no remote. |
 | `lake build` of the Lean project | Not run; the Lean files were compiled in local mode (see "Lean check"). |
@@ -356,7 +374,9 @@ Runs that are **not** part of the record, reported for completeness:
 - An attempt to run every contract with loop bound 300 was stopped after `UnitsSymTest` had run
   for more than eight minutes (it takes about two minutes with bound 20).
 
-`forge test` on the same tree: @@FORGE@@
+`forge test` on the same tree: 123 tests passed, 0 failed, 0 skipped, in 11 suites (fuzz tests
+with 1000 runs each; one invariant suite with 6 invariants, 64 runs of 64 calls; the log replay
+test over 201 real payloads).
 
 Mutation checks: 42 distinct defects, every one detected by at least one check (45 runs: 42 killed; 2 solver timeouts whose defects are killed with a second solver; 1 survivor kept on purpose, the old `floorWirePx` gap, which the new bridge check kills). See `docs/REVIEW.md`.
 

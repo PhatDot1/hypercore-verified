@@ -79,6 +79,20 @@ Endpoint `https://rpc.hyperliquid-testnet.xyz/evm`, `eth_chainId` = `0x3e6` (998
   and `0x811` returned `PrecompileError` for all 13 argument combinations tried.
 - `0x815` returned success with empty data, as on mainnet.
 
+### CoreWriter logs and a fork, 2026-12-15
+
+- Read-only `eth_getLogs` on the CoreWriter address, mainnet blocks 53,881,637 to 53,912,136 and
+  testnet blocks 72,245,857 to 72,265,856 (`tools/fetch_corewriter_logs.py`; fixtures in
+  `test/fixtures/`). Action ids seen: 1, 3, 4, 6, 7, 9, 10, 11, 12, 13, 15, 16 on mainnet and 1, 3,
+  6, 7, 9, 11, 12, 13, 15, 16, 17 on testnet. Ids 2, 5 and 8 were not seen.
+- **Action id 14** was seen in nine mainnet logs from one sender. It is not in the documented
+  action table, and it is not implemented.
+- Public info API (`https://api.hyperliquid.xyz/info` and the testnet equivalent), request types
+  `spotMeta`, `userNonFundingLedgerUpdates`, `historicalOrders`, `delegatorHistory`, used by
+  `tools/pair_effects.py` to look for a HyperCore record matching a sampled log.
+- An `anvil` fork of mainnet returns empty data for the read precompiles
+  ([`fork-probe-2026-12-15.txt`](fork-probe-2026-12-15.txt)).
+
 ## Status of each item
 
 ### CoreWriter actions

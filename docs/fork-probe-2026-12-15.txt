@@ -1,0 +1,16 @@
+# anvil 1.8.1 fork of HyperEVM mainnet versus the public RPC, read-only calls, 2026-12-15
+fork chain id: 999, fork block: 53913428
+== http://127.0.0.1:8599 (anvil fork; cast also prints "Warning: Contract code is empty" for each call)
+0x807 oraclePx(0): 0x
+0x809 l1BlockNumber(): 0x
+0x810 coreUserExists(0x2222...2222): 0x
+0x80a perpAssetInfo(0): 0x
+eth_getCode(0x807) : 0x
+eth_getCode(CoreWriter) length in hex chars: 1091
+== https://rpc.hyperliquid.xyz/evm
+0x807 oraclePx(0): 0x000000000000000000000000000000000000000000000000000000000007135e
+0x809 l1BlockNumber(): 0x000000000000000000000000000000000000000000000000000000004af9893b
+0x810 coreUserExists(0x2222...2222): 0x0000000000000000000000000000000000000000000000000000000000000001
+0x80a perpAssetInfo(0) length in hex chars: 515
+eth_getCode(0x807) : 0x
+eth_getCode(CoreWriter) length in hex chars: 1091
