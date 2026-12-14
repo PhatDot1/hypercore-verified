@@ -31,11 +31,10 @@ only.
 ## Install
 
 ```sh
-forge install REPOSITORY_OWNER/hypercore-verified
+forge install PhatDot1/hypercore-verified
 ```
 
-`REPOSITORY_OWNER` is a placeholder: this repository has not been published at the time of
-writing. Add a remapping to `remappings.txt`:
+Then add a remapping to `remappings.txt`:
 
 ```
 hypercore-verified/=lib/hypercore-verified/src/
