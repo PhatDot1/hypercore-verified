@@ -120,11 +120,13 @@ The full table, with the tool, solver, bounds and outcome of each property, is
 
 Recorded run, 2026-12-15:
 
-- Halmos 0.3.3: **@@HALMOS_TOTAL@@ checks passed, 0 counterexamples, 0 timeouts** (`bash proofs/run.sh`).
+- Halmos 0.3.3: **190 checks passed, 0 counterexamples, 0 timeouts** in the recorded run (`proofs/run.sh`,
+  one invocation per test contract; runs that are not part of the record, including two with
+  solver timeouts under a different solver, are described at the end of `proofs/PROPERTIES.md`).
 - Lean 4.36.0 with mathlib v4.36.0: **30 theorems, no `sorry`, axioms limited to `propext`,
   `Classical.choice`, `Quot.sound`** (`lean/scripts/check.sh`, local build mode; `lake build` was
   not run, see below).
-- Mutation checks: @@MUTATION_SUMMARY@@
+- Mutation checks: 42 distinct defects, every one detected by at least one check (45 runs: 42 killed; 2 solver timeouts whose defects are killed with a second solver; 1 survivor kept on purpose, the old `floorWirePx` gap, which the new bridge check kills). See `docs/REVIEW.md`.
 - `forge test`: 121 tests passed, 0 failed.
 
 How the two tools combine, for the properties marked "Halmos + Lean":
@@ -202,7 +204,7 @@ python proofs/mutation_check.py    # mutation checks (modifies and restores file
 ```
 
 `proofs/run.sh` uses the `cvc5-int` solver configuration of Halmos for the arithmetic checks and
-Bitwuzla for the vault contract (Halmos downloads both binaries on first use when
+Bitwuzla for the vault contract and the read decoders (Halmos downloads both binaries on first use when
 `HALMOS_ALLOW_DOWNLOAD=1`, which the script sets). The solver for each test contract is stated in
 the script and in the report.
 

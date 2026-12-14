@@ -188,7 +188,65 @@ Findings of the second pass about the method itself:
 
 ### Mutation checks (current)
 
-@@MUTATION_TABLE@@
+| Defect introduced | Check run | Solver | Outcome |
+|---|---|---|---|
+| Codec: swap limitPx and sz in the limit order encoding | `CodecSymTest`: `check_limitOrder_layout_roundTrip` | cvc5-int | Killed |
+| Codec: wrong action id for spot send | `CodecSymTest`: `check_spotSend_layout_roundTrip` | cvc5-int | Killed |
+| Codec: time-in-force code off by one | `CodecSymTest`: `check_limitOrder_tifCodes` | cvc5-int | Killed |
+| Codec: decoder accepts a non-canonical bool | `CodecSymTest`: `check_vaultTransfer_decode_isCanonical` | cvc5-int | Killed |
+| Read: position decoder accepts a short response | `ReadSymTest`: `check_decodePosition_len(128|159)` | bitwuzla | Killed |
+| Read: position decoder skips the range check of one field | `ReadSymTest`: `check_decodePosition_len160` | bitwuzla | Killed |
+| Read: position decoder rejects a well-formed 200-byte response (a length not among the five listed) | `ReadSymTest`: `check_decodePosition_everyLengthUpTo256` | bitwuzla | Killed |
+| Read: variable-size readers accept a 40-byte response | `ReadDynamicSymTest`: `check_dynamicReaders_revertOnShortResponse` | cvc5-int | Killed |
+| Read: variable-size readers ignore a failed call | `ReadDynamicSymTest`: `check_dynamicReaders_revertOnFailedCall` | cvc5-int | Killed |
+| Read: perpAssetInfo reads the spot info precompile | `ReadDynamicSymTest`: `check_perpAssetInfo_returnsEncodedValue` | cvc5-int | Killed |
+| Codec: add API wallet decoder skips the padding check for names longer than 96 bytes | `CodecSymTest`: `check_addApiWallet_decode_isCanonical_everyLengthUpTo128` | cvc5-int | Killed |
+| Read: wrong precompile address | `ReadSymTest`: `check_precompileAddresses` | bitwuzla | Killed |
+| Asset ids: wrong spot offset | `AssetIdsSymTest`: `check_spotAssetId` | cvc5-int | Killed |
+| Units: size conversion truncates to 64 bits instead of reverting | `UnitsSymTest`: `check_lotsToWireSz_exact` | cvc5-int | Killed |
+| Units: perp price scaled with the spot exponent | `UnitsSymTest`: `check_perpPxToWire_exact` | cvc5-int | Killed |
+| Units: EVM to Core conversion drops the dust | `UnitsSymTest`: `check_evmToCoreWei_decomposition` | cvc5-int | Killed |
+| Tick rule: six significant figures accepted | `UnitsSymTest`: `check_isValidWirePx_matchesRulePerMagnitude` | cvc5-int | Killed |
+| Tick rule: floorWirePx returns its input unchanged (survives the three direct checks) | `UnitsSymTest`: `check_floorWirePx_(roundsDownWithinIncrement|fixesPricesThatPassIsValid|neverRevertsForValidDecimals)` | cvc5-int | Survived |
+| Tick rule: floorWirePx returns its input unchanged (Lean bridge check) | `UnitsSymTest`: `check_floorWirePx_matchesFormulaPerMagnitude` | cvc5-int | Killed |
+| Tick rule: increment takes the smaller of the two units (Lean bridge check) | `UnitsSymTest`: `check_floorWirePx_matchesFormulaPerMagnitude` | cvc5-int | Killed |
+| Tick rule: floorWirePx maps zero to a non-zero price | `UnitsSymTest`: `check_floorWirePx_zero` | cvc5-int | Killed |
+| Notional: wire notional divided by the wrong scale (Lean bridge check) | `UnitsSymTest`: `check_wireNotionalDown_isQuotientOfProduct` | cvc5-int | Killed |
+| Notional: perp notional off by one (Lean bridge check) | `UnitsSymTest`: `check_rawNotional_isProduct` | cvc5-int | Killed |
+| Notional: spot notional uses the price twice (Lean bridge check) | `UnitsSymTest`: `check_rawNotional_isProduct` | cvc5-int | Killed |
+| Share math: quotient rounds up | `ShareMathLemmaSymTest`: `check_mulDivDown_(quotientTimesDivisorAtMostProduct|isQuotientOfProduct)` | cvc5-int | Inconclusive |
+| Share math: quotient rounds up, second solver | `ShareMathLemmaSymTest`: `check_mulDivDown_(quotientTimesDivisorAtMostProduct|isQuotientOfProduct)` | yices | Killed |
+| Share math: quotient too large by one | `ShareMathLemmaSymTest`: `check_mulDivDown_(quotientTimesDivisorAtMostProduct|isQuotientOfProduct)` | cvc5-int | Killed |
+| Share math: deposit ignores the virtual asset in the divisor | `ShareMathLemmaSymTest`: `check_toShares_isMulDivDown` | cvc5-int | Killed |
+| Share math: redemption pays from a virtual asset | `ShareMathLemmaSymTest`: `check_toAssets_isMulDivDown` | cvc5-int | Killed |
+| Share math: range check removed | `ShareMathRangeSymTest`: `check_toShares_revertsExactlyOutsideRange` | cvc5-int | Killed |
+| Share math: deposit rounds up (bounded deposit-then-redeem check) | `ShareMathSym16Test`: `check_depositThenRedeem_neverProfits` | cvc5-int | Killed |
+| Share math: deposit without the virtual asset in the divisor (Lean bridge check) | `ShareMathLemmaSymTest`: `check_toShares_isMulDivDown` | cvc5-int | Inconclusive |
+| Share math: virtual shares constant reduced to 1 (Lean bridge check) | `ShareMathLemmaSymTest`: `check_toShares_isMulDivDown|check_toAssets_isMulDivDown` | cvc5-int | Killed |
+| Share math: supported range widened to 128 bits (no-wrap premise of the Lean proof) | `ShareMathRangeSymTest`: `check_maxAmountConstant` | cvc5-int | Killed |
+| Vault: deposit credits one unit too many | `VaultSymTest`: `check_deposit_effects` | bitwuzla | Killed |
+| Vault: redeem does not reduce the supply | `VaultSymTest`: `check_redeem_effects` | bitwuzla | Killed |
+| Vault: redeem pays without reducing idle assets (insolvency) | `VaultSymTest`: `check_redeem_effects` | bitwuzla | Killed |
+| Vault: total assets read from the token balance (donation moves the price) | `VaultSymTest`: `check_donation_doesNotMovePrice` | bitwuzla | Killed |
+| Vault: deploy without the manager check | `VaultSymTest`: `check_deploy_effects` | bitwuzla | Killed |
+| Vault: report without the total assets cap | `VaultSymTest`: `check_report_effects` | bitwuzla | Killed |
+| Vault: deposit without the share supply cap (Lean invariant supply_le_max) | `VaultSymTest`: `check_deposit_effects` | bitwuzla | Killed |
+| Vault: total assets cap raised (constant used by the Lean model) | `VaultSymTest`: `check_initialState` | bitwuzla | Killed |
+| Vault: redeem to the vault itself skips the idle-asset reduction | `VaultSymTest`: `check_redeem_toVault_effects` | bitwuzla | Killed |
+| Vault: transfer does not debit the sender | `VaultSymTest`: `check_transfer_effects` | bitwuzla | Killed |
+| Share math: deposit without the virtual asset in the divisor, second solver | `ShareMathLemmaSymTest`: `check_toShares_isMulDivDown` | yices | Killed |
+
+45 runs: 42 killed, 2 inconclusive, 1 survived.
+
+- The two inconclusive runs are solver timeouts of `cvc5-int` on a query that has a counterexample
+  ("quotient rounds up" and "deposit without the virtual asset in the divisor"). The same two
+  defects are killed when the same check is run with Yices; those are the two "second solver"
+  rows.
+- The one survivor is kept on purpose. It is the defect of M1 (`floorWirePx` returns its input)
+  run against the three direct `floorWirePx` checks of the first pass, which it still survives.
+  The same defect is killed by the bridge check `check_floorWirePx_matchesFormulaPerMagnitude`
+  (next row of the table).
+- Counting each defect once: 42 distinct defects, every one killed by at least one check.
 
 ## Summary of changes made by this review
 

@@ -52,18 +52,20 @@ only this: multiplication and addition are taken modulo 2^256 and division round
 |------|-------|
 | Date | 2026-12-15 |
 | Halmos | 0.3.3 |
-| Solvers | cvc5 1.2.1 through the Halmos solver name `cvc5-int` (bit-vectors translated to integers: `--solve-bv-as-int=iand --iand-mode=bitwise`) for all contracts except `VaultSymTest`; Bitwuzla for `VaultSymTest` |
+| Solvers | cvc5 1.2.1 through the Halmos solver name `cvc5-int` (bit-vectors translated to integers: `--solve-bv-as-int=iand --iand-mode=bitwise`) for all contracts except `VaultSymTest` and `ReadSymTest`; Bitwuzla (the binary Halmos downloads) for those two |
 | Per-assertion solver timeout | 60 s |
 | Loop bound | 20 by default (`halmos.toml`); 300 for `CodecSymTest`, `ReadSymTest` and `ReadDynamicSymTest` (`proofs/run.sh`). The bound limits how often a branch with a symbolic condition is taken at one program location. In the library the only such code is `CoreUnits._fiveFigureUnit`, which loops at most 15 times for a `uint64`. The "every length up to N" checks compare a symbolic length with up to 257 concrete lengths in turn, which needs the larger bound. Halmos prints a warning when the bound cuts off a path; `proofs/run.sh` copies such warnings into the report, and the recorded run has none. |
 | Compiler | solc 0.8.28, optimizer 200 runs, EVM version cancun |
 | Machine | Windows 11, Halmos installed with the pure-Python `safe-pysha3` stand-in in `tools/windows-sha3-shim` |
-| Command | `bash proofs/run.sh` |
+| Command | `bash proofs/run.sh <Contract>`, once per test contract (see "Totals of the recorded run") |
 
 Why two solvers: with the bit-vector solvers (Yices, Bitwuzla, Z3) the checks that contain a
 division or remainder did not finish within the timeout; with `cvc5-int` they do. Conversely the
 vault checks, which reason about storage mappings keyed by symbolic addresses, timed out with
 `cvc5-int`. Bitwuzla decides all nine vault checks. Yices, the Halmos default, decides eight of
-them and timed out on `check_redeem_toVault_effects`.
+them and timed out on `check_redeem_toVault_effects`. The read-decoder checks contain no
+division; they are run with Bitwuzla because `cvc5-int` hit the timeout on a few of their several
+thousand queries (details at the end of this file).
 
 Totals of the recorded run are in the README and at the end of this file.
 
@@ -322,4 +324,39 @@ timed out and none of which was ever counted as a proof. Their statements are th
 
 ## Totals of the recorded run
 
-@@TOTALS@@
+| Test contract | Solver | Passed | Not decided | Counterexamples | Bound warnings |
+|---------------|--------|--------|-------------|-----------------|----------------|
+| `CodecSymTest` | cvc5-int | 55 | 0 | 0 | 0 |
+| `ReadSymTest` | bitwuzla | 66 | 0 | 0 | 0 |
+| `ReadDynamicSymTest` | cvc5-int | 7 | 0 | 0 | 0 |
+| `AssetIdsSymTest` | cvc5-int | 5 | 0 | 0 | 0 |
+| `UnitsSymTest` | cvc5-int | 33 | 0 | 0 | 0 |
+| `ShareMathLemmaSymTest` | cvc5-int | 6 | 0 | 0 | 0 |
+| `ShareMathRangeSymTest` | cvc5-int | 3 | 0 | 0 | 0 |
+| `ShareMathSym16Test` | cvc5-int | 3 | 0 | 0 | 0 |
+| `ShareMathSym32Test` | cvc5-int | 3 | 0 | 0 | 0 |
+| `VaultSymTest` | bitwuzla | 9 | 0 | 0 | 0 |
+| **Total** | | **190** | **0** | **0** | **0** |
+
+The report is assembled from one invocation of `proofs/run.sh <Contract>` per test contract, made
+between 21:10 and 21:42 UTC on 2026-12-14 (2026-12-15 in the local time zone of the machine); each
+section of `halmos-report.txt` carries its own command line and timestamp. A single invocation of
+`bash proofs/run.sh` runs the same ten commands in sequence.
+
+Runs that are **not** part of the record, reported for completeness:
+
+- With the loop bound at its default of 20, the "every length" checks passed while exploring only
+  the first 20 lengths; Halmos printed a bound warning. The recorded run uses 300 for those
+  contracts and has no warning.
+- `ReadSymTest` was run twice in full with `cvc5-int`. Each time 64 of 66 checks passed and two
+  "every length" checks hit the solver timeout on one query (`Position` and `UserVaultEquity` the
+  first time, `AccountMarginSummary` and `Bbo` the second); run on their own, the first two
+  passed. With Bitwuzla all 66 pass, in two runs out of two. The recorded run uses Bitwuzla for
+  this contract.
+- An attempt to run every contract with loop bound 300 was stopped after `UnitsSymTest` had run
+  for more than eight minutes (it takes about two minutes with bound 20).
+
+`forge test` on the same tree: @@FORGE@@
+
+Mutation checks: 42 distinct defects, every one detected by at least one check (45 runs: 42 killed; 2 solver timeouts whose defects are killed with a second solver; 1 survivor kept on purpose, the old `floorWirePx` gap, which the new bridge check kills). See `docs/REVIEW.md`.
+

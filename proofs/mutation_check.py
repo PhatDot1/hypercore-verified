@@ -309,6 +309,15 @@ MUTATIONS = [
         "cvc5-int",
     ),
     (
+        "share math: deposit without the virtual asset in the divisor, second solver",
+        "src/vault/ShareMath.sol",
+        "return mulDivDown(assets, totalShares + VIRTUAL_SHARES, totalAssets + 1);",
+        "return mulDivDown(assets, totalShares + VIRTUAL_SHARES, totalAssets == 0 ? 1 : totalAssets);",
+        "ShareMathLemmaSymTest",
+        "check_toShares_isMulDivDown",
+        "yices",
+    ),
+    (
         "share math: virtual shares constant reduced to 1 (Lean bridge check)",
         "src/vault/ShareMath.sol",
         "uint256 internal constant VIRTUAL_SHARES = 1e6;",
