@@ -5,22 +5,22 @@ import {SymTest} from "halmos-cheatcodes/SymTest.sol";
 import {ShareMath as M} from "../../src/vault/ShareMath.sol";
 
 /// @notice Symbolic checks of the share arithmetic of the reference vault.
-/// @dev The file has four parts.
+/// @dev The file has three parts.
 ///
-///        - `ShareMathLemmaSymTest`: the rounding direction and rounding error of both
-///          conversions, for the full supported range (no bound on operand width).
+///        - `ShareMathLemmaSymTest`: the bridge to the Lean proofs. It shows that the compiled
+///          conversions are the EVM expressions `evmToShares` and `evmToAssets` of
+///          `lean/HyperCoreVerified/ShareMath.lean`, for the full supported range.
 ///        - `ShareMathRangeSymTest`: the conversions revert exactly outside the supported range.
-///        - `ShareMathSym16Test` / `ShareMathSym32Test`: multi-step properties (a deposit followed
-///          by a redemption), for bounded operands.
-///        - `ShareMathOpenSym16Test`: multi-step properties that the solvers tried so far do
-///          not decide within the timeout. They are kept so that the attempt is reproducible;
-///          they are not proven, and they are covered by fuzz tests in `test/fuzz`.
+///        - `ShareMathSym16Test` / `ShareMathSym32Test`: two multi-step properties checked
+///          directly by the solver for bounded operands (asset amounts below 2^BITS, share
+///          amounts below 2^(BITS + 20)). They are redundant with the Lean proofs, which cover
+///          the full range, and are kept as an independent check of the same statements on the
+///          compiled code.
 ///
-///      The multi-step properties involve products and quotients of several unknowns (non-linear
-///      integer arithmetic), which is why they are stated for bounded operands: every asset amount
-///      is below 2^BITS and every share amount is below 2^(BITS + 20). The extra 20 bits let the
-///      share supply exceed the 10^6 virtual shares, so that states where real shares dominate
-///      are inside the bound.
+///      The properties of sequences of conversions (inflation bound, first-depositor attack, no
+///      dilution, deposit then redeem) are proven in Lean for the exact formulas. Direct solver
+///      checks of the first three timed out at every bound tried and were removed; see
+///      `docs/REVIEW.md`.
 ///
 ///      Notation: A = total assets, S = total shares, V = virtual shares, a = deposited assets,
 ///      s = shares.
@@ -73,49 +73,6 @@ abstract contract ShareMathSymBase is ShareMathBounded {
     }
 }
 
-/// @notice Properties stated for the solver but not decided by it within the timeout.
-abstract contract ShareMathOpenBase is ShareMathBounded {
-    /// @dev Inflation bound. Whatever the prior state (including a total-assets figure inflated
-    ///      by any amount), the depositor's immediate loss `a - out` satisfies
-    ///      (loss - 2) * V < A + 1, i.e. loss < (A + 1) / V + 2 asset units, where A is the total
-    ///      assets before the deposit.
-    function check_deposit_lossBound(uint256 a, uint256 A, uint256 S) public pure {
-        if (!_in(a) || !_in(A) || !_inShares(S)) return;
-        uint256 s = M.toShares(a, A, S);
-        uint256 out = M.toAssets(s, A + a, S + s);
-        uint256 loss = a - out;
-        if (loss >= 2) assert(_mul(loss - 2, V) < A + 1);
-    }
-
-    /// @dev First-depositor inflation attack. The attacker deposits a0 into an empty vault, the
-    ///      total assets are then inflated by d (for example by an inflated report), a victim
-    ///      deposits a, and the attacker redeems everything. The attacker never receives more
-    ///      than the a0 + d it put in.
-    function check_inflationAttack_neverProfits(uint256 a0, uint256 d, uint256 a) public pure {
-        if (!_in(a0) || !_in(d) || !_in(a)) return;
-        uint256 s0 = M.toShares(a0, 0, 0);
-        uint256 s = M.toShares(a, a0 + d, s0);
-        uint256 out = M.toAssets(s0, a0 + d + a, s0 + s);
-        assert(out <= a0 + d);
-    }
-
-    /// @dev A deposit never lowers the redemption value of shares that already exist.
-    function check_deposit_doesNotDiluteHolders(uint256 a, uint256 A, uint256 S, uint256 h) public pure {
-        if (!_in(a) || !_in(A) || !_inShares(S) || !_inShares(h)) return;
-        if (h > S) return;
-        uint256 s = M.toShares(a, A, S);
-        assert(M.toAssets(h, A + a, S + s) >= M.toAssets(h, A, S));
-    }
-
-    /// @dev A redemption never lowers the redemption value of the remaining shares.
-    function check_redeem_doesNotDiluteHolders(uint256 s, uint256 A, uint256 S, uint256 h) public pure {
-        if (!_inShares(s) || !_in(A) || !_inShares(S) || !_inShares(h)) return;
-        if (s > S || h > S - s) return;
-        uint256 out = M.toAssets(s, A, S);
-        assert(M.toAssets(h, A - out, S - s) >= M.toAssets(h, A, S));
-    }
-}
-
 /// @notice Multi-step properties for assets below 2^16 and shares below 2^36.
 contract ShareMathSym16Test is ShareMathSymBase {
     function _bits() internal pure override returns (uint256) {
@@ -127,13 +84,6 @@ contract ShareMathSym16Test is ShareMathSymBase {
 contract ShareMathSym32Test is ShareMathSymBase {
     function _bits() internal pure override returns (uint256) {
         return 32;
-    }
-}
-
-/// @notice The undecided properties, for assets below 2^16 and shares below 2^36.
-contract ShareMathOpenSym16Test is ShareMathOpenBase {
-    function _bits() internal pure override returns (uint256) {
-        return 16;
     }
 }
 

@@ -83,7 +83,7 @@ abstract contract UnitsSymBase is SymTest {
     }
 }
 
-/// @notice The unit-conversion checks that the solver decides. All are expected to pass.
+/// @notice The unit-conversion checks. All are expected to pass.
 contract UnitsSymTest is UnitsSymBase {
     // -- pow10 ------------------------------------------------------------
 
@@ -263,8 +263,8 @@ contract UnitsSymTest is UnitsSymBase {
     }
 
     /// @dev A price that passes the library's validity test is left unchanged by floorWirePx.
-    ///      That the result of floorWirePx is itself valid is not decided by the
-    ///      solver (see `UnitsOpenSymTest`), so idempotence is fuzzed, not proven.
+    ///      That the result of floorWirePx is itself valid is proven in Lean from the
+    ///      formula established by `check_floorWirePx_matchesFormulaPerMagnitude`.
     function check_floorWirePx_fixesPricesThatPassIsValid(uint64 wirePx, uint8 szDecimals, bool isSpot)
         public
         pure
@@ -272,6 +272,46 @@ contract UnitsSymTest is UnitsSymBase {
         if (!_validDecimals(szDecimals, isSpot)) return;
         if (!U.isValidWirePx(wirePx, szDecimals, isSpot)) return;
         assert(U.floorWirePx(wirePx, szDecimals, isSpot) == wirePx);
+    }
+
+    /// @dev Bridge to `lean/HyperCoreVerified/Tick.lean` (`floorPx`, `increment`). For a price
+    ///      with 5 + k digits the increment is 10^8 when 10^k >= 10^8, otherwise the larger of
+    ///      10^k and the decimal-place unit, and floorWirePx returns p - p % increment.
+    function check_floorWirePx_matchesFormulaPerMagnitude(
+        uint64 wirePx,
+        uint8 szDecimals,
+        bool isSpot,
+        uint8 k
+    ) public pure {
+        if (!_validDecimals(szDecimals, isSpot)) return;
+        if (k > 15) return;
+        uint256 lo = k == 0 ? 1 : _p10(4 + uint256(k));
+        uint256 hi = _p10(5 + uint256(k));
+        if (wirePx < lo || wirePx >= hi) return;
+        uint256 decimalUnit = _p10(8 - ((isSpot ? 8 : 6) - uint256(szDecimals)));
+        uint256 figureUnit = _p10(k);
+        uint256 increment = figureUnit >= 1e8 ? 1e8 : (decimalUnit < figureUnit ? figureUnit : decimalUnit);
+        assert(U.wirePxIncrement(wirePx, szDecimals, isSpot) == increment);
+        assert(U.floorWirePx(wirePx, szDecimals, isSpot) == wirePx - (wirePx % increment));
+    }
+
+    /// @dev The one input without a magnitude: zero is mapped to zero.
+    function check_floorWirePx_zero(uint8 szDecimals, bool isSpot) public pure {
+        if (!_validDecimals(szDecimals, isSpot)) return;
+        assert(U.floorWirePx(0, szDecimals, isSpot) == 0);
+    }
+
+    // -- notional (bridges to lean/HyperCoreVerified/Units.lean) ----------
+
+    /// @dev The wire notional is the EVM quotient by 10^8 of the EVM product of its arguments.
+    function check_wireNotionalDown_isQuotientOfProduct(uint64 wirePx, uint64 wireSz) public pure {
+        assert(U.wireNotionalDown(wirePx, wireSz) == _mul(wirePx, wireSz) / 1e8);
+    }
+
+    /// @dev The raw notionals are the EVM product of their arguments.
+    function check_rawNotional_isProduct(uint64 lots, uint64 rawPx) public pure {
+        assert(U.perpNotional(lots, rawPx) == _mul(lots, rawPx));
+        assert(U.spotNotional(lots, rawPx) == _mul(lots, rawPx));
     }
 
     function check_floorWirePx_neverRevertsForValidDecimals(uint64 wirePx, uint8 szDecimals, bool isSpot)
@@ -366,109 +406,5 @@ contract UnitsSymTest is UnitsSymBase {
         try this.ext_coreToEvmWei(amount, extra) {
             assert(false);
         } catch {}
-    }
-}
-
-/// @notice Checks that were run and that the solver does not decide within the timeout.
-/// @dev They are kept so that the attempt can be reproduced. They are not proven. The same
-///      properties are fuzzed in `test/unit/CoreUnits.t.sol`.
-///
-///      Three tick-rule checks compare the library with the documented rule written with an
-///      existential search ("p = m * 10^k for some k with m < 10^5"). `UnitsSymTest` proves that
-///      `isValidWirePx` equals the same rule stated per magnitude, which needs no search. Two
-///      further checks state that the result of `floorWirePx` is a valid price.
-///
-///      The two notional checks involve a product of two unknowns.
-contract UnitsOpenSymTest is UnitsSymBase {
-    /// @dev Independent statement of the documented rule. A price p (wire units, 8 decimals):
-    ///        - has at most `maxDecimals - szDecimals` decimal places
-    ///          iff p is a multiple of 10^(8 - (maxDecimals - szDecimals));
-    ///        - is an integer iff p is a multiple of 10^8;
-    ///        - has at most 5 significant figures iff p = m * 10^k for some k and m < 10^5
-    ///          (k ranges over 0..15, which covers every uint64).
-    ///      The search over k is written without branches so that it adds no execution paths.
-    function _specValid(uint64 p, uint8 szDecimals, bool isSpot) internal pure returns (bool valid) {
-        uint256 maxDecimals = isSpot ? 8 : 6;
-        uint256 decimalUnit = _p10(8 - (maxDecimals - szDecimals));
-        // Only additions, comparisons and division by constants are used (no bitwise operations
-        // and no products of unknowns), which keeps the solver queries in linear arithmetic.
-        //   mod(p, unit) * 2^20 + div(p, unit) < 10^5  iff  mod(p, unit) == 0 and div(p, unit) < 10^5
-        assembly {
-            let fiveFigures := 0
-            let unit := 1
-            for { let k := 0 } lt(k, 16) { k := add(k, 1) } {
-                fiveFigures := add(fiveFigures, lt(add(mul(mod(p, unit), 0x100000), div(p, unit)), 100000))
-                unit := mul(unit, 10)
-            }
-            let figuresOk := gt(add(fiveFigures, iszero(mod(p, 100000000))), 0)
-            valid := eq(add(add(gt(p, 0), iszero(mod(p, decimalUnit))), figuresOk), 3)
-        }
-    }
-
-    /// @dev The library's validity test is exactly the documented rule.
-    function check_isValidWirePx_matchesDocumentedRule(uint64 wirePx, uint8 szDecimals, bool isSpot)
-        public
-        pure
-    {
-        if (!_validDecimals(szDecimals, isSpot)) return;
-        assert(U.isValidWirePx(wirePx, szDecimals, isSpot) == _specValid(wirePx, szDecimals, isSpot));
-    }
-
-    /// @dev The result of floorWirePx is zero or satisfies the documented rule.
-    function check_floorWirePx_resultIsValid(uint64 wirePx, uint8 szDecimals, bool isSpot) public pure {
-        if (!_validDecimals(szDecimals, isSpot)) return;
-        uint64 r = U.floorWirePx(wirePx, szDecimals, isSpot);
-        assert(r == 0 || _specValid(r, szDecimals, isSpot));
-    }
-
-    /// @dev A price that satisfies the documented rule is left unchanged. With the two checks
-    ///      above this also gives idempotence: floor(floor(p)) == floor(p).
-    function check_floorWirePx_fixesValidPrices(uint64 wirePx, uint8 szDecimals, bool isSpot) public pure {
-        if (!_validDecimals(szDecimals, isSpot)) return;
-        if (!_specValid(wirePx, szDecimals, isSpot)) return;
-        assert(U.floorWirePx(wirePx, szDecimals, isSpot) == wirePx);
-    }
-
-    /// @dev lots * rawPx is in 10^-6 quote units for perps: converting both factors to wire
-    ///      format and using the wire notional (10^-8 quote units) gives exactly 100 times it.
-    function check_perpNotional_consistentWithWire(uint64 lots, uint64 rawPx, uint8 szDecimals) public pure {
-        uint64 wireSz = U.lotsToWireSz(lots, szDecimals);
-        uint64 wirePx = U.perpPxToWire(rawPx, szDecimals);
-        assert(U.wireNotionalDown(wirePx, wireSz) == _mul(U.perpNotional(lots, rawPx), 100));
-    }
-
-    /// @dev lots * rawPx is in 10^-8 quote units for spot, the same unit as the wire notional.
-    function check_spotNotional_consistentWithWire(uint64 lots, uint64 rawPx, uint8 szDecimals) public pure {
-        uint64 wireSz = U.lotsToWireSz(lots, szDecimals);
-        uint64 wirePx = U.spotPxToWire(rawPx, szDecimals);
-        assert(U.wireNotionalDown(wirePx, wireSz) == U.spotNotional(lots, rawPx));
-    }
-
-    /// @dev The result of floorWirePx is zero or passes the library's own validity test.
-    function check_floorWirePx_resultPassesIsValid(uint64 wirePx, uint8 szDecimals, bool isSpot) public pure {
-        if (!_validDecimals(szDecimals, isSpot)) return;
-        uint64 r = U.floorWirePx(wirePx, szDecimals, isSpot);
-        assert(r == 0 || U.isValidWirePx(r, szDecimals, isSpot));
-    }
-
-    /// @dev The result of floorWirePx satisfies the documented rule. For an input with 5 + k
-    ///      digits the result r is zero, or it is a multiple of the decimal-place unit and either
-    ///      an integer price or a multiple of 10^k. Since r <= p < 10^(5 + k), a multiple of 10^k
-    ///      has at most 5 significant figures.
-    function check_floorWirePx_resultSatisfiesRulePerMagnitude(
-        uint64 wirePx,
-        uint8 szDecimals,
-        bool isSpot,
-        uint8 k
-    ) public pure {
-        if (!_validDecimals(szDecimals, isSpot)) return;
-        if (k > 15) return;
-        uint256 lo = k == 0 ? 1 : _p10(4 + uint256(k));
-        uint256 hi = _p10(5 + uint256(k));
-        if (wirePx < lo || wirePx >= hi) return;
-        uint256 decimalUnit = _p10(8 - ((isSpot ? 8 : 6) - uint256(szDecimals)));
-        uint64 r = U.floorWirePx(wirePx, szDecimals, isSpot);
-        assert(r <= wirePx);
-        assert(r == 0 || (r % decimalUnit == 0 && (r % 1e8 == 0 || r % _p10(k) == 0)));
     }
 }

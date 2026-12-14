@@ -60,6 +60,11 @@ inductive Step : VaultState Acct → VaultState Acct → Prop
       (hs : shares ≤ σ.bal caller) (ha : assets ≤ σ.idle) :
       Step σ ⟨σ.idle - assets, σ.ext, σ.supply - shares,
         Function.update σ.bal caller (σ.bal caller - shares), σ.held - assets⟩
+  /-- `redeem` with the vault itself as receiver: as `redeem`, but the tokens do not leave. -/
+  | redeemToVault (σ : VaultState Acct) (caller : Acct) (shares assets : ℕ)
+      (hs : shares ≤ σ.bal caller) (ha : assets ≤ σ.idle) :
+      Step σ ⟨σ.idle - assets, σ.ext, σ.supply - shares,
+        Function.update σ.bal caller (σ.bal caller - shares), σ.held⟩
   /-- `transfer`: the caller's balance is reduced, then the recipient's is increased. -/
   | transfer (σ : VaultState Acct) (caller dst : Acct) (shares : ℕ) (hs : shares ≤ σ.bal caller) :
       Step σ ⟨σ.idle, σ.ext, σ.supply,
@@ -120,6 +125,14 @@ theorem inv_step {σ τ : VaultState Acct} (hI : Inv σ) (h : Step σ τ) : Inv 
     · simp only; omega
     · simp only; omega
   | redeem caller shares assets hs ha =>
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · have := sum_update_add σ.bal caller (σ.bal caller - shares)
+      simp only
+      omega
+    · simp only; omega
+    · simp only; omega
+    · simp only; omega
+  | redeemToVault caller shares assets hs ha =>
     refine ⟨?_, ?_, ?_, ?_⟩
     · have := sum_update_add σ.bal caller (σ.bal caller - shares)
       simp only

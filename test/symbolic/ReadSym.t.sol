@@ -525,6 +525,113 @@ contract ReadSymTest is SymTest {
     // -- documented constants ---------------------------------------------
 
     /// @dev Precompile addresses as listed in the L1Read.sol reference file.
+    // -- every response length from 0 to 256 bytes ------------------------
+    //
+    // The length is a symbolic argument; each check branches on its value and runs the per-type
+    // specification above at that concrete length (Halmos cannot allocate a byte array of
+    // symbolic length). 256 bytes is the largest documented fixed size plus 32 or more.
+
+    uint256 internal constant MAX_CHECKED_LENGTH = 256;
+
+    function check_decodePosition_everyLengthUpTo256(uint16 len) public view {
+        for (uint256 l = 0; l <= MAX_CHECKED_LENGTH; l++) {
+            if (len == l) {
+                _position(l);
+                return;
+            }
+        }
+    }
+
+    function check_decodeSpotBalance_everyLengthUpTo256(uint16 len) public view {
+        for (uint256 l = 0; l <= MAX_CHECKED_LENGTH; l++) {
+            if (len == l) {
+                _spotBalance(l);
+                return;
+            }
+        }
+    }
+
+    function check_decodeUserVaultEquity_everyLengthUpTo256(uint16 len) public view {
+        for (uint256 l = 0; l <= MAX_CHECKED_LENGTH; l++) {
+            if (len == l) {
+                _userVaultEquity(l);
+                return;
+            }
+        }
+    }
+
+    function check_decodeDelegatorSummary_everyLengthUpTo256(uint16 len) public view {
+        for (uint256 l = 0; l <= MAX_CHECKED_LENGTH; l++) {
+            if (len == l) {
+                _delegatorSummary(l);
+                return;
+            }
+        }
+    }
+
+    function check_decodeBbo_everyLengthUpTo256(uint16 len) public view {
+        for (uint256 l = 0; l <= MAX_CHECKED_LENGTH; l++) {
+            if (len == l) {
+                _bbo(l);
+                return;
+            }
+        }
+    }
+
+    function check_decodeAccountMarginSummary_everyLengthUpTo256(uint16 len) public view {
+        for (uint256 l = 0; l <= MAX_CHECKED_LENGTH; l++) {
+            if (len == l) {
+                _accountMarginSummary(l);
+                return;
+            }
+        }
+    }
+
+    function check_decodeBorrowLendUserState_everyLengthUpTo256(uint16 len) public view {
+        for (uint256 l = 0; l <= MAX_CHECKED_LENGTH; l++) {
+            if (len == l) {
+                _borrowLendUserState(l);
+                return;
+            }
+        }
+    }
+
+    function check_decodeBorrowLendReserveState_everyLengthUpTo256(uint16 len) public view {
+        for (uint256 l = 0; l <= MAX_CHECKED_LENGTH; l++) {
+            if (len == l) {
+                _borrowLendReserveState(l);
+                return;
+            }
+        }
+    }
+
+    function check_decodeOutcomeStatus_everyLengthUpTo256(uint16 len) public view {
+        for (uint256 l = 0; l <= MAX_CHECKED_LENGTH; l++) {
+            if (len == l) {
+                _outcomeStatus(l);
+                return;
+            }
+        }
+    }
+
+    function check_decodeUint64_everyLengthUpTo256(uint16 len) public view {
+        for (uint256 l = 0; l <= MAX_CHECKED_LENGTH; l++) {
+            if (len == l) {
+                _uint64(l);
+                return;
+            }
+        }
+    }
+
+    function check_decodeBool_everyLengthUpTo256(uint16 len) public view {
+        for (uint256 l = 0; l <= MAX_CHECKED_LENGTH; l++) {
+            if (len == l) {
+                _bool(l);
+                return;
+            }
+        }
+    }
+
     function check_precompileAddresses() public pure {
         assert(R.POSITION == address(0x800));
         assert(R.SPOT_BALANCE == address(0x801));

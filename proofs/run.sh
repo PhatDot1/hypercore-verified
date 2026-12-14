@@ -4,25 +4,26 @@
 #
 # Usage:
 #   proofs/run.sh                 run the required set (every check in it is expected to pass)
-#   proofs/run.sh --open          run the open set (checks the solver has not discharged)
 #   proofs/run.sh <Contract>...   run the named test contracts only
 #   proofs/run.sh --assemble      only rebuild halmos-report.txt from the existing logs
 #
 # Environment:
 #   SOLVER   solver passed to Halmos. Default: cvc5-int (cvc5 with bit-vectors translated to
-#            integers), except for VaultSymTest, which uses yices (the Halmos default). The
-#            arithmetic checks are not decided by yices within the timeout, and the vault checks
-#            (storage mappings keyed by symbolic addresses) are not decided by cvc5-int.
+#            integers), except for VaultSymTest, which uses bitwuzla. The arithmetic checks
+#            are not decided by a bit-vector solver within the timeout, and the vault checks
+#            (storage mappings keyed by symbolic addresses) are not decided by cvc5-int. yices,
+#            the Halmos default, decides every vault check except check_redeem_toVault_effects.
 #   TIMEOUT  per-assertion solver timeout (default 60s)
+#   LOOP     bound on repeated symbolic branches (default 300, see halmos.toml)
 #
 # The exit status is non-zero if any check in the contracts that were run did not pass.
 set -u
 cd "$(dirname "$0")/.."
 
-REQUIRED="CodecSymTest ReadSymTest AssetIdsSymTest UnitsSymTest ShareMathLemmaSymTest ShareMathRangeSymTest ShareMathSym16Test ShareMathSym32Test VaultSymTest"
-OPEN="UnitsOpenSymTest ShareMathOpenSym16Test"
+REQUIRED="CodecSymTest ReadSymTest ReadDynamicSymTest AssetIdsSymTest UnitsSymTest ShareMathLemmaSymTest ShareMathRangeSymTest ShareMathSym16Test ShareMathSym32Test VaultSymTest"
 SOLVER="${SOLVER:-}"
 TIMEOUT="${TIMEOUT:-60s}"
+LOOP="${LOOP:-300}"
 export PYTHONUNBUFFERED=1 HALMOS_ALLOW_DOWNLOAD=1
 
 assemble() {
@@ -45,22 +46,22 @@ run_one() {
   solver="$SOLVER"
   if [ -z "$solver" ]; then
     case "$contract" in
-      VaultSymTest) solver=yices ;;
+      VaultSymTest) solver=bitwuzla ;;
       *) solver=cvc5-int ;;
     esac
   fi
   tmp="$(mktemp)"
   halmos --contract "$contract" --function check_ --solver "$solver" \
-    --solver-timeout-assertion "$TIMEOUT" --no-status > "$tmp" 2>&1
+    --solver-timeout-assertion "$TIMEOUT" --loop "$LOOP" --no-status > "$tmp" 2>&1
   status=$?
   {
     echo "## $contract"
     echo "date: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
     echo "tool: $(halmos --version 2>&1 | sed 's/\x1b\[[0-9;]*m//g' | head -1)"
-    echo "command: halmos --contract $contract --function check_ --solver $solver --solver-timeout-assertion $TIMEOUT --no-status"
+    echo "command: halmos --contract $contract --function check_ --solver $solver --solver-timeout-assertion $TIMEOUT --loop $LOOP --no-status"
     echo "exit status: $status"
     sed 's/\x1b\[[0-9;]*m//g' "$tmp" \
-      | grep -E "^Running|^\[(PASS|FAIL|TIMEOUT|ERROR)\]|^Symbolic test result|^Counterexample|^\s+p_|^WARNING|^ERROR|^Error"
+      | grep -E "^Running|^\[(PASS|FAIL|TIMEOUT|ERROR)\]|^Symbolic test result|^Counterexample|^\s+p_|^WARNING|^ERROR|^Error|loop unrolling bound"
   } > "$log"
   rm -f "$tmp"
   cat "$log"
@@ -70,7 +71,6 @@ run_one() {
 mkdir -p proofs/logs
 case "${1:-}" in
   --assemble) assemble; exit 0 ;;
-  --open) set -- $OPEN ;;
   "") set -- $REQUIRED ;;
 esac
 

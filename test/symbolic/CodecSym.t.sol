@@ -311,6 +311,27 @@ contract CodecSymTest is SymTest {
         _addApiWallet_layout_roundTrip(65);
     }
 
+    /// @dev Every name length from 0 to 128 bytes. The length is a symbolic argument; the check
+    ///      branches on its value and runs the specification at that concrete length.
+    function check_addApiWallet_layout_roundTrip_everyLengthUpTo128(uint8 len) public view {
+        for (uint256 l = 0; l <= 128; l++) {
+            if (len == l) {
+                _addApiWallet_layout_roundTrip(l);
+                return;
+            }
+        }
+    }
+
+    /// @dev Canonical decoding for every length word from 1 to 128 (0 is the 100-byte check).
+    function check_addApiWallet_decode_isCanonical_everyLengthUpTo128(uint8 len) public view {
+        for (uint256 l = 1; l <= 128; l++) {
+            if (len == l) {
+                _addApiWallet_decode_isCanonical(l);
+                return;
+            }
+        }
+    }
+
     /// @dev Fully symbolic 100-byte input (the only length at which the name can be empty): if
     ///      accepted, re-encoding reproduces it.
     function check_addApiWallet_decode_isCanonical_100bytes() public view {

@@ -3,9 +3,11 @@
 [global]
 # Symbolic tests are the functions whose names start with `check_`.
 function = "check_"
-# Upper bound on iterations of loops whose condition is symbolic. The only such loop in the
-# library runs at most 15 times (CoreUnits._fiveFigureUnit on a uint64), so the bound does not
-# cut off any execution.
-loop = 20
+# Upper bound on the number of times a branch with a symbolic condition is taken at one program
+# location. Two kinds of code reach such a branch repeatedly: CoreUnits._fiveFigureUnit (at most
+# 15 times for a uint64), and the "every length up to N" checks, which compare a symbolic length
+# with each concrete length in turn (at most 257 times). 300 is above both, so the bound does not
+# cut off any execution; Halmos prints a warning when it does, and proofs/run.sh records it.
+loop = 300
 # Per-assertion solver timeout in milliseconds.
 solver-timeout-assertion = 60000

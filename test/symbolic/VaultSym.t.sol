@@ -4,6 +4,7 @@ pragma solidity ^0.8.20;
 import {Test} from "forge-std/Test.sol";
 import {SymTest} from "halmos-cheatcodes/SymTest.sol";
 import {ReferenceShareVault, IERC20Minimal} from "../../src/vault/ReferenceShareVault.sol";
+import {ShareMath} from "../../src/vault/ShareMath.sol";
 import {MockERC20} from "../mocks/MockERC20.sol";
 import {VaultHarness} from "../mocks/VaultHarness.sol";
 
@@ -51,11 +52,14 @@ contract VaultSymTest is SymTest, Test {
 
     /// @dev Places the system in an arbitrary state satisfying the solvency invariant.
     function _arbitraryState() internal {
+        _arbitraryStateWithReceiver(svm.createAddress("receiver"));
+    }
+
+    function _arbitraryStateWithReceiver(address receiver_) internal {
         caller = svm.createAddress("caller");
-        receiver = svm.createAddress("receiver");
+        receiver = receiver_;
         other = svm.createAddress("other");
         vm.assume(caller != address(vault) && caller != address(token));
-        vm.assume(receiver != address(vault));
         vm.assume(other != caller && other != receiver);
 
         uint256 idle = svm.createUint256("idle");
@@ -69,10 +73,11 @@ contract VaultSymTest is SymTest, Test {
         vault.h_setBalance(receiver, svm.createUint256("receiverShares"));
         vault.h_setBalance(other, svm.createUint256("otherShares"));
 
-        token.h_setBalance(address(vault), vaultTokens);
         token.h_setBalance(caller, svm.createUint256("callerTokens"));
         token.h_setBalance(receiver, svm.createUint256("receiverTokens"));
         token.h_setBalance(MANAGER, svm.createUint256("managerTokens"));
+        // Last, so that the solvency assumption holds also when the receiver is the vault itself.
+        token.h_setBalance(address(vault), vaultTokens);
         token.h_setAllowance(caller, address(vault), svm.createUint256("callerAllowance"));
         token.h_setAllowance(MANAGER, address(vault), svm.createUint256("managerAllowance"));
 
@@ -104,6 +109,9 @@ contract VaultSymTest is SymTest, Test {
         assert(vault.idleAssets() == 0);
         assert(vault.externalAssets() == 0);
         assert(vault.totalAssets() == 0);
+        // The constants used by the transition system in lean/HyperCoreVerified/Vault.lean.
+        assert(vault.MAX_TOTAL_ASSETS() == (uint256(1) << 112) - 1);
+        assert(ShareMath.MAX_AMOUNT == (uint256(1) << 127) - 1);
         _assertSolvent();
     }
 
@@ -135,6 +143,7 @@ contract VaultSymTest is SymTest, Test {
         assert(post.ext == pre.ext);
         assert(post.reportAt == pre.reportAt);
         assert(post.idle + post.ext <= vault.MAX_TOTAL_ASSETS());
+        assert(post.supply <= ShareMath.MAX_AMOUNT);
         // Tokens: exactly `assets` moved from the caller to the vault.
         assert(post.vaultTokens == pre.vaultTokens + assets);
         assert(post.callerTokens == pre.callerTokens - assets);
@@ -143,8 +152,11 @@ contract VaultSymTest is SymTest, Test {
 
     // -- redeem -----------------------------------------------------------
 
+    /// @dev Receiver other than the vault. The case receiver == vault is the next check; the two
+    ///      together cover every receiver.
     function check_redeem_effects(uint256 shares) public {
         _arbitraryState();
+        vm.assume(receiver != address(vault));
         Snapshot memory pre = _snapshot();
         uint256 expectedAssets = vault.previewRedeem(shares);
 
@@ -152,6 +164,41 @@ contract VaultSymTest is SymTest, Test {
         uint256 assets = vault.redeem(shares, receiver);
         Snapshot memory post = _snapshot();
 
+        _assertRedeemAccounting(pre, post, shares, assets, expectedAssets);
+        // Tokens: exactly `assets` moved from the vault to the receiver.
+        assert(post.vaultTokens == pre.vaultTokens - assets);
+        if (receiver != caller) {
+            assert(post.receiverTokens == pre.receiverTokens + assets);
+            assert(post.callerTokens == pre.callerTokens);
+        } else {
+            assert(post.callerTokens == pre.callerTokens + assets);
+        }
+        _assertSolvent();
+    }
+
+    /// @dev Receiver equal to the vault: the accounting changes as usual and no token moves.
+    function check_redeem_toVault_effects(uint256 shares) public {
+        _arbitraryStateWithReceiver(address(vault));
+        Snapshot memory pre = _snapshot();
+        uint256 expectedAssets = vault.previewRedeem(shares);
+
+        vm.prank(caller);
+        uint256 assets = vault.redeem(shares, receiver);
+        Snapshot memory post = _snapshot();
+
+        _assertRedeemAccounting(pre, post, shares, assets, expectedAssets);
+        assert(post.vaultTokens == pre.vaultTokens);
+        assert(post.callerTokens == pre.callerTokens);
+        _assertSolvent();
+    }
+
+    function _assertRedeemAccounting(
+        Snapshot memory pre,
+        Snapshot memory post,
+        uint256 shares,
+        uint256 assets,
+        uint256 expectedAssets
+    ) internal view {
         // The payment is exactly the previewed amount and is covered by idle assets.
         assert(assets == expectedAssets);
         assert(assets <= pre.idle);
@@ -165,15 +212,6 @@ contract VaultSymTest is SymTest, Test {
         assert(post.idle == pre.idle - assets);
         assert(post.ext == pre.ext);
         assert(post.reportAt == pre.reportAt);
-        // Tokens: exactly `assets` moved from the vault to the receiver.
-        assert(post.vaultTokens == pre.vaultTokens - assets);
-        if (receiver != caller) {
-            assert(post.receiverTokens == pre.receiverTokens + assets);
-            assert(post.callerTokens == pre.callerTokens);
-        } else {
-            assert(post.callerTokens == pre.callerTokens + assets);
-        }
-        _assertSolvent();
     }
 
     // -- share transfer ---------------------------------------------------
@@ -186,6 +224,7 @@ contract VaultSymTest is SymTest, Test {
         vault.transfer(receiver, shares);
         Snapshot memory post = _snapshot();
 
+        assert(shares <= pre.callerShares);
         assert(post.supply == pre.supply);
         assert(post.idle == pre.idle && post.ext == pre.ext && post.reportAt == pre.reportAt);
         assert(post.vaultTokens == pre.vaultTokens);
@@ -229,6 +268,7 @@ contract VaultSymTest is SymTest, Test {
         Snapshot memory post = _snapshot();
 
         assert(caller == MANAGER);
+        assert(assets <= pre.idle);
         // Value-neutral: assets move from idle to external.
         assert(vault.totalAssets() == totalBefore);
         assert(post.idle == pre.idle - assets);
@@ -250,6 +290,7 @@ contract VaultSymTest is SymTest, Test {
         Snapshot memory post = _snapshot();
 
         assert(caller == MANAGER);
+        assert(assets <= pre.ext);
         // Value-neutral: assets move from external to idle.
         assert(vault.totalAssets() == totalBefore);
         assert(post.idle == pre.idle + assets);

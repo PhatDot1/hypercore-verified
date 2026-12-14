@@ -48,8 +48,36 @@ Endpoint `https://rpc.hyperliquid.xyz/evm`, `eth_chainId` = `0x3e7` (999). Only 
 
 Several of the recorded responses are used as fixtures in `test/unit/CoreRead.t.sol`.
 
-Testnet was not probed. The documentation states the same addresses for both networks, but only
-mainnet was checked here.
+### Further probes of `0x811`, 2026-12-15
+
+`0x811` (`borrowLendUserState(user, token)`) was probed again with read-only `eth_call` requests on
+mainnet (block `0x3369061`). The requests and responses are in
+[`precompile-probe-0x811-2026-12-15.txt`](precompile-probe-0x811-2026-12-15.txt).
+
+- `0x812` (`borrowLendReserveState(token)`) answers with 8 words for tokens 0, 150, 197 and 268
+  and with `PrecompileError` for tokens 1, 235 and 999999. Tokens 0, 150 and 268 were therefore
+  used as tokens that have a reserve.
+- `0x811` returned `PrecompileError` for all 24 combinations of six user addresses with tokens 0,
+  150, 1 and 268, and for six other encodings of the arguments (order swapped, user only, token
+  only, empty input, packed encoding). `eth_estimateGas` returned the same error.
+- No address known to hold borrow or lend state was used: finding one needs an indexer or an
+  account of one's own, and no account or key was used here.
+
+Conclusion: **no successful response of `0x811` has been observed.** Its argument encoding and its
+response layout are taken from the reference file `L1Read.sol` only. Whether the precompile is
+enabled on mainnet for any argument is not known from these probes.
+
+### Testnet, 2026-12-15
+
+Endpoint `https://rpc.hyperliquid-testnet.xyz/evm`, `eth_chainId` = `0x3e6` (998), block
+`0x44e9dab`. Read-only requests only; the record is
+[`precompile-probe-testnet-2026-12-15.txt`](precompile-probe-testnet-2026-12-15.txt).
+
+- The CoreWriter address holds bytecode that dispatches on selector `0x17938e13`.
+- `0x800` to `0x814` answered with data, with two exceptions: `0x802` returned `PrecompileError`
+  for the probed arguments (a user and a mainnet vault address, which need not exist on testnet),
+  and `0x811` returned `PrecompileError` for all 13 argument combinations tried.
+- `0x815` returned success with empty data, as on mainnet.
 
 ## Status of each item
 
@@ -106,7 +134,7 @@ address was observed to respond on mainnet.
 | `0x80e` | `bbo` | F2 | Response of 2 words |
 | `0x80f` | `accountMarginSummary` | F2 | Response of 4 words |
 | `0x810` | `coreUserExists` | F2 | Response of 1 word |
-| `0x811` | `borrowLendUserState` | F2 | Address responds; the probed arguments returned `PrecompileError`, so no successful response was observed |
+| `0x811` | `borrowLendUserState` | F2 | Every probe returned `PrecompileError` (30 argument encodings on mainnet, 13 on testnet); no successful response was observed, the layout is from F2 only |
 | `0x812` | `borrowLendReserveState` | F2 | Response of 8 words |
 | `0x813` | `position2` | F2 | Response of 5 words |
 | `0x814` | `outcomeStatus` | F2 | Response of 3 words |
