@@ -3,8 +3,8 @@ message: "If you use this software, please cite it using the metadata below."
 title: "hypercore-verified: a symbolically checked Solidity library for HyperCore interaction on HyperEVM"
 type: software
 authors:
-  - family-names: "AUTHOR_FAMILY_NAME"
-    given-names: "AUTHOR_GIVEN_NAMES"
+  - family-names: "Loughran"
+    given-names: "Patrick S J"
 version: "0.1.0"
 date-released: "2026-12-15"
 license: MIT

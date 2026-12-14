@@ -1,0 +1,54 @@
+== toolchain ==
+leanprover/lean4:v4.36.0
+Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+mathlib: rev:fc4f59e577feb1a4956671bc04ac18aaaf8cd842 inputRev:v4.36.0 
+
+== build (local mode: lean with LEAN_PATH, prebuilt mathlib from another project) ==
+ok   HyperCoreVerified/ShareMath.lean
+ok   HyperCoreVerified/Tick.lean
+ok   HyperCoreVerified/Units.lean
+ok   HyperCoreVerified/Vault.lean
+ok   HyperCoreVerified.lean
+
+== forbidden tokens (sorry / admit / axiom / native_decide) ==
+none found
+
+== every theorem is audited ==
+public theorems declared: 30, audited: 30
+
+== axiom report ==
+'HyperCoreVerified.V_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HyperCoreVerified.evmToShares_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HyperCoreVerified.evmToAssets_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HyperCoreVerified.toShares_mul_le' depends on axioms: [propext]
+'HyperCoreVerified.lt_toShares_succ_mul' depends on axioms: [propext]
+'HyperCoreVerified.toAssets_mul_le' depends on axioms: [propext]
+'HyperCoreVerified.lt_toAssets_succ_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HyperCoreVerified.toAssets_mul_shares_le' depends on axioms: [propext]
+'HyperCoreVerified.toAssets_le_totalAssets' depends on axioms: [propext]
+'HyperCoreVerified.deposit_then_redeem_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HyperCoreVerified.deposit_loss_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HyperCoreVerified.sole_holder_redeems_at_most_prior_assets' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HyperCoreVerified.inflation_attack_never_profits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HyperCoreVerified.deposit_does_not_dilute' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HyperCoreVerified.redeem_does_not_dilute' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HyperCoreVerified.atMostFiveFigures_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HyperCoreVerified.ruleAt_iff_docValid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HyperCoreVerified.exists_magnitude' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HyperCoreVerified.floorPx_zero_or_docValid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HyperCoreVerified.floorPx_le' depends on axioms: [propext]
+'HyperCoreVerified.floorPx_eq_self_of_docValid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HyperCoreVerified.mul_mod_word_of_lt_two_pow_64' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HyperCoreVerified.perp_notional_consistent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HyperCoreVerified.spot_notional_consistent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HyperCoreVerified.sum_update_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HyperCoreVerified.inv_init' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HyperCoreVerified.inv_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HyperCoreVerified.inv_of_reachable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HyperCoreVerified.bal_le_supply_of_reachable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HyperCoreVerified.all_shares_claim_le_total' depends on axioms: [propext]
+
+audited theorems: 30, reports received: 30
+axioms used: subset of {propext, Classical.choice, Quot.sound}
+
+CHECK PASSED
