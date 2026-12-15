@@ -93,6 +93,12 @@ library CoreActionSender {
         );
     }
 
+    /// @notice Moves USDC between two balances of the calling contract: the perp balance of a
+    ///         dex or spot (`CoreActionCodec.SPOT_DEX`). `usd` is in perp USD units (6 decimals).
+    function dexUsdcTransfer(uint32 sourceDex, uint32 destinationDex, uint64 usd) internal {
+        sendRaw(CoreActionCodec.encodeDexUsdcTransfer(address(this), sourceDex, destinationDex, usd));
+    }
+
     function borrowLend(CoreActionCodec.BorrowLendOp op, uint64 token, uint64 weiAmount) internal {
         sendRaw(CoreActionCodec.encodeBorrowLend(op, token, weiAmount));
     }

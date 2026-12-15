@@ -1,0 +1,73 @@
+testnet, HyperEVM block 72356944, 2026-12-15
+
+perpDexs: 296 entries (entry 0 is the default dex)
+index name collateral markets margin-modes
+252 ignp 0 (USDC) 4 {'cross allowed': 3, 'noCross': 1}
+60 rawr 0 (USDC) 4 {'cross allowed': 2, 'strictIsolated': 2}
+208 tenx 0 (USDC) 1 {'strictIsolated': 1}
+65 xyz 0 (USDC) 37 {'cross allowed': 10, 'noCross': 26, 'strictIsolated': 1}
+
+xyz:XYZ100: dex index 65, index in dex 0, szDecimals 4, maxLeverage 30, marginMode None
+  info API: markPx 28250.0 oraclePx 28180.0 best bid 28200.0 best ask 30950.0 openInterest 0.4184 coinToOiCap 500000000.0
+  index 750000 (asset id): 0x806 markPx 1010000 | 0x807 oraclePx 969200 | 0x80a coin rbbt:RAB | 0x80e bbo [2820000, 3095000]
+  index 650000 (asset id - 100000): 0x806 markPx 2825000 | 0x807 oraclePx 2818000 | 0x80a coin xyz:XYZ100 | 0x80e bbo [100160, 0]
+  account (address and sizes withheld): holds a position in this market per the info API: True
+  0x800 position(account, 750000) (asset id): error
+  0x813 position2(account, 750000) (asset id): 5 words, szi equals info API: False, leverage equals: False, isolated flag equals: False
+  0x800 position(account, 650000) (asset id - 100000): error
+  0x813 position2(account, 650000) (asset id - 100000): 5 words, szi equals info API: True, leverage equals: True, isolated flag equals: True
+  0x80f accountMarginSummary(65, account) accountValue within 0.2% of the info API value for dex xyz: True (non-zero: True)
+  0x803 withdrawable(account) equals the default-dex withdrawable of the info API: True; equals the xyz withdrawable: False
+  account mode (info userAbstraction): default
+
+xyz:CL: dex index 65, index in dex 29, szDecimals 3, maxLeverage 20, marginMode noCross
+  info API: markPx 72.538 oraclePx 94.37 best bid 72.538 best ask 72.83 openInterest 18.098 coinToOiCap 25000000.0
+  index 750029 (asset id): 0x806 markPx error | 0x807 oraclePx error | 0x80a coin error | 0x80e bbo [72538, 72830]
+  index 650029 (asset id - 100000): 0x806 markPx 72538 | 0x807 oraclePx 94370 | 0x80a coin xyz:CL | 0x80e bbo error
+  account (address and sizes withheld): holds a position in this market per the info API: False
+  0x800 position(account, 750029) (asset id): error
+  0x813 position2(account, 750029) (asset id): error
+  0x800 position(account, 650029) (asset id - 100000): error
+  0x813 position2(account, 650029) (asset id - 100000): 5 words, szi equals info API: True
+  0x80f accountMarginSummary(65, account) accountValue within 0.2% of the info API value for dex xyz: True (non-zero: True)
+  0x803 withdrawable(account) equals the default-dex withdrawable of the info API: True; equals the xyz withdrawable: False
+  account mode (info userAbstraction): default
+
+rawr:MEDMENG: dex index 60, index in dex 2, szDecimals 1, maxLeverage 15, marginMode strictIsolated
+  info API: markPx 0.9 oraclePx 0.91 best bid 0.9 best ask 0.915 openInterest 4395.6 coinToOiCap 50000.0
+  index 700002 (asset id): 0x806 markPx 50 | 0x807 oraclePx 47 | 0x80a coin ho:BTCDAILY | 0x80e bbo [90000, 91500]
+  index 600002 (asset id - 100000): 0x806 markPx 90000 | 0x807 oraclePx 91000 | 0x80a coin rawr:MEDMENG | 0x80e bbo [0, 0]
+  account (address and sizes withheld): holds a position in this market per the info API: False
+  0x800 position(account, 700002) (asset id): error
+  0x813 position2(account, 700002) (asset id): 5 words, szi equals info API: True
+  0x800 position(account, 600002) (asset id - 100000): error
+  0x813 position2(account, 600002) (asset id - 100000): 5 words, szi equals info API: True
+  0x80f accountMarginSummary(60, account) accountValue within 0.2% of the info API value for dex rawr: True (non-zero: False)
+  0x803 withdrawable(account) equals the default-dex withdrawable of the info API: True; equals the rawr withdrawable: True
+  account mode (info userAbstraction): default
+
+tenx:SMH: dex index 208, index in dex 0, szDecimals 2, maxLeverage 10, marginMode strictIsolated
+  info API: markPx 611.61 oraclePx 611.61 best bid None best ask None openInterest 0.06 coinToOiCap 1000.0
+  index 2180000 (asset id): 0x806 markPx 100000 | 0x807 oraclePx 100000 | 0x80a coin blob:TEST0 | 0x80e bbo [0, 0]
+  index 2080000 (asset id - 100000): 0x806 markPx 6116100 | 0x807 oraclePx 6116100 | 0x80a coin tenx:SMH | 0x80e bbo [0, 0]
+  account (address and sizes withheld): holds a position in this market per the info API: False
+  0x800 position(account, 2180000) (asset id): error
+  0x813 position2(account, 2180000) (asset id): 5 words, szi equals info API: True
+  0x800 position(account, 2080000) (asset id - 100000): error
+  0x813 position2(account, 2080000) (asset id - 100000): 5 words, szi equals info API: True
+  0x80f accountMarginSummary(208, account) accountValue within 0.2% of the info API value for dex tenx: True (non-zero: True)
+  0x803 withdrawable(account) equals the default-dex withdrawable of the info API: True; equals the tenx withdrawable: True
+  account mode (info userAbstraction): default
+
+ignp:ETH: dex index 252, index in dex 1, szDecimals 4, maxLeverage 50, marginMode None
+  info API: markPx 1401.4 oraclePx 1401.81 best bid 1400.3 best ask 1401.8 openInterest 3.9238 coinToOiCap 150000.0
+  index 2620001 (asset id): 0x806 markPx error | 0x807 oraclePx error | 0x80a coin error | 0x80e bbo [140030, 140180]
+  index 2520001 (asset id - 100000): 0x806 markPx 140132 | 0x807 oraclePx 140163 | 0x80a coin ignp:ETH | 0x80e bbo [0, 0]
+  account (address and sizes withheld): holds a position in this market per the info API: False
+  0x800 position(account, 2620001) (asset id): error
+  0x813 position2(account, 2620001) (asset id): error
+  0x800 position(account, 2520001) (asset id - 100000): error
+  0x813 position2(account, 2520001) (asset id - 100000): 5 words, szi equals info API: True
+  0x80f accountMarginSummary(252, account) accountValue within 0.2% of the info API value for dex ignp: True (non-zero: False)
+  0x803 withdrawable(account) equals the default-dex withdrawable of the info API: True; equals the ignp withdrawable: True
+  account mode (info userAbstraction): default

@@ -6,11 +6,17 @@ It uses eth_call on the read precompiles and the public info API. No key, no tra
 Usage:  python tools/testnet_readback.py <account address> [perp index] [token index]
             [since ms] [builder address]
 
+Builder-deployed perp dexes: set the environment variable HV_READ_DEX to the dex name and
+HV_READ_DEX_INDEX to its index in `perpDexs`. The output then also holds the clearinghouse state
+and open orders of that dex, the margin summary precompile for that dex index, and the precompiles that
+take an asset or perp index, each read with the asset id and with the asset id less 100000.
+
 With `since`, the history lists (ledger updates, order history, staking history) are cut to
 entries at or after that time, so that a before/after pair stays small.
 """
 
 import json
+import os
 import sys
 import time
 import urllib.request
@@ -84,6 +90,23 @@ def main():
             )
         },
     }
+    dex = os.environ.get("HV_READ_DEX")
+    if dex:
+        dex_index = int(os.environ["HV_READ_DEX_INDEX"])
+        pre = state["precompiles"]
+        pre["0x80f accountMarginSummary(builder dex, user)"] = call(0x80F, word(dex_index) + u)
+        # Two index conventions are read side by side: the asset id used in orders
+        # (100000 + dex * 10000 + n) and the same number without the 100000 offset.
+        short = perp - 100000 if perp >= 100000 else perp
+        for label, index in (("asset id", perp), ("asset id - 100000", short)):
+            pre[f"0x800 position(user, {label})"] = call(0x800, u + word(index))
+            pre[f"0x813 position2(user, {label})"] = call(0x813, u + word(index))
+            pre[f"0x806 markPx({label})"] = call(0x806, word(index))
+            pre[f"0x807 oraclePx({label})"] = call(0x807, word(index))
+            pre[f"0x80a perpAssetInfo({label})"] = call(0x80A, word(index))
+            pre[f"0x80e bbo({label})"] = call(0x80E, word(index))
+        state["info"]["clearinghouseState(builder dex)"] = post(INFO, {"type": "clearinghouseState", "user": user, "dex": dex})
+        state["info"]["openOrders(builder dex)"] = post(INFO, {"type": "openOrders", "user": user, "dex": dex})
     if builder:
         state["info"]["maxBuilderFee"] = post(INFO, {"type": "maxBuilderFee", "user": user, "builder": builder})
     info = state["info"]

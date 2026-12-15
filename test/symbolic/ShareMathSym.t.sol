@@ -13,14 +13,11 @@ import {ShareMath as M} from "../../src/vault/ShareMath.sol";
 ///        - `ShareMathRangeSymTest`: the conversions revert exactly outside the supported range.
 ///        - `ShareMathSym16Test` / `ShareMathSym32Test`: two multi-step properties checked
 ///          directly by the solver for bounded operands (asset amounts below 2^BITS, share
-///          amounts below 2^(BITS + 20)). They are redundant with the Lean proofs, which cover
-///          the full range, and are kept as an independent check of the same statements on the
-///          compiled code.
+///          amounts below 2^(BITS + 20)). The Lean proofs cover the full range; these are
+///          an independent check of the same statements on the compiled code.
 ///
 ///      The properties of sequences of conversions (inflation bound, first-depositor attack, no
-///      dilution, deposit then redeem) are proven in Lean for the exact formulas. Direct solver
-///      checks of the first three timed out at every bound tried and were removed; see
-///      `docs/REVIEW.md`.
+///      dilution, deposit then redeem) are proven in Lean for the exact formulas.
 ///
 ///      Notation: A = total assets, S = total shares, V = virtual shares, a = deposited assets,
 ///      s = shares.

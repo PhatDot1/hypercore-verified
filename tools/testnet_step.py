@@ -57,7 +57,7 @@ def main():
     builder = sys.argv[5] if len(sys.argv) > 5 else None
     if rpc("eth_chainId", []) != "0x3e6":
         raise SystemExit("not chain 998, refusing")
-    params = {k: v for k, v in sorted(os.environ.items()) if k.startswith("HV_") and k != SECRET}
+    params = {k: v for k, v in sorted(os.environ.items()) if k.startswith("HV_") and k not in (SECRET, "HV_RAW_DIR", "HV_REDACT_MAP")}
     before = readback(account, since, builder)
     # The public RPC sometimes fails a request before anything is broadcast ("invalid block
     # height", "invalid block range"). Retry only if the account nonce shows nothing was sent.

@@ -27,6 +27,11 @@ library CoreAssetIds {
     error InvalidOutcomeSide(uint8 side);
     /// @notice The address does not have the form of a token system address.
     error NotATokenSystemAddress(address account);
+    /// @notice The asset id is not a perp asset id (it is a spot or outcome id, or lies in the
+    ///         unused range 100000 to 109999).
+    error NotAPerpAssetId(uint32 assetId);
+    /// @notice The perp index is outside the range that corresponds to an asset id.
+    error NotAPerpIndex(uint32 perpIndex);
 
     /// @notice Asset id of a spot market: `10000 + spotIndex`.
     /// @dev Reverts for `spotIndex >= 90000`, where the result would enter the builder-perp range.
@@ -45,6 +50,49 @@ library CoreAssetIds {
             uint256(BUILDER_PERP_OFFSET) + uint256(perpDexIndex) * BUILDER_PERP_DEX_SPAN + indexInMeta;
         if (id >= OUTCOME_ASSET_OFFSET) revert IndexOutOfRange(perpDexIndex);
         return uint32(id);
+    }
+
+    /// @notice Perp index of a builder-deployed perp as the read precompiles take it:
+    ///         `perpDexIndex * 10000 + indexInMeta`, the asset id less 100000.
+    /// @dev Observed on mainnet and testnet on 2026-12-15 for the precompiles 0x800, 0x806,
+    ///      0x807, 0x80a and 0x813 (docs/BUILDER_DEX.md). Orders, cancels and the BBO precompile
+    ///      0x80e take the asset id instead. Reverts for `perpDexIndex == 0` (the default dex
+    ///      has no builder perps), for `indexInMeta >= 10000`, and if the asset id would reach
+    ///      the outcome range.
+    function builderPerpIndex(uint32 perpDexIndex, uint32 indexInMeta) internal pure returns (uint32) {
+        if (perpDexIndex == 0) revert IndexOutOfRange(perpDexIndex);
+        return builderPerpAssetId(perpDexIndex, indexInMeta) - BUILDER_PERP_OFFSET;
+    }
+
+    /// @notice Perp index, as the read precompiles take it, of a perp given by its asset id.
+    /// @dev A default-dex perp (asset id below 10000) keeps its id. A builder-deployed perp
+    ///      (asset id from 110000 up to, not including, 100000000) loses the 100000 offset.
+    ///      Reverts with `NotAPerpAssetId` for every other id.
+    function perpIndexOfAssetId(uint32 assetId) internal pure returns (uint32) {
+        if (assetId < SPOT_ASSET_OFFSET) return assetId;
+        if (assetId < BUILDER_PERP_OFFSET + BUILDER_PERP_DEX_SPAN || assetId >= OUTCOME_ASSET_OFFSET) {
+            revert NotAPerpAssetId(assetId);
+        }
+        return assetId - BUILDER_PERP_OFFSET;
+    }
+
+    /// @notice Inverse of `perpIndexOfAssetId`: the asset id used in orders for a perp index.
+    /// @dev Reverts with `NotAPerpIndex` if `perpIndex + 100000` would reach the outcome range.
+    function assetIdOfPerpIndex(uint32 perpIndex) internal pure returns (uint32) {
+        if (perpIndex < BUILDER_PERP_DEX_SPAN) return perpIndex;
+        if (perpIndex >= OUTCOME_ASSET_OFFSET - BUILDER_PERP_OFFSET) revert NotAPerpIndex(perpIndex);
+        return perpIndex + BUILDER_PERP_OFFSET;
+    }
+
+    /// @notice Perp dex index and index within that dex of a perp asset id. The default dex is 0.
+    /// @dev Reverts with `NotAPerpAssetId` exactly when `perpIndexOfAssetId` does.
+    function perpDexOfAssetId(uint32 assetId)
+        internal
+        pure
+        returns (uint32 perpDexIndex, uint32 indexInMeta)
+    {
+        uint32 perpIndex = perpIndexOfAssetId(assetId);
+        return (perpIndex / BUILDER_PERP_DEX_SPAN, perpIndex % BUILDER_PERP_DEX_SPAN);
     }
 
     /// @notice Encoding of an outcome side: `10 * outcome + side`, with `side` 0 or 1.

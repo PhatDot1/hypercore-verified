@@ -65,6 +65,10 @@ contract SenderUser {
         S.approveBuilderFee(rate, builder);
     }
 
+    function dexUsdcTransfer(uint32 src, uint32 dst, uint64 usd) external {
+        S.dexUsdcTransfer(src, dst, usd);
+    }
+
     function sendAsset(address to, address sub, uint32 src, uint32 dst, uint64 token, uint64 w) external {
         S.sendAsset(to, sub, src, dst, token, w);
     }
@@ -164,6 +168,12 @@ contract CoreActionSenderTest is Test {
 
         _expect(C.encodeSendAsset(ADDR, address(0), C.SPOT_DEX, 0, 18, 19));
         user.sendAsset(ADDR, address(0), C.SPOT_DEX, 0, 18, 19);
+
+        // The USDC transfer between dexes names the calling contract as source and destination.
+        _expect(C.encodeSendAsset(address(user), address(0), 0, 60, 0, 30e8));
+        user.dexUsdcTransfer(0, 60, 30e6);
+        _expect(C.encodeSendAsset(address(user), address(0), 208, C.SPOT_DEX, 0, 5_116_000_000));
+        user.dexUsdcTransfer(208, C.SPOT_DEX, 51_160_000);
 
         _expect(C.encodeBorrowLend(C.BorrowLendOp.Withdraw, 20, 0));
         user.borrowLend(C.BorrowLendOp.Withdraw, 20, 0);

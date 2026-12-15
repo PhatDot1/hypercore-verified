@@ -45,6 +45,10 @@ library CoreActionCodec {
 
     /// @notice Value of `sourceDex` / `destinationDex` in a send-asset action that denotes spot.
     uint32 internal constant SPOT_DEX = type(uint32).max;
+    /// @notice HyperCore token index of USDC, on mainnet and on testnet.
+    uint64 internal constant USDC_TOKEN = 0;
+    /// @notice HyperCore wei of USDC (8 decimals) per unit of perp USD (6 decimals).
+    uint64 internal constant USDC_WEI_PER_PERP_USD_UNIT = 100;
 
     // ---------------------------------------------------------------------
     // Enumerations (the wire code of each member is given in its comment)
@@ -102,6 +106,10 @@ library CoreActionCodec {
     error NonZeroUnusedField(uint256 fieldIndex);
     /// @notice The string of an add-API-wallet action is not in canonical ABI form.
     error NonCanonicalString();
+    /// @notice Source and destination of a transfer between balances of one account are equal.
+    error SameSourceAndDestination(uint32 dex);
+    /// @notice The amount does not fit the 64-bit wei field after conversion.
+    error AmountTooLarge(uint256 amount);
 
     // ---------------------------------------------------------------------
     // Header
@@ -448,6 +456,29 @@ library CoreActionCodec {
             header(ACTION_SEND_ASSET),
             abi.encode(destination, subAccount, sourceDex, destinationDex, token, weiAmount)
         );
+    }
+
+    /// @notice Encodes action 13 as a transfer of USDC between two balances of `account`: the
+    ///         perp balance of a dex (default dex 0 or a builder-deployed dex), or spot
+    ///         (`SPOT_DEX`). This is how margin reaches a builder-deployed dex whose collateral
+    ///         is USDC when the account mode is not unified.
+    /// @dev `usd` is in perp USD units (6 decimals); the wei amount is `usd * 100`, a multiple
+    ///      of 100. A send-asset action whose USDC wei amount is not a multiple of 100 had no
+    ///      effect on testnet (docs/BUILDER_DEX.md). Reverts if the two dexes are equal or the
+    ///      wei amount exceeds 64 bits.
+    /// @param account The account that sends the action; it is also the destination.
+    /// @param sourceDex Perp dex index the USDC leaves, or `SPOT_DEX`.
+    /// @param destinationDex Perp dex index the USDC enters, or `SPOT_DEX`.
+    /// @param usd Amount in perp USD units (1e6 = 1 USDC).
+    function encodeDexUsdcTransfer(address account, uint32 sourceDex, uint32 destinationDex, uint64 usd)
+        internal
+        pure
+        returns (bytes memory)
+    {
+        if (sourceDex == destinationDex) revert SameSourceAndDestination(sourceDex);
+        uint256 weiAmount = uint256(usd) * USDC_WEI_PER_PERP_USD_UNIT;
+        if (weiAmount > type(uint64).max) revert AmountTooLarge(weiAmount);
+        return encodeSendAsset(account, address(0), sourceDex, destinationDex, USDC_TOKEN, uint64(weiAmount));
     }
 
     /// @notice Decodes action 13, send asset. Strict inverse of `encodeSendAsset`.

@@ -14,6 +14,14 @@ contract CodecCaller {
         return C.decodeLimitOrder(d);
     }
 
+    function encodeDexUsdcTransfer(address a, uint32 src, uint32 dst, uint64 usd)
+        external
+        pure
+        returns (bytes memory)
+    {
+        return C.encodeDexUsdcTransfer(a, src, dst, usd);
+    }
+
     function decodeUsdClassTransfer(bytes memory d) external pure returns (uint64, bool) {
         return C.decodeUsdClassTransfer(d);
     }
@@ -174,6 +182,26 @@ contract CoreActionCodecTest is Test {
                 _word(1e8)
             )
         );
+    }
+
+    function test_dexUsdcTransfer_knownAnswerAndReverts() public {
+        // 30 USDC from the default perp dex to builder dex 60.
+        assertEq(
+            C.encodeDexUsdcTransfer(ADDR, 0, 60, 30e6),
+            bytes.concat(
+                hex"0100000d", _word(uint160(ADDR)), _word(0), _word(0), _word(60), _word(0), _word(30e8)
+            )
+        );
+        assertEq(
+            C.encodeDexUsdcTransfer(ADDR, C.SPOT_DEX, 208, 52e6),
+            C.encodeSendAsset(ADDR, address(0), C.SPOT_DEX, 208, 0, 52e8)
+        );
+        vm.expectRevert(abi.encodeWithSelector(C.SameSourceAndDestination.selector, 60));
+        caller.encodeDexUsdcTransfer(ADDR, 60, 60, 1e6);
+        uint64 tooLarge = type(uint64).max / 100 + 1;
+        vm.expectRevert(abi.encodeWithSelector(C.AmountTooLarge.selector, uint256(tooLarge) * 100));
+        caller.encodeDexUsdcTransfer(ADDR, 0, 60, tooLarge);
+        assertEq(C.encodeDexUsdcTransfer(ADDR, 0, 60, type(uint64).max / 100).length, 4 + 32 * 6);
     }
 
     function test_borrowLend_knownAnswer() public pure {

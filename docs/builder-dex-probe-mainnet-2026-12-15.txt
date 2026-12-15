@@ -1,0 +1,53 @@
+mainnet, HyperEVM block 54003478, 2026-12-15
+
+perpDexs: 11 entries (entry 0 is the default dex)
+index name collateral markets margin-modes
+1 xyz 0 (USDC) 133 {'cross allowed': 22, 'noCross': 111}
+2 flx 360 (USDH) 0 {}
+3 vntl 360 (USDH) 0 {}
+4 hyna 235 (USDE) 0 {}
+5 km 360 (USDH) 0 {}
+6 abcd 0 (USDC) 0 {}
+7 cash 268 (USDT0) 0 {}
+8 para 0 (USDC) 35 {'cross allowed': 3, 'noCross': 31, 'strictIsolated': 1}
+9 mkts 0 (USDC) 1 {'strictIsolated': 1}
+10 io 0 (USDC) 23 {'cross allowed': 11, 'noCross': 12}
+
+xyz:XYZ100: dex index 1, index in dex 0, szDecimals 4, maxLeverage 30, marginMode None
+  info API: markPx 25774.0 oraclePx 25773.0 best bid 25776.0 best ask 25777.0 openInterest 16459.786 coinToOiCap 1000000000.0
+  index 110000 (asset id): 0x806 markPx error | 0x807 oraclePx error | 0x80a coin error | 0x80e bbo [2577600, 2577700]
+  index 10000 (asset id - 100000): 0x806 markPx 2577400 | 0x807 oraclePx 2577300 | 0x80a coin xyz:XYZ100 | 0x80e bbo [5388700, 5394700]
+  account (address and sizes withheld): holds a position in this market per the info API: True
+  0x800 position(account, 110000) (asset id): error
+  0x813 position2(account, 110000) (asset id): error
+  0x800 position(account, 10000) (asset id - 100000): 5 words, szi equals info API: True, leverage equals: True, isolated flag equals: True
+  0x813 position2(account, 10000) (asset id - 100000): 5 words, szi equals info API: True, leverage equals: True, isolated flag equals: True
+  0x80f accountMarginSummary(1, account) accountValue within 0.2% of the info API value for dex xyz: True (non-zero: True)
+  0x803 withdrawable(account) equals the default-dex withdrawable of the info API: True; equals the xyz withdrawable: False
+  account mode (info userAbstraction): disabled
+
+xyz:MSTR: dex index 1, index in dex 17, szDecimals 3, maxLeverage 10, marginMode noCross
+  info API: markPx 56.537 oraclePx 56.528 best bid 56.536 best ask 56.537 openInterest 399643.116 coinToOiCap 150000000.0
+  index 110017 (asset id): 0x806 markPx error | 0x807 oraclePx error | 0x80a coin error | 0x80e bbo [56513, 56524]
+  index 10017 (asset id - 100000): 0x806 markPx 56537 | 0x807 oraclePx 56533 | 0x80a coin xyz:MSTR | 0x80e bbo [602, 4179]
+  account (address and sizes withheld): holds a position in this market per the info API: True
+  0x800 position(account, 110017) (asset id): error
+  0x813 position2(account, 110017) (asset id): error
+  0x800 position(account, 10017) (asset id - 100000): 5 words, szi equals info API: True, leverage equals: True, isolated flag equals: True
+  0x813 position2(account, 10017) (asset id - 100000): 5 words, szi equals info API: True, leverage equals: True, isolated flag equals: True
+  0x80f accountMarginSummary(1, account) accountValue within 0.2% of the info API value for dex xyz: True (non-zero: True)
+  0x803 withdrawable(account) equals the default-dex withdrawable of the info API: True; equals the xyz withdrawable: False
+  account mode (info userAbstraction): disabled
+
+para:OTHERS: dex index 8, index in dex 1, szDecimals 2, maxLeverage 10, marginMode None
+  info API: markPx 135.72 oraclePx 135.6596 best bid 135.72 best ask 135.86 openInterest 3046.98 coinToOiCap 5000000.0
+  index 180001 (asset id): 0x806 markPx error | 0x807 oraclePx error | 0x80a coin error | 0x80e bbo [1357200, 1358600]
+  index 80001 (asset id - 100000): 0x806 markPx 1357200 | 0x807 oraclePx 1356599 | 0x80a coin para:OTHERS | 0x80e bbo error
+  account (address and sizes withheld): holds a position in this market per the info API: False
+  0x800 position(account, 180001) (asset id): error
+  0x813 position2(account, 180001) (asset id): error
+  0x800 position(account, 80001) (asset id - 100000): error
+  0x813 position2(account, 80001) (asset id - 100000): 5 words, szi equals info API: True
+  0x80f accountMarginSummary(8, account) accountValue within 0.2% of the info API value for dex para: True (non-zero: False)
+  0x803 withdrawable(account) equals the default-dex withdrawable of the info API: True; equals the para withdrawable: False
+  account mode (info userAbstraction): disabled

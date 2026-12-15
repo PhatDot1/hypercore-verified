@@ -460,6 +460,40 @@ contract CodecSymTest is SymTest {
         return C.encodeSendAsset(dst, s, sd, dd, t, w);
     }
 
+    function ext_encodeDexUsdcTransfer(address account, uint32 sourceDex, uint32 destinationDex, uint64 usd)
+        external
+        pure
+        returns (bytes memory)
+    {
+        return C.encodeDexUsdcTransfer(account, sourceDex, destinationDex, usd);
+    }
+
+    /// @dev The USDC transfer between dexes is the send-asset action from the account to
+    ///      itself, no sub-account, token 0, with a wei amount of exactly `usd * 100` (so a
+    ///      multiple of 100). It reverts exactly when the dexes are equal or `usd * 100` does
+    ///      not fit 64 bits.
+    function check_dexUsdcTransfer(address account, uint32 sourceDex, uint32 destinationDex, uint64 usd)
+        public
+        view
+    {
+        try this.ext_encodeDexUsdcTransfer(account, sourceDex, destinationDex, usd) returns (bytes memory e) {
+            assert(sourceDex != destinationDex);
+            assert(uint256(usd) * 100 <= type(uint64).max);
+            _assertHeader(e, 13, 6);
+            assert(_w(e, 0) == _a(account));
+            assert(_w(e, 1) == 0);
+            assert(_w(e, 2) == sourceDex);
+            assert(_w(e, 3) == destinationDex);
+            assert(_w(e, 4) == 0);
+            assert(_w(e, 5) == uint256(usd) * 100);
+            (address d, address s, uint32 sd, uint32 dd, uint64 t, uint64 w) = C.decodeSendAsset(e);
+            assert(d == account && s == address(0) && sd == sourceDex && dd == destinationDex && t == 0);
+            assert(w % 100 == 0 && w / 100 == usd);
+        } catch {
+            assert(sourceDex == destinationDex || uint256(usd) * 100 > type(uint64).max);
+        }
+    }
+
     /// @dev The documentation specifies uint32::MAX as the dex value that denotes spot.
     function check_sendAsset_spotDexConstant() public pure {
         assert(C.SPOT_DEX == 0xffffffff);

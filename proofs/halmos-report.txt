@@ -4,169 +4,175 @@ Each section below is the output of one invocation of proofs/run.sh for one test
 Lines are the result lines printed by Halmos, with terminal colour codes removed.
 
 ## AssetIdsSymTest
-date: 2026-12-14T21:33:13Z
+date: 2026-12-15T23:01:18Z
 tool: halmos 0.3.3
 command: halmos --contract AssetIdsSymTest --function check_ --solver cvc5-int --solver-timeout-assertion 60s --loop 20 --no-status
 exit status: 0
-Running 5 tests for test/symbolic/AssetIdsSym.t.sol:AssetIdsSymTest
-[PASS] check_builderPerpAssetId(uint32,uint32,uint32,uint32) (paths: 17, time: 0.47s, bounds: [])
-[PASS] check_outcomeAssetId(uint32,uint8,uint32,uint8) (paths: 13, time: 0.31s, bounds: [])
-[PASS] check_spotAssetId(uint32) (paths: 3, time: 0.02s, bounds: [])
+Running 10 tests for test/symbolic/AssetIdsSym.t.sol:AssetIdsSymTest
+[PASS] check_assetIdOfPerpIndex(uint32) (paths: 4, time: 0.03s, bounds: [])
+[PASS] check_builderPerpAssetId(uint32,uint32,uint32,uint32) (paths: 16, time: 0.77s, bounds: [])
+[PASS] check_builderPerpIndex(uint32,uint32) (paths: 10, time: 0.09s, bounds: [])
+[PASS] check_outcomeAssetId(uint32,uint8,uint32,uint8) (paths: 13, time: 0.22s, bounds: [])
+[PASS] check_perpDexOfAssetId(uint32) (paths: 14, time: 0.28s, bounds: [])
+[PASS] check_perpIndexOfAssetId(uint32) (paths: 5, time: 0.03s, bounds: [])
+[PASS] check_perpIndexOfAssetId_injective(uint32,uint32) (paths: 14, time: 0.03s, bounds: [])
+[PASS] check_spotAssetId(uint32) (paths: 3, time: 0.01s, bounds: [])
 [PASS] check_tokenIndexOfSystemAddress_inverse(address) (paths: 3, time: 0.01s, bounds: [])
 [PASS] check_tokenSystemAddress_layout(uint64) (paths: 2, time: 0.01s, bounds: [])
-Symbolic test result: 5 passed; 0 failed; time: 0.83s
+Symbolic test result: 10 passed; 0 failed; time: 1.52s
 
 ## CodecSymTest
-date: 2026-12-14T21:10:48Z
+date: 2026-12-15T23:01:54Z
 tool: halmos 0.3.3
 command: halmos --contract CodecSymTest --function check_ --solver cvc5-int --solver-timeout-assertion 60s --loop 300 --no-status
 exit status: 0
-Running 55 tests for test/symbolic/CodecSym.t.sol:CodecSymTest
-[PASS] check_addApiWallet_decode_isCanonical_100bytes() (paths: 6, time: 0.04s, bounds: [])
-[PASS] check_addApiWallet_decode_isCanonical_everyLengthUpTo128(uint8) (paths: 638, time: 4.01s, bounds: [])
+Running 56 tests for test/symbolic/CodecSym.t.sol:CodecSymTest
+[PASS] check_addApiWallet_decode_isCanonical_100bytes() (paths: 6, time: 0.06s, bounds: [])
+[PASS] check_addApiWallet_decode_isCanonical_everyLengthUpTo128(uint8) (paths: 638, time: 3.59s, bounds: [])
 [PASS] check_addApiWallet_decode_isCanonical_len1() (paths: 5, time: 0.02s, bounds: [])
-[PASS] check_addApiWallet_decode_isCanonical_len31() (paths: 5, time: 0.03s, bounds: [])
+[PASS] check_addApiWallet_decode_isCanonical_len31() (paths: 5, time: 0.02s, bounds: [])
 [PASS] check_addApiWallet_decode_isCanonical_len32() (paths: 4, time: 0.02s, bounds: [])
 [PASS] check_addApiWallet_decode_isCanonical_len33() (paths: 5, time: 0.02s, bounds: [])
 [PASS] check_addApiWallet_decode_isCanonical_len64() (paths: 4, time: 0.02s, bounds: [])
 [PASS] check_addApiWallet_decode_isCanonical_len65() (paths: 5, time: 0.02s, bounds: [])
-[PASS] check_addApiWallet_layout_roundTrip_everyLengthUpTo128(uint8) (paths: 131, time: 18.72s, bounds: [])
-[PASS] check_addApiWallet_layout_roundTrip_len0() (paths: 1, time: 0.01s, bounds: [])
+[PASS] check_addApiWallet_layout_roundTrip_everyLengthUpTo128(uint8) (paths: 131, time: 12.55s, bounds: [])
+[PASS] check_addApiWallet_layout_roundTrip_len0() (paths: 1, time: 0.00s, bounds: [])
 [PASS] check_addApiWallet_layout_roundTrip_len1() (paths: 1, time: 0.01s, bounds: [])
-[PASS] check_addApiWallet_layout_roundTrip_len31() (paths: 1, time: 0.05s, bounds: [])
+[PASS] check_addApiWallet_layout_roundTrip_len31() (paths: 1, time: 0.04s, bounds: [])
 [PASS] check_addApiWallet_layout_roundTrip_len32() (paths: 1, time: 0.05s, bounds: [])
-[PASS] check_addApiWallet_layout_roundTrip_len33() (paths: 1, time: 0.07s, bounds: [])
-[PASS] check_addApiWallet_layout_roundTrip_len64() (paths: 1, time: 0.14s, bounds: [])
-[PASS] check_addApiWallet_layout_roundTrip_len65() (paths: 1, time: 0.14s, bounds: [])
-[PASS] check_approveBuilderFee_decode_isCanonical() (paths: 4, time: 0.02s, bounds: [])
+[PASS] check_addApiWallet_layout_roundTrip_len33() (paths: 1, time: 0.05s, bounds: [])
+[PASS] check_addApiWallet_layout_roundTrip_len64() (paths: 1, time: 0.08s, bounds: [])
+[PASS] check_addApiWallet_layout_roundTrip_len65() (paths: 1, time: 0.08s, bounds: [])
+[PASS] check_approveBuilderFee_decode_isCanonical() (paths: 4, time: 0.01s, bounds: [])
 [PASS] check_approveBuilderFee_layout_roundTrip(uint64,address) (paths: 3, time: 0.01s, bounds: [])
 [PASS] check_borrowLend_decode_isCanonical() (paths: 5, time: 0.02s, bounds: [])
 [PASS] check_borrowLend_layout_roundTrip(uint8,uint64,uint64) (paths: 5, time: 0.02s, bounds: [])
 [PASS] check_borrowLend_opCodes() (paths: 1, time: 0.00s, bounds: [])
-[PASS] check_cancelByCloid_decode_isCanonical() (paths: 4, time: 0.02s, bounds: [])
-[PASS] check_cancelByCloid_layout_roundTrip(uint32,uint128) (paths: 3, time: 0.07s, bounds: [])
-[PASS] check_cancelByOid_decode_isCanonical() (paths: 4, time: 0.02s, bounds: [])
+[PASS] check_cancelByCloid_decode_isCanonical() (paths: 4, time: 0.01s, bounds: [])
+[PASS] check_cancelByCloid_layout_roundTrip(uint32,uint128) (paths: 3, time: 0.01s, bounds: [])
+[PASS] check_cancelByOid_decode_isCanonical() (paths: 4, time: 0.01s, bounds: [])
 [PASS] check_cancelByOid_layout_roundTrip(uint32,uint64) (paths: 3, time: 0.01s, bounds: [])
-[PASS] check_finalizeEvmContract_decode_isCanonical() (paths: 6, time: 0.03s, bounds: [])
-[PASS] check_finalizeEvmContract_layout_roundTrip(uint64,uint8,uint64) (paths: 5, time: 0.03s, bounds: [])
+[PASS] check_dexUsdcTransfer(address,uint32,uint32,uint64) (paths: 13, time: 0.26s, bounds: [])
+[PASS] check_finalizeEvmContract_decode_isCanonical() (paths: 6, time: 0.02s, bounds: [])
+[PASS] check_finalizeEvmContract_layout_roundTrip(uint64,uint8,uint64) (paths: 5, time: 0.02s, bounds: [])
 [PASS] check_finalizeEvmContract_variantCodes() (paths: 1, time: 0.00s, bounds: [])
-[PASS] check_header_layout(uint24) (paths: 2, time: 0.01s, bounds: [])
-[PASS] check_limitOrder_decode_isCanonical() (paths: 10, time: 0.05s, bounds: [])
-[PASS] check_limitOrder_layout_roundTrip(uint32,bool,uint64,uint64,bool,uint8,uint128) (paths: 12, time: 0.10s, bounds: [])
+[PASS] check_header_layout(uint24) (paths: 2, time: 0.00s, bounds: [])
+[PASS] check_limitOrder_decode_isCanonical() (paths: 10, time: 0.04s, bounds: [])
+[PASS] check_limitOrder_layout_roundTrip(uint32,bool,uint64,uint64,bool,uint8,uint128) (paths: 12, time: 0.08s, bounds: [])
 [PASS] check_limitOrder_tifCodes() (paths: 1, time: 0.00s, bounds: [])
-[PASS] check_outcomeOperation_decode_isCanonical() (paths: 12, time: 0.10s, bounds: [])
-[PASS] check_outcomeOperation_layout_roundTrip(uint8,uint32,uint32,uint64) (paths: 12, time: 0.08s, bounds: [])
-[PASS] check_outcomeOperation_typedEncoders(uint32,uint32,uint64) (paths: 4, time: 0.02s, bounds: [])
-[PASS] check_peekHeader_inverse(uint24) (paths: 2, time: 0.01s, bounds: [])
-[PASS] check_sendAsset_decode_isCanonical() (paths: 8, time: 0.04s, bounds: [])
-[PASS] check_sendAsset_layout_roundTrip(address,address,uint32,uint32,uint64,uint64) (paths: 7, time: 0.03s, bounds: [])
+[PASS] check_outcomeOperation_decode_isCanonical() (paths: 12, time: 0.06s, bounds: [])
+[PASS] check_outcomeOperation_layout_roundTrip(uint8,uint32,uint32,uint64) (paths: 12, time: 0.06s, bounds: [])
+[PASS] check_outcomeOperation_typedEncoders(uint32,uint32,uint64) (paths: 4, time: 0.01s, bounds: [])
+[PASS] check_peekHeader_inverse(uint24) (paths: 2, time: 0.00s, bounds: [])
+[PASS] check_sendAsset_decode_isCanonical() (paths: 8, time: 0.03s, bounds: [])
+[PASS] check_sendAsset_layout_roundTrip(address,address,uint32,uint32,uint64,uint64) (paths: 7, time: 0.02s, bounds: [])
 [PASS] check_sendAsset_spotDexConstant() (paths: 1, time: 0.00s, bounds: [])
 [PASS] check_setAbstraction_codes() (paths: 1, time: 0.00s, bounds: [])
 [PASS] check_setAbstraction_decode_isCanonical() (paths: 5, time: 0.02s, bounds: [])
 [PASS] check_setAbstraction_layout_roundTrip(address,uint8) (paths: 4, time: 0.02s, bounds: [])
-[PASS] check_spotSend_decode_isCanonical() (paths: 5, time: 0.02s, bounds: [])
+[PASS] check_spotSend_decode_isCanonical() (paths: 5, time: 0.01s, bounds: [])
 [PASS] check_spotSend_layout_roundTrip(address,uint64,uint64) (paths: 4, time: 0.01s, bounds: [])
 [PASS] check_stakingDeposit_decode_isCanonical() (paths: 3, time: 0.01s, bounds: [])
 [PASS] check_stakingDeposit_layout_roundTrip(uint64) (paths: 2, time: 0.01s, bounds: [])
 [PASS] check_stakingWithdraw_decode_isCanonical() (paths: 3, time: 0.01s, bounds: [])
 [PASS] check_stakingWithdraw_layout_roundTrip(uint64) (paths: 2, time: 0.01s, bounds: [])
-[PASS] check_tokenDelegate_decode_isCanonical() (paths: 5, time: 0.03s, bounds: [])
+[PASS] check_tokenDelegate_decode_isCanonical() (paths: 5, time: 0.02s, bounds: [])
 [PASS] check_tokenDelegate_layout_roundTrip(address,uint64,bool) (paths: 5, time: 0.02s, bounds: [])
-[PASS] check_usdClassTransfer_decode_isCanonical() (paths: 4, time: 0.02s, bounds: [])
-[PASS] check_usdClassTransfer_layout_roundTrip(uint64,bool) (paths: 4, time: 0.02s, bounds: [])
+[PASS] check_usdClassTransfer_decode_isCanonical() (paths: 4, time: 0.01s, bounds: [])
+[PASS] check_usdClassTransfer_layout_roundTrip(uint64,bool) (paths: 4, time: 0.01s, bounds: [])
 [PASS] check_usdClassTransfer_matchesDocumentationExample(uint64,bool) (paths: 3, time: 0.04s, bounds: [])
 [PASS] check_vaultTransfer_decode_isCanonical() (paths: 5, time: 0.02s, bounds: [])
-[PASS] check_vaultTransfer_layout_roundTrip(address,bool,uint64) (paths: 5, time: 0.03s, bounds: [])
-Symbolic test result: 55 passed; 0 failed; time: 24.49s
+[PASS] check_vaultTransfer_layout_roundTrip(address,bool,uint64) (paths: 5, time: 0.02s, bounds: [])
+Symbolic test result: 56 passed; 0 failed; time: 17.69s
 
 ## ReadDynamicSymTest
-date: 2026-12-14T21:28:00Z
+date: 2026-12-15T23:05:00Z
 tool: halmos 0.3.3
 command: halmos --contract ReadDynamicSymTest --function check_ --solver cvc5-int --solver-timeout-assertion 60s --loop 300 --no-status
 exit status: 0
 Running 7 tests for test/symbolic/ReadDynamicSym.t.sol:ReadDynamicSymTest
-[PASS] check_delegations_returnsEncodedValue(uint8,address) (paths: 8, time: 0.72s, bounds: [])
-[PASS] check_dynamicReaders_revertOnFailedCall(uint8,uint32) (paths: 7, time: 0.16s, bounds: [])
-[PASS] check_dynamicReaders_revertOnShortResponse(uint8,uint32,uint8) (paths: 324, time: 9.99s, bounds: [])
-[PASS] check_perpAssetInfo_returnsEncodedValue(uint8,uint32) (paths: 44, time: 2.51s, bounds: [])
-[PASS] check_spotInfo_returnsEncodedValue(uint8,uint32) (paths: 44, time: 2.07s, bounds: [])
-[PASS] check_tokenInfo_returnsEncodedValue(uint8,uint8,uint32) (paths: 143, time: 11.92s, bounds: [])
-[PASS] check_tokenSupply_returnsEncodedValue(uint8,uint32) (paths: 8, time: 0.30s, bounds: [])
-Symbolic test result: 7 passed; 0 failed; time: 27.71s
+[PASS] check_delegations_returnsEncodedValue(uint8,address) (paths: 8, time: 0.42s, bounds: [])
+[PASS] check_dynamicReaders_revertOnFailedCall(uint8,uint32) (paths: 7, time: 0.19s, bounds: [])
+[PASS] check_dynamicReaders_revertOnShortResponse(uint8,uint32,uint8) (paths: 325, time: 7.58s, bounds: [])
+[PASS] check_perpAssetInfo_returnsEncodedValue(uint8,uint32) (paths: 44, time: 3.00s, bounds: [])
+[PASS] check_spotInfo_returnsEncodedValue(uint8,uint32) (paths: 44, time: 1.91s, bounds: [])
+[PASS] check_tokenInfo_returnsEncodedValue(uint8,uint8,uint32) (paths: 143, time: 12.25s, bounds: [])
+[PASS] check_tokenSupply_returnsEncodedValue(uint8,uint32) (paths: 8, time: 0.33s, bounds: [])
+Symbolic test result: 7 passed; 0 failed; time: 25.71s
 
 ## ReadSymTest
-date: 2026-12-14T21:41:04Z
+date: 2026-12-15T23:04:23Z
 tool: halmos 0.3.3
 command: halmos --contract ReadSymTest --function check_ --solver bitwuzla --solver-timeout-assertion 60s --loop 300 --no-status
 exit status: 0
 Running 66 tests for test/symbolic/ReadSym.t.sol:ReadSymTest
-[PASS] check_decodeAccountMarginSummary_everyLengthUpTo256(uint16) (paths: 2193, time: 24.01s, bounds: [])
-[PASS] check_decodeAccountMarginSummary_len0() (paths: 2, time: 0.02s, bounds: [])
+[PASS] check_decodeAccountMarginSummary_everyLengthUpTo256(uint16) (paths: 2194, time: 27.97s, bounds: [])
+[PASS] check_decodeAccountMarginSummary_len0() (paths: 2, time: 0.01s, bounds: [])
 [PASS] check_decodeAccountMarginSummary_len127() (paths: 2, time: 0.02s, bounds: [])
-[PASS] check_decodeAccountMarginSummary_len128() (paths: 15, time: 0.43s, bounds: [])
-[PASS] check_decodeAccountMarginSummary_len160() (paths: 15, time: 0.22s, bounds: [])
-[PASS] check_decodeAccountMarginSummary_len96() (paths: 2, time: 0.02s, bounds: [])
-[PASS] check_decodeBbo_everyLengthUpTo256(uint16) (paths: 902, time: 8.73s, bounds: [])
-[PASS] check_decodeBbo_len0() (paths: 2, time: 0.01s, bounds: [])
+[PASS] check_decodeAccountMarginSummary_len128() (paths: 15, time: 0.15s, bounds: [])
+[PASS] check_decodeAccountMarginSummary_len160() (paths: 15, time: 0.16s, bounds: [])
+[PASS] check_decodeAccountMarginSummary_len96() (paths: 2, time: 0.01s, bounds: [])
+[PASS] check_decodeBbo_everyLengthUpTo256(uint16) (paths: 902, time: 8.95s, bounds: [])
+[PASS] check_decodeBbo_len0() (paths: 2, time: 0.02s, bounds: [])
 [PASS] check_decodeBbo_len32() (paths: 2, time: 0.01s, bounds: [])
 [PASS] check_decodeBbo_len63() (paths: 2, time: 0.01s, bounds: [])
 [PASS] check_decodeBbo_len64() (paths: 4, time: 0.03s, bounds: [])
-[PASS] check_decodeBbo_len96() (paths: 4, time: 0.03s, bounds: [])
-[PASS] check_decodeBool_everyLengthUpTo256(uint16) (paths: 967, time: 6.05s, bounds: [])
+[PASS] check_decodeBbo_len96() (paths: 4, time: 0.04s, bounds: [])
+[PASS] check_decodeBool_everyLengthUpTo256(uint16) (paths: 966, time: 5.98s, bounds: [])
 [PASS] check_decodeBool_len0() (paths: 2, time: 0.01s, bounds: [])
-[PASS] check_decodeBool_len31() (paths: 2, time: 0.02s, bounds: [])
+[PASS] check_decodeBool_len31() (paths: 2, time: 0.01s, bounds: [])
 [PASS] check_decodeBool_len32() (paths: 4, time: 0.02s, bounds: [])
 [PASS] check_decodeBool_len64() (paths: 4, time: 0.02s, bounds: [])
-[PASS] check_decodeBorrowLendReserveState_everyLengthUpTo256(uint16) (paths: 524, time: 3.76s, bounds: [])
+[PASS] check_decodeBorrowLendReserveState_everyLengthUpTo256(uint16) (paths: 524, time: 3.51s, bounds: [])
 [PASS] check_decodeBorrowLendReserveState_len0() (paths: 2, time: 0.01s, bounds: [])
 [PASS] check_decodeBorrowLendReserveState_len224() (paths: 2, time: 0.02s, bounds: [])
-[PASS] check_decodeBorrowLendReserveState_len255() (paths: 2, time: 0.01s, bounds: [])
+[PASS] check_decodeBorrowLendReserveState_len255() (paths: 2, time: 0.02s, bounds: [])
 [PASS] check_decodeBorrowLendReserveState_len256() (paths: 10, time: 0.13s, bounds: [])
-[PASS] check_decodeBorrowLendReserveState_len288() (paths: 10, time: 0.14s, bounds: [])
-[PASS] check_decodeBorrowLendUserState_everyLengthUpTo256(uint16) (paths: 1032, time: 10.18s, bounds: [])
+[PASS] check_decodeBorrowLendReserveState_len288() (paths: 10, time: 0.15s, bounds: [])
+[PASS] check_decodeBorrowLendUserState_everyLengthUpTo256(uint16) (paths: 1034, time: 10.35s, bounds: [])
 [PASS] check_decodeBorrowLendUserState_len0() (paths: 2, time: 0.02s, bounds: [])
 [PASS] check_decodeBorrowLendUserState_len127() (paths: 2, time: 0.02s, bounds: [])
-[PASS] check_decodeBorrowLendUserState_len128() (paths: 6, time: 0.06s, bounds: [])
-[PASS] check_decodeBorrowLendUserState_len160() (paths: 6, time: 0.10s, bounds: [])
+[PASS] check_decodeBorrowLendUserState_len128() (paths: 6, time: 0.07s, bounds: [])
+[PASS] check_decodeBorrowLendUserState_len160() (paths: 6, time: 0.08s, bounds: [])
 [PASS] check_decodeBorrowLendUserState_len96() (paths: 2, time: 0.02s, bounds: [])
-[PASS] check_decodeDelegatorSummary_everyLengthUpTo256(uint16) (paths: 1032, time: 10.41s, bounds: [])
-[PASS] check_decodeDelegatorSummary_len0() (paths: 2, time: 0.01s, bounds: [])
-[PASS] check_decodeDelegatorSummary_len127() (paths: 2, time: 0.01s, bounds: [])
+[PASS] check_decodeDelegatorSummary_everyLengthUpTo256(uint16) (paths: 1032, time: 10.68s, bounds: [])
+[PASS] check_decodeDelegatorSummary_len0() (paths: 2, time: 0.02s, bounds: [])
+[PASS] check_decodeDelegatorSummary_len127() (paths: 2, time: 0.02s, bounds: [])
 [PASS] check_decodeDelegatorSummary_len128() (paths: 6, time: 0.07s, bounds: [])
-[PASS] check_decodeDelegatorSummary_len160() (paths: 6, time: 0.06s, bounds: [])
-[PASS] check_decodeDelegatorSummary_len96() (paths: 2, time: 0.01s, bounds: [])
-[PASS] check_decodeOutcomeStatus_everyLengthUpTo256(uint16) (paths: 999, time: 9.01s, bounds: [])
-[PASS] check_decodeOutcomeStatus_len0() (paths: 2, time: 0.02s, bounds: [])
+[PASS] check_decodeDelegatorSummary_len160() (paths: 6, time: 0.07s, bounds: [])
+[PASS] check_decodeDelegatorSummary_len96() (paths: 2, time: 0.02s, bounds: [])
+[PASS] check_decodeOutcomeStatus_everyLengthUpTo256(uint16) (paths: 1000, time: 9.55s, bounds: [])
+[PASS] check_decodeOutcomeStatus_len0() (paths: 2, time: 0.01s, bounds: [])
 [PASS] check_decodeOutcomeStatus_len128() (paths: 5, time: 0.05s, bounds: [])
-[PASS] check_decodeOutcomeStatus_len64() (paths: 2, time: 0.02s, bounds: [])
+[PASS] check_decodeOutcomeStatus_len64() (paths: 2, time: 0.01s, bounds: [])
 [PASS] check_decodeOutcomeStatus_len95() (paths: 2, time: 0.01s, bounds: [])
 [PASS] check_decodeOutcomeStatus_len96() (paths: 5, time: 0.04s, bounds: [])
-[PASS] check_decodePosition_everyLengthUpTo256(uint16) (paths: 2748, time: 26.97s, bounds: [])
+[PASS] check_decodePosition_everyLengthUpTo256(uint16) (paths: 2749, time: 28.63s, bounds: [])
 [PASS] check_decodePosition_len0() (paths: 2, time: 0.01s, bounds: [])
 [PASS] check_decodePosition_len128() (paths: 2, time: 0.01s, bounds: [])
 [PASS] check_decodePosition_len159() (paths: 2, time: 0.01s, bounds: [])
-[PASS] check_decodePosition_len160() (paths: 25, time: 0.21s, bounds: [])
-[PASS] check_decodePosition_len192() (paths: 25, time: 0.23s, bounds: [])
-[PASS] check_decodeSpotBalance_everyLengthUpTo256(uint16) (paths: 1000, time: 8.87s, bounds: [])
-[PASS] check_decodeSpotBalance_len0() (paths: 2, time: 0.01s, bounds: [])
-[PASS] check_decodeSpotBalance_len128() (paths: 5, time: 0.04s, bounds: [])
-[PASS] check_decodeSpotBalance_len64() (paths: 2, time: 0.01s, bounds: [])
-[PASS] check_decodeSpotBalance_len95() (paths: 2, time: 0.01s, bounds: [])
-[PASS] check_decodeSpotBalance_len96() (paths: 5, time: 0.07s, bounds: [])
-[PASS] check_decodeUint64_everyLengthUpTo256(uint16) (paths: 741, time: 4.68s, bounds: [])
+[PASS] check_decodePosition_len160() (paths: 25, time: 0.31s, bounds: [])
+[PASS] check_decodePosition_len192() (paths: 25, time: 0.29s, bounds: [])
+[PASS] check_decodeSpotBalance_everyLengthUpTo256(uint16) (paths: 999, time: 9.10s, bounds: [])
+[PASS] check_decodeSpotBalance_len0() (paths: 2, time: 0.02s, bounds: [])
+[PASS] check_decodeSpotBalance_len128() (paths: 5, time: 0.06s, bounds: [])
+[PASS] check_decodeSpotBalance_len64() (paths: 2, time: 0.02s, bounds: [])
+[PASS] check_decodeSpotBalance_len95() (paths: 2, time: 0.02s, bounds: [])
+[PASS] check_decodeSpotBalance_len96() (paths: 5, time: 0.05s, bounds: [])
+[PASS] check_decodeUint64_everyLengthUpTo256(uint16) (paths: 741, time: 5.71s, bounds: [])
 [PASS] check_decodeUint64_len0() (paths: 2, time: 0.01s, bounds: [])
-[PASS] check_decodeUint64_len31() (paths: 2, time: 0.01s, bounds: [])
+[PASS] check_decodeUint64_len31() (paths: 2, time: 0.02s, bounds: [])
 [PASS] check_decodeUint64_len32() (paths: 3, time: 0.02s, bounds: [])
 [PASS] check_decodeUint64_len64() (paths: 3, time: 0.02s, bounds: [])
-[PASS] check_decodeUserVaultEquity_everyLengthUpTo256(uint16) (paths: 902, time: 6.89s, bounds: [])
-[PASS] check_decodeUserVaultEquity_len0() (paths: 2, time: 0.01s, bounds: [])
-[PASS] check_decodeUserVaultEquity_len32() (paths: 2, time: 0.01s, bounds: [])
-[PASS] check_decodeUserVaultEquity_len63() (paths: 2, time: 0.01s, bounds: [])
-[PASS] check_decodeUserVaultEquity_len64() (paths: 4, time: 0.03s, bounds: [])
-[PASS] check_decodeUserVaultEquity_len96() (paths: 4, time: 0.03s, bounds: [])
+[PASS] check_decodeUserVaultEquity_everyLengthUpTo256(uint16) (paths: 902, time: 9.00s, bounds: [])
+[PASS] check_decodeUserVaultEquity_len0() (paths: 2, time: 0.02s, bounds: [])
+[PASS] check_decodeUserVaultEquity_len32() (paths: 2, time: 0.02s, bounds: [])
+[PASS] check_decodeUserVaultEquity_len63() (paths: 2, time: 0.02s, bounds: [])
+[PASS] check_decodeUserVaultEquity_len64() (paths: 4, time: 0.05s, bounds: [])
+[PASS] check_decodeUserVaultEquity_len96() (paths: 4, time: 0.04s, bounds: [])
 [PASS] check_documentedGasCost(uint32,uint32) (paths: 4, time: 0.03s, bounds: [])
 [PASS] check_precompileAddresses() (paths: 1, time: 0.00s, bounds: [])
-Symbolic test result: 66 passed; 0 failed; time: 122.19s
+Symbolic test result: 66 passed; 0 failed; time: 131.98s
 
 ## ShareMathLemmaSymTest
 date: 2026-12-14T21:35:15Z
@@ -194,26 +200,26 @@ Running 3 tests for test/symbolic/ShareMathSym.t.sol:ShareMathRangeSymTest
 Symbolic test result: 3 passed; 0 failed; time: 0.06s
 
 ## ShareMathSym16Test
-date: 2026-12-14T21:35:32Z
+date: 2026-12-15T23:28:01Z
 tool: halmos 0.3.3
 command: halmos --contract ShareMathSym16Test --function check_ --solver cvc5-int --solver-timeout-assertion 60s --loop 20 --no-status
 exit status: 0
 Running 3 tests for test/symbolic/ShareMathSym.t.sol:ShareMathSym16Test
-[PASS] check_depositThenRedeem_neverProfits(uint256,uint256,uint256) (paths: 8, time: 0.38s, bounds: [])
-[PASS] check_redeem_neverExceedsProRata(uint256,uint256,uint256) (paths: 7, time: 0.16s, bounds: [])
+[PASS] check_depositThenRedeem_neverProfits(uint256,uint256,uint256) (paths: 8, time: 0.50s, bounds: [])
+[PASS] check_redeem_neverExceedsProRata(uint256,uint256,uint256) (paths: 7, time: 0.17s, bounds: [])
 [PASS] check_virtualSharesConstant() (paths: 1, time: 0.00s, bounds: [])
-Symbolic test result: 3 passed; 0 failed; time: 0.56s
+Symbolic test result: 3 passed; 0 failed; time: 0.68s
 
 ## ShareMathSym32Test
-date: 2026-12-14T21:35:41Z
+date: 2026-12-15T23:28:10Z
 tool: halmos 0.3.3
 command: halmos --contract ShareMathSym32Test --function check_ --solver cvc5-int --solver-timeout-assertion 60s --loop 20 --no-status
 exit status: 0
 Running 3 tests for test/symbolic/ShareMathSym.t.sol:ShareMathSym32Test
-[PASS] check_depositThenRedeem_neverProfits(uint256,uint256,uint256) (paths: 8, time: 0.31s, bounds: [])
-[PASS] check_redeem_neverExceedsProRata(uint256,uint256,uint256) (paths: 7, time: 0.22s, bounds: [])
+[PASS] check_depositThenRedeem_neverProfits(uint256,uint256,uint256) (paths: 8, time: 0.30s, bounds: [])
+[PASS] check_redeem_neverExceedsProRata(uint256,uint256,uint256) (paths: 7, time: 0.16s, bounds: [])
 [PASS] check_virtualSharesConstant() (paths: 1, time: 0.00s, bounds: [])
-Symbolic test result: 3 passed; 0 failed; time: 0.55s
+Symbolic test result: 3 passed; 0 failed; time: 0.47s
 
 ## UnitsSymTest
 date: 2026-12-14T21:35:06Z

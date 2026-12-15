@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
+import {CoreAssetIds} from "./CoreAssetIds.sol";
+
 /// @title CoreRead
 /// @notice Typed wrappers for the HyperCore read precompiles available on HyperEVM.
 /// @dev Addresses, argument encodings and return layouts follow the `L1Read.sol` reference file
@@ -27,6 +29,12 @@ pragma solidity ^0.8.20;
 ///
 ///      Values reflect HyperCore state at the time the EVM block was constructed. Actions sent
 ///      through CoreWriter in the same block are not visible.
+///
+///      Index conventions. The perp reads (0x800, 0x806, 0x807, 0x80a, 0x813) take a perp
+///      index: the asset id for the default dex, and the asset id less 100000 for a
+///      builder-deployed perp. `bbo` (0x80e) takes the asset id. The `...OfAsset` functions
+///      take the asset id used in orders and convert it. Called with the wrong one of the two
+///      numbers, a perp read fails or returns the data of a market of another dex.
 library CoreRead {
     // ---------------------------------------------------------------------
     // Precompile addresses
@@ -232,6 +240,14 @@ library CoreRead {
         return decodePosition(success, r);
     }
 
+    /// @notice Perp position of `user` in the perp with asset id `assetId` (the id used in
+    ///         orders), for the default dex and for builder-deployed dexes.
+    /// @dev Reads 0x813 with `CoreAssetIds.perpIndexOfAssetId(assetId)`. Reverts with
+    ///      `CoreAssetIds.NotAPerpAssetId` if `assetId` is not a perp asset id.
+    function positionOfAsset(address user, uint32 assetId) internal view returns (Position memory p) {
+        return position2(user, CoreAssetIds.perpIndexOfAssetId(assetId));
+    }
+
     function decodePosition(bool success, bytes memory r) internal pure returns (bool ok, Position memory p) {
         if (!success || r.length < 160) return (false, p);
         if (!_i64(r, 0) || !_u(r, 1, 64) || !_i64(r, 2) || !_u(r, 3, 32) || !_u(r, 4, 1)) return (false, p);
@@ -376,6 +392,18 @@ library CoreRead {
     function tryOraclePx(uint32 index) internal view returns (bool ok, uint64 px) {
         (bool success, bytes memory r) = ORACLE_PX.staticcall(abi.encode(index));
         return decodeUint64(success, r);
+    }
+
+    /// @notice Mark price of the perp with asset id `assetId`, scaled by `10^(6 - szDecimals)`.
+    /// @dev Reads 0x806 with `CoreAssetIds.perpIndexOfAssetId(assetId)`.
+    function markPxOfAsset(uint32 assetId) internal view returns (uint64 px) {
+        return markPx(CoreAssetIds.perpIndexOfAssetId(assetId));
+    }
+
+    /// @notice Oracle price of the perp with asset id `assetId`, scaled by `10^(6 - szDecimals)`.
+    /// @dev Reads 0x807 with `CoreAssetIds.perpIndexOfAssetId(assetId)`.
+    function oraclePxOfAsset(uint32 assetId) internal view returns (uint64 px) {
+        return oraclePx(CoreAssetIds.perpIndexOfAssetId(assetId));
     }
 
     /// @notice Spot price of spot market `index`, scaled by `10^(8 - base token szDecimals)`.

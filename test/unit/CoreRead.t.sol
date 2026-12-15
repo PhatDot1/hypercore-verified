@@ -3,6 +3,7 @@ pragma solidity ^0.8.20;
 
 import {Test} from "forge-std/Test.sol";
 import {CoreRead as R} from "../../src/CoreRead.sol";
+import {CoreAssetIds} from "../../src/CoreAssetIds.sol";
 
 /// @dev Exposes the library through external functions so that reverts can be asserted.
 contract ReadCaller {
@@ -40,6 +41,18 @@ contract ReadCaller {
 
     function delegatorSummary(address u) external view returns (R.DelegatorSummary memory) {
         return R.delegatorSummary(u);
+    }
+
+    function positionOfAsset(address u, uint32 id) external view returns (R.Position memory) {
+        return R.positionOfAsset(u, id);
+    }
+
+    function markPxOfAsset(uint32 id) external view returns (uint64) {
+        return R.markPxOfAsset(id);
+    }
+
+    function oraclePxOfAsset(uint32 id) external view returns (uint64) {
+        return R.oraclePxOfAsset(id);
     }
 
     function markPx(uint32 i) external view returns (uint64) {
@@ -170,6 +183,34 @@ contract CoreReadTest is Test {
         R.Position memory b = caller.position2(USER, 110_000);
         assertEq(b.szi, -5);
         assertEq(b.leverage, 20);
+    }
+
+    /// @dev The asset-id forms read the precompile with the asset id less 100000 for a builder
+    ///      perp and with the asset id itself for a default-dex perp. Only those inputs are
+    ///      mocked, so a read with the other number would fail.
+    function test_ofAsset_readsWithPerpIndex() public {
+        R.Position memory p = R.Position({
+            szi: 120, entryNtl: 10_980_000, isolatedRawUsd: -10_221_782, leverage: 15, isIsolated: true
+        });
+        vm.mockCall(R.POSITION2, abi.encode(USER, uint32(600_002)), abi.encode(p));
+        vm.mockCall(R.POSITION2, abi.encode(USER, uint32(3)), abi.encode(p));
+        vm.mockCall(R.MARK_PX, abi.encode(uint32(600_002)), abi.encode(uint64(91_000)));
+        vm.mockCall(R.ORACLE_PX, abi.encode(uint32(600_002)), abi.encode(uint64(91_500)));
+        vm.mockCall(R.MARK_PX, abi.encode(uint32(3)), abi.encode(uint64(7)));
+
+        R.Position memory a = caller.positionOfAsset(USER, 700_002);
+        assertEq(a.szi, 120);
+        assertEq(a.leverage, 15);
+        assertTrue(a.isIsolated);
+        assertEq(caller.positionOfAsset(USER, 3).szi, 120);
+        assertEq(caller.markPxOfAsset(700_002), 91_000);
+        assertEq(caller.oraclePxOfAsset(700_002), 91_500);
+        assertEq(caller.markPxOfAsset(3), 7);
+
+        vm.expectRevert(abi.encodeWithSelector(CoreAssetIds.NotAPerpAssetId.selector, 10_107));
+        caller.markPxOfAsset(10_107);
+        vm.expectRevert(abi.encodeWithSelector(CoreAssetIds.NotAPerpAssetId.selector, 100_000_010));
+        caller.positionOfAsset(USER, 100_000_010);
     }
 
     function test_spotBalance() public {

@@ -1,0 +1,1127 @@
+{
+ "label": "b17-a01-reduce-only-close-cross-eligible-inside-band",
+ "actionId": 1,
+ "account": "0x1000000000000000000000000000000000000001",
+ "parameters": {
+  "HV_CLOID": "110",
+  "HV_IS_BUY": "true",
+  "HV_LIMIT_PX_WIRE": "3095000000000",
+  "HV_PERP": "750000",
+  "HV_READ_DEX": "xyz",
+  "HV_READ_DEX_INDEX": "65",
+  "HV_REDUCE_ONLY": "true",
+  "HV_SZ_WIRE": "40000",
+  "HV_TIF": "2"
+ },
+ "forgeExit": 0,
+ "forgeAttempts": 1,
+ "tx": "withheld",
+ "block": "withheld",
+ "status": "0x1",
+ "gasUsed": 49569,
+ "rawActionSender": "0x1000000000000000000000000000000000000001",
+ "rawAction": "0x0100000100000000000000000000000000000000000000000000000000000000000b71b00000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000002d09c6026000000000000000000000000000000000000000000000000000000000000009c4000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000006e",
+ "before": {
+  "account": "0x1000000000000000000000000000000000000001",
+  "precompiles": {
+   "0x800 position(user, perp)": {
+    "code": -32003,
+    "message": "EVM error: PrecompileError"
+   },
+   "0x801 spotBalance(user, token)": "0x00000000000000000000000000000000000000000000000000000001d88ce68000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "0x803 withdrawable(user)": "0x0000000000000000000000000000000000000000000000000000000001c9c380",
+   "0x804 delegations(user)": "withheld",
+   "0x805 delegatorSummary(user)": "0x0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "0x80f accountMarginSummary(dex 0, user)": "0x0000000000000000000000000000000000000000000000000000000001c9c380000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c9c380",
+   "0x810 coreUserExists(user)": "0x0000000000000000000000000000000000000000000000000000000000000001",
+   "0x811 borrowLendUserState(user, token)": {
+    "code": -32003,
+    "message": "EVM error: PrecompileError"
+   },
+   "0x811 borrowLendUserState(user, token 0)": {
+    "code": -32003,
+    "message": "EVM error: PrecompileError"
+   },
+   "0x802 userVaultEquity(user, HLP)": "withheld",
+   "0x809 l1BlockNumber()": "withheld",
+   "0x80f accountMarginSummary(builder dex, user)": "0x0000000000000000000000000000000000000000000000000000000001ae1c9c0000000000000000000000000000000000000000000000000000000000087e4c0000000000000000000000000000000000000000000000000000000000a9ddf0000000000000000000000000000000000000000000000000000000000257fa8c",
+   "0x800 position(user, asset id)": {
+    "code": -32003,
+    "message": "EVM error: PrecompileError"
+   },
+   "0x813 position2(user, asset id)": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000050000000000000000000000000000000000000000000000000000000000000001",
+   "0x806 markPx(asset id)": "0x00000000000000000000000000000000000000000000000000000000000f6950",
+   "0x807 oraclePx(asset id)": "0x00000000000000000000000000000000000000000000000000000000000ec9f0",
+   "0x80a perpAssetInfo(asset id)": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000050000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000008726262743a524142000000000000000000000000000000000000000000000000",
+   "0x80e bbo(asset id)": "0x00000000000000000000000000000000000000000000000000000000002a777c00000000000000000000000000000000000000000000000000000000002f39d8",
+   "0x800 position(user, asset id - 100000)": {
+    "code": -32003,
+    "message": "EVM error: PrecompileError"
+   },
+   "0x813 position2(user, asset id - 100000)": "0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffc0000000000000000000000000000000000000000000000000000000000a9ddf0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000000",
+   "0x806 markPx(asset id - 100000)": "0x00000000000000000000000000000000000000000000000000000000002a777c",
+   "0x807 oraclePx(asset id - 100000)": "0x00000000000000000000000000000000000000000000000000000000002affd0",
+   "0x80a perpAssetInfo(asset id - 100000)": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000000000000000001e0000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001e0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a78797a3a58595a31303000000000000000000000000000000000000000000000",
+   "0x80e bbo(asset id - 100000)": "0x00000000000000000000000000000000000000000000000000000000000187400000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "info": {
+   "clearinghouseState": {
+    "marginSummary": {
+     "accountValue": "30.0",
+     "totalNtlPos": "0.0",
+     "totalRawUsd": "30.0",
+     "totalMarginUsed": "0.0"
+    },
+    "crossMarginSummary": {
+     "accountValue": "30.0",
+     "totalNtlPos": "0.0",
+     "totalRawUsd": "30.0",
+     "totalMarginUsed": "0.0"
+    },
+    "crossMaintenanceMarginUsed": "0.0",
+    "withdrawable": "30.0",
+    "assetPositions": [],
+    "time": "withheld"
+   },
+   "spotClearinghouseState": {
+    "balances": [
+     {
+      "coin": "USDC",
+      "token": 0,
+      "total": "79.2808",
+      "hold": "0.0",
+      "entryNtl": "0.0"
+     },
+     {
+      "coin": "HYPE",
+      "token": 1105,
+      "total": "0.009944",
+      "hold": "0.0",
+      "entryNtl": "1.33332989"
+     }
+    ]
+   },
+   "openOrders": [],
+   "userNonFundingLedgerUpdates": [
+    {
+     "time": "withheld",
+     "hash": "withheld",
+     "delta": {
+      "type": "send",
+      "user": "0x1000000000000000000000000000000000000001",
+      "destination": "0x1000000000000000000000000000000000000001",
+      "sourceDex": "rawr",
+      "destinationDex": "xyz",
+      "token": "USDC",
+      "amount": "27.0",
+      "usdcValue": "27.0",
+      "fee": "0.0",
+      "nativeTokenFee": "0.0",
+      "nonce": "withheld",
+      "feeToken": ""
+     }
+    },
+    {
+     "time": "withheld",
+     "hash": "withheld",
+     "delta": {
+      "type": "send",
+      "user": "0x1000000000000000000000000000000000000001",
+      "destination": "0x1000000000000000000000000000000000000001",
+      "sourceDex": "rawr",
+      "destinationDex": "xyz",
+      "token": "USDC",
+      "amount": "1.234567",
+      "usdcValue": "1.234567",
+      "fee": "0.0",
+      "nativeTokenFee": "0.0",
+      "nonce": "withheld",
+      "feeToken": ""
+     }
+    },
+    {
+     "time": "withheld",
+     "hash": "withheld",
+     "delta": {
+      "type": "send",
+      "user": "0x1000000000000000000000000000000000000001",
+      "destination": "0x1000000000000000000000000000000000000001",
+      "sourceDex": "",
+      "destinationDex": "rawr",
+      "token": "USDC",
+      "amount": "30.0",
+      "usdcValue": "30.0",
+      "fee": "0.0",
+      "nativeTokenFee": "0.0",
+      "nonce": "withheld",
+      "feeToken": ""
+     }
+    },
+    {
+     "time": "withheld",
+     "hash": "withheld",
+     "delta": {
+      "type": "accountClassTransfer",
+      "usdc": "60.0",
+      "toPerp": true
+     }
+    }
+   ],
+   "delegations": [],
+   "delegatorSummary": {
+    "delegated": "0.0",
+    "undelegated": "0.0",
+    "totalPendingWithdrawal": "0.0",
+    "nPendingWithdrawals": 0
+   },
+   "extraAgents": [],
+   "userVaultEquities": [],
+   "userAbstraction": "default",
+   "historicalOrders": [
+    {
+     "order": {
+      "coin": "xyz:XYZ100",
+      "side": "B",
+      "limitPx": "31000.0",
+      "sz": "0.0004",
+      "oid": "withheld",
+      "timestamp": "withheld",
+      "triggerCondition": "N/A",
+      "isTrigger": false,
+      "triggerPx": "0.0",
+      "children": [],
+      "isPositionTpsl": false,
+      "reduceOnly": true,
+      "orderType": "Limit",
+      "origSz": "0.0004",
+      "tif": "Ioc",
+      "cloid": "0x0000000000000000000000000000006d"
+     },
+     "status": "oracleRejected",
+     "statusTimestamp": "withheld"
+    },
+    {
+     "order": {
+      "coin": "xyz:XYZ100",
+      "side": "A",
+      "limitPx": "27800.0",
+      "sz": "0.0",
+      "oid": "withheld",
+      "timestamp": "withheld",
+      "triggerCondition": "N/A",
+      "isTrigger": false,
+      "triggerPx": "0.0",
+      "children": [],
+      "isPositionTpsl": false,
+      "reduceOnly": false,
+      "orderType": "Limit",
+      "origSz": "0.0004",
+      "tif": "Ioc",
+      "cloid": "0x0000000000000000000000000000006c"
+     },
+     "status": "filled",
+     "statusTimestamp": "withheld"
+    },
+    {
+     "order": {
+      "coin": "xyz:XYZ100",
+      "side": "A",
+      "limitPx": "27800.0",
+      "sz": "0.0004",
+      "oid": "withheld",
+      "timestamp": "withheld",
+      "triggerCondition": "N/A",
+      "isTrigger": false,
+      "triggerPx": "0.0",
+      "children": [],
+      "isPositionTpsl": false,
+      "reduceOnly": false,
+      "orderType": "Limit",
+      "origSz": "0.0004",
+      "tif": "Ioc",
+      "cloid": "0x0000000000000000000000000000006c"
+     },
+     "status": "open",
+     "statusTimestamp": "withheld"
+    },
+    {
+     "order": {
+      "coin": "xyz:CL",
+      "side": "A",
+      "limitPx": "72.0",
+      "sz": "0.0",
+      "oid": "withheld",
+      "timestamp": "withheld",
+      "triggerCondition": "N/A",
+      "isTrigger": false,
+      "triggerPx": "0.0",
+      "children": [],
+      "isPositionTpsl": false,
+      "reduceOnly": true,
+      "orderType": "Limit",
+      "origSz": "0.15",
+      "tif": "Ioc",
+      "cloid": "0x0000000000000000000000000000006b"
+     },
+     "status": "filled",
+     "statusTimestamp": "withheld"
+    },
+    {
+     "order": {
+      "coin": "xyz:CL",
+      "side": "A",
+      "limitPx": "72.0",
+      "sz": "0.15",
+      "oid": "withheld",
+      "timestamp": "withheld",
+      "triggerCondition": "N/A",
+      "isTrigger": false,
+      "triggerPx": "0.0",
+      "children": [],
+      "isPositionTpsl": false,
+      "reduceOnly": true,
+      "orderType": "Limit",
+      "origSz": "0.15",
+      "tif": "Ioc",
+      "cloid": "0x0000000000000000000000000000006b"
+     },
+     "status": "open",
+     "statusTimestamp": "withheld"
+    },
+    {
+     "order": {
+      "coin": "xyz:CL",
+      "side": "B",
+      "limitPx": "73.2",
+      "sz": "0.0",
+      "oid": "withheld",
+      "timestamp": "withheld",
+      "triggerCondition": "N/A",
+      "isTrigger": false,
+      "triggerPx": "0.0",
+      "children": [],
+      "isPositionTpsl": false,
+      "reduceOnly": false,
+      "orderType": "Limit",
+      "origSz": "0.15",
+      "tif": "Ioc",
+      "cloid": "0x0000000000000000000000000000006a"
+     },
+     "status": "filled",
+     "statusTimestamp": "withheld"
+    },
+    {
+     "order": {
+      "coin": "xyz:CL",
+      "side": "B",
+      "limitPx": "73.2",
+      "sz": "0.15",
+      "oid": "withheld",
+      "timestamp": "withheld",
+      "triggerCondition": "N/A",
+      "isTrigger": false,
+      "triggerPx": "0.0",
+      "children": [],
+      "isPositionTpsl": false,
+      "reduceOnly": false,
+      "orderType": "Limit",
+      "origSz": "0.15",
+      "tif": "Ioc",
+      "cloid": "0x0000000000000000000000000000006a"
+     },
+     "status": "open",
+     "statusTimestamp": "withheld"
+    },
+    {
+     "order": {
+      "coin": "rawr:MEDMENG",
+      "side": "A",
+      "limitPx": "0.88",
+      "sz": "0.0",
+      "oid": "withheld",
+      "timestamp": "withheld",
+      "triggerCondition": "N/A",
+      "isTrigger": false,
+      "triggerPx": "0.0",
+      "children": [],
+      "isPositionTpsl": false,
+      "reduceOnly": true,
+      "orderType": "Limit",
+      "origSz": "12.0",
+      "tif": "Ioc",
+      "cloid": "0x00000000000000000000000000000069"
+     },
+     "status": "filled",
+     "statusTimestamp": "withheld"
+    },
+    {
+     "order": {
+      "coin": "rawr:MEDMENG",
+      "side": "A",
+      "limitPx": "0.88",
+      "sz": "12.0",
+      "oid": "withheld",
+      "timestamp": "withheld",
+      "triggerCondition": "N/A",
+      "isTrigger": false,
+      "triggerPx": "0.0",
+      "children": [],
+      "isPositionTpsl": false,
+      "reduceOnly": true,
+      "orderType": "Limit",
+      "origSz": "12.0",
+      "tif": "Ioc",
+      "cloid": "0x00000000000000000000000000000069"
+     },
+     "status": "open",
+     "statusTimestamp": "withheld"
+    },
+    {
+     "order": {
+      "coin": "rawr:MEDMENG",
+      "side": "B",
+      "limitPx": "0.93",
+      "sz": "0.0",
+      "oid": "withheld",
+      "timestamp": "withheld",
+      "triggerCondition": "N/A",
+      "isTrigger": false,
+      "triggerPx": "0.0",
+      "children": [],
+      "isPositionTpsl": false,
+      "reduceOnly": false,
+      "orderType": "Limit",
+      "origSz": "12.0",
+      "tif": "Ioc",
+      "cloid": "0x00000000000000000000000000000068"
+     },
+     "status": "filled",
+     "statusTimestamp": "withheld"
+    },
+    {
+     "order": {
+      "coin": "rawr:MEDMENG",
+      "side": "B",
+      "limitPx": "0.93",
+      "sz": "12.0",
+      "oid": "withheld",
+      "timestamp": "withheld",
+      "triggerCondition": "N/A",
+      "isTrigger": false,
+      "triggerPx": "0.0",
+      "children": [],
+      "isPositionTpsl": false,
+      "reduceOnly": false,
+      "orderType": "Limit",
+      "origSz": "12.0",
+      "tif": "Ioc",
+      "cloid": "0x00000000000000000000000000000068"
+     },
+     "status": "open",
+     "statusTimestamp": "withheld"
+    },
+    {
+     "order": {
+      "coin": "rawr:MEDMENG",
+      "side": "B",
+      "limitPx": "0.8",
+      "sz": "13.0",
+      "oid": "withheld",
+      "timestamp": "withheld",
+      "triggerCondition": "N/A",
+      "isTrigger": false,
+      "triggerPx": "0.0",
+      "children": [],
+      "isPositionTpsl": false,
+      "reduceOnly": false,
+      "orderType": "Limit",
+      "origSz": "13.0",
+      "tif": "Gtc",
+      "cloid": "0x00000000000000000000000000000067"
+     },
+     "status": "canceled",
+     "statusTimestamp": "withheld"
+    },
+    {
+     "order": {
+      "coin": "rawr:MEDMENG",
+      "side": "B",
+      "limitPx": "0.8",
+      "sz": "13.0",
+      "oid": "withheld",
+      "timestamp": "withheld",
+      "triggerCondition": "N/A",
+      "isTrigger": false,
+      "triggerPx": "0.0",
+      "children": [],
+      "isPositionTpsl": false,
+      "reduceOnly": false,
+      "orderType": "Limit",
+      "origSz": "13.0",
+      "tif": "Gtc",
+      "cloid": "0x00000000000000000000000000000067"
+     },
+     "status": "open",
+     "statusTimestamp": "withheld"
+    },
+    {
+     "order": {
+      "coin": "rawr:MEDMENG",
+      "side": "B",
+      "limitPx": "0.8",
+      "sz": "13.0",
+      "oid": "withheld",
+      "timestamp": "withheld",
+      "triggerCondition": "N/A",
+      "isTrigger": false,
+      "triggerPx": "0.0",
+      "children": [],
+      "isPositionTpsl": false,
+      "reduceOnly": false,
+      "orderType": "Limit",
+      "origSz": "13.0",
+      "tif": "Gtc",
+      "cloid": "0x00000000000000000000000000000066"
+     },
+     "status": "perpMarginRejected",
+     "statusTimestamp": "withheld"
+    },
+    {
+     "order": {
+      "coin": "rawr:MEDMENG",
+      "side": "B",
+      "limitPx": "0.8",
+      "sz": "13.0",
+      "oid": "withheld",
+      "timestamp": "withheld",
+      "triggerCondition": "N/A",
+      "isTrigger": false,
+      "triggerPx": "0.0",
+      "children": [],
+      "isPositionTpsl": false,
+      "reduceOnly": false,
+      "orderType": "Limit",
+      "origSz": "13.0",
+      "tif": "Gtc",
+      "cloid": "0x00000000000000000000000000000065"
+     },
+     "status": "perpMarginRejected",
+     "statusTimestamp": "withheld"
+    }
+   ],
+   "delegatorHistory": [],
+   "borrowLendUserState": {
+    "tokenToState": [],
+    "health": "healthy",
+    "healthFactor": null
+   },
+   "clearinghouseState(builder dex)": {
+    "marginSummary": {
+     "accountValue": "28.187804",
+     "totalNtlPos": "11.1324",
+     "totalRawUsd": "39.320204",
+     "totalMarginUsed": "0.55662"
+    },
+    "crossMarginSummary": {
+     "accountValue": "28.187804",
+     "totalNtlPos": "11.1324",
+     "totalRawUsd": "39.320204",
+     "totalMarginUsed": "0.55662"
+    },
+    "crossMaintenanceMarginUsed": "0.18554",
+    "withdrawable": "27.631184",
+    "assetPositions": [
+     {
+      "type": "oneWay",
+      "position": {
+       "coin": "xyz:XYZ100",
+       "szi": "-0.0004",
+       "leverage": {
+        "type": "cross",
+        "value": 20
+       },
+       "entryPx": "27831.0",
+       "positionValue": "11.1324",
+       "unrealizedPnl": "0.0",
+       "returnOnEquity": "0.0",
+       "liquidationPx": "96689.0262295082",
+       "marginUsed": "0.55662",
+       "maxLeverage": 30,
+       "cumFunding": {
+        "allTime": "0.0",
+        "sinceOpen": "0.0",
+        "sinceChange": "0.0"
+       }
+      }
+     }
+    ],
+    "time": "withheld"
+   },
+   "openOrders(builder dex)": []
+  }
+ },
+ "after": {
+  "account": "0x1000000000000000000000000000000000000001",
+  "precompiles": {
+   "0x800 position(user, perp)": {
+    "code": -32003,
+    "message": "EVM error: PrecompileError"
+   },
+   "0x801 spotBalance(user, token)": "0x00000000000000000000000000000000000000000000000000000001d88ce68000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "0x803 withdrawable(user)": "0x0000000000000000000000000000000000000000000000000000000001c9c380",
+   "0x804 delegations(user)": "withheld",
+   "0x805 delegatorSummary(user)": "0x0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "0x80f accountMarginSummary(dex 0, user)": "0x0000000000000000000000000000000000000000000000000000000001c9c380000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001c9c380",
+   "0x810 coreUserExists(user)": "0x0000000000000000000000000000000000000000000000000000000000000001",
+   "0x811 borrowLendUserState(user, token)": {
+    "code": -32003,
+    "message": "EVM error: PrecompileError"
+   },
+   "0x811 borrowLendUserState(user, token 0)": {
+    "code": -32003,
+    "message": "EVM error: PrecompileError"
+   },
+   "0x802 userVaultEquity(user, HLP)": "withheld",
+   "0x809 l1BlockNumber()": "withheld",
+   "0x80f accountMarginSummary(builder dex, user)": "0x0000000000000000000000000000000000000000000000000000000001ae1c9c0000000000000000000000000000000000000000000000000000000000087e4c0000000000000000000000000000000000000000000000000000000000a9ddf0000000000000000000000000000000000000000000000000000000000257fa8c",
+   "0x800 position(user, asset id)": {
+    "code": -32003,
+    "message": "EVM error: PrecompileError"
+   },
+   "0x813 position2(user, asset id)": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000050000000000000000000000000000000000000000000000000000000000000001",
+   "0x806 markPx(asset id)": "0x00000000000000000000000000000000000000000000000000000000000f6950",
+   "0x807 oraclePx(asset id)": "0x00000000000000000000000000000000000000000000000000000000000ec9f0",
+   "0x80a perpAssetInfo(asset id)": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000050000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000500000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000008726262743a524142000000000000000000000000000000000000000000000000",
+   "0x80e bbo(asset id)": "0x00000000000000000000000000000000000000000000000000000000002a777c00000000000000000000000000000000000000000000000000000000002f39d8",
+   "0x800 position(user, asset id - 100000)": {
+    "code": -32003,
+    "message": "EVM error: PrecompileError"
+   },
+   "0x813 position2(user, asset id - 100000)": "0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffc0000000000000000000000000000000000000000000000000000000000a9ddf0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000140000000000000000000000000000000000000000000000000000000000000000",
+   "0x806 markPx(asset id - 100000)": "0x00000000000000000000000000000000000000000000000000000000002a777c",
+   "0x807 oraclePx(asset id - 100000)": "0x00000000000000000000000000000000000000000000000000000000002affd0",
+   "0x80a perpAssetInfo(asset id - 100000)": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000000000000000001e0000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000001e0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a78797a3a58595a31303000000000000000000000000000000000000000000000",
+   "0x80e bbo(asset id - 100000)": "0x00000000000000000000000000000000000000000000000000000000000187400000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "info": {
+   "clearinghouseState": {
+    "marginSummary": {
+     "accountValue": "30.0",
+     "totalNtlPos": "0.0",
+     "totalRawUsd": "30.0",
+     "totalMarginUsed": "0.0"
+    },
+    "crossMarginSummary": {
+     "accountValue": "30.0",
+     "totalNtlPos": "0.0",
+     "totalRawUsd": "30.0",
+     "totalMarginUsed": "0.0"
+    },
+    "crossMaintenanceMarginUsed": "0.0",
+    "withdrawable": "30.0",
+    "assetPositions": [],
+    "time": "withheld"
+   },
+   "spotClearinghouseState": {
+    "balances": [
+     {
+      "coin": "USDC",
+      "token": 0,
+      "total": "79.2808",
+      "hold": "0.0",
+      "entryNtl": "0.0"
+     },
+     {
+      "coin": "HYPE",
+      "token": 1105,
+      "total": "0.009944",
+      "hold": "0.0",
+      "entryNtl": "1.33332989"
+     }
+    ]
+   },
+   "openOrders": [],
+   "userNonFundingLedgerUpdates": [
+    {
+     "time": "withheld",
+     "hash": "withheld",
+     "delta": {
+      "type": "send",
+      "user": "0x1000000000000000000000000000000000000001",
+      "destination": "0x1000000000000000000000000000000000000001",
+      "sourceDex": "rawr",
+      "destinationDex": "xyz",
+      "token": "USDC",
+      "amount": "27.0",
+      "usdcValue": "27.0",
+      "fee": "0.0",
+      "nativeTokenFee": "0.0",
+      "nonce": "withheld",
+      "feeToken": ""
+     }
+    },
+    {
+     "time": "withheld",
+     "hash": "withheld",
+     "delta": {
+      "type": "send",
+      "user": "0x1000000000000000000000000000000000000001",
+      "destination": "0x1000000000000000000000000000000000000001",
+      "sourceDex": "rawr",
+      "destinationDex": "xyz",
+      "token": "USDC",
+      "amount": "1.234567",
+      "usdcValue": "1.234567",
+      "fee": "0.0",
+      "nativeTokenFee": "0.0",
+      "nonce": "withheld",
+      "feeToken": ""
+     }
+    },
+    {
+     "time": "withheld",
+     "hash": "withheld",
+     "delta": {
+      "type": "send",
+      "user": "0x1000000000000000000000000000000000000001",
+      "destination": "0x1000000000000000000000000000000000000001",
+      "sourceDex": "",
+      "destinationDex": "rawr",
+      "token": "USDC",
+      "amount": "30.0",
+      "usdcValue": "30.0",
+      "fee": "0.0",
+      "nativeTokenFee": "0.0",
+      "nonce": "withheld",
+      "feeToken": ""
+     }
+    },
+    {
+     "time": "withheld",
+     "hash": "withheld",
+     "delta": {
+      "type": "accountClassTransfer",
+      "usdc": "60.0",
+      "toPerp": true
+     }
+    }
+   ],
+   "delegations": [],
+   "delegatorSummary": {
+    "delegated": "0.0",
+    "undelegated": "0.0",
+    "totalPendingWithdrawal": "0.0",
+    "nPendingWithdrawals": 0
+   },
+   "extraAgents": [],
+   "userVaultEquities": [],
+   "userAbstraction": "default",
+   "historicalOrders": [
+    {
+     "order": {
+      "coin": "xyz:XYZ100",
+      "side": "B",
+      "limitPx": "30950.0",
+      "sz": "0.0004",
+      "oid": "withheld",
+      "timestamp": "withheld",
+      "triggerCondition": "N/A",
+      "isTrigger": false,
+      "triggerPx": "0.0",
+      "children": [],
+      "isPositionTpsl": false,
+      "reduceOnly": true,
+      "orderType": "Limit",
+      "origSz": "0.0004",
+      "tif": "Ioc",
+      "cloid": "0x0000000000000000000000000000006e"
+     },
+     "status": "oracleRejected",
+     "statusTimestamp": "withheld"
+    },
+    {
+     "order": {
+      "coin": "xyz:XYZ100",
+      "side": "B",
+      "limitPx": "31000.0",
+      "sz": "0.0004",
+      "oid": "withheld",
+      "timestamp": "withheld",
+      "triggerCondition": "N/A",
+      "isTrigger": false,
+      "triggerPx": "0.0",
+      "children": [],
+      "isPositionTpsl": false,
+      "reduceOnly": true,
+      "orderType": "Limit",
+      "origSz": "0.0004",
+      "tif": "Ioc",
+      "cloid": "0x0000000000000000000000000000006d"
+     },
+     "status": "oracleRejected",
+     "statusTimestamp": "withheld"
+    },
+    {
+     "order": {
+      "coin": "xyz:XYZ100",
+      "side": "A",
+      "limitPx": "27800.0",
+      "sz": "0.0",
+      "oid": "withheld",
+      "timestamp": "withheld",
+      "triggerCondition": "N/A",
+      "isTrigger": false,
+      "triggerPx": "0.0",
+      "children": [],
+      "isPositionTpsl": false,
+      "reduceOnly": false,
+      "orderType": "Limit",
+      "origSz": "0.0004",
+      "tif": "Ioc",
+      "cloid": "0x0000000000000000000000000000006c"
+     },
+     "status": "filled",
+     "statusTimestamp": "withheld"
+    },
+    {
+     "order": {
+      "coin": "xyz:XYZ100",
+      "side": "A",
+      "limitPx": "27800.0",
+      "sz": "0.0004",
+      "oid": "withheld",
+      "timestamp": "withheld",
+      "triggerCondition": "N/A",
+      "isTrigger": false,
+      "triggerPx": "0.0",
+      "children": [],
+      "isPositionTpsl": false,
+      "reduceOnly": false,
+      "orderType": "Limit",
+      "origSz": "0.0004",
+      "tif": "Ioc",
+      "cloid": "0x0000000000000000000000000000006c"
+     },
+     "status": "open",
+     "statusTimestamp": "withheld"
+    },
+    {
+     "order": {
+      "coin": "xyz:CL",
+      "side": "A",
+      "limitPx": "72.0",
+      "sz": "0.0",
+      "oid": "withheld",
+      "timestamp": "withheld",
+      "triggerCondition": "N/A",
+      "isTrigger": false,
+      "triggerPx": "0.0",
+      "children": [],
+      "isPositionTpsl": false,
+      "reduceOnly": true,
+      "orderType": "Limit",
+      "origSz": "0.15",
+      "tif": "Ioc",
+      "cloid": "0x0000000000000000000000000000006b"
+     },
+     "status": "filled",
+     "statusTimestamp": "withheld"
+    },
+    {
+     "order": {
+      "coin": "xyz:CL",
+      "side": "A",
+      "limitPx": "72.0",
+      "sz": "0.15",
+      "oid": "withheld",
+      "timestamp": "withheld",
+      "triggerCondition": "N/A",
+      "isTrigger": false,
+      "triggerPx": "0.0",
+      "children": [],
+      "isPositionTpsl": false,
+      "reduceOnly": true,
+      "orderType": "Limit",
+      "origSz": "0.15",
+      "tif": "Ioc",
+      "cloid": "0x0000000000000000000000000000006b"
+     },
+     "status": "open",
+     "statusTimestamp": "withheld"
+    },
+    {
+     "order": {
+      "coin": "xyz:CL",
+      "side": "B",
+      "limitPx": "73.2",
+      "sz": "0.0",
+      "oid": "withheld",
+      "timestamp": "withheld",
+      "triggerCondition": "N/A",
+      "isTrigger": false,
+      "triggerPx": "0.0",
+      "children": [],
+      "isPositionTpsl": false,
+      "reduceOnly": false,
+      "orderType": "Limit",
+      "origSz": "0.15",
+      "tif": "Ioc",
+      "cloid": "0x0000000000000000000000000000006a"
+     },
+     "status": "filled",
+     "statusTimestamp": "withheld"
+    },
+    {
+     "order": {
+      "coin": "xyz:CL",
+      "side": "B",
+      "limitPx": "73.2",
+      "sz": "0.15",
+      "oid": "withheld",
+      "timestamp": "withheld",
+      "triggerCondition": "N/A",
+      "isTrigger": false,
+      "triggerPx": "0.0",
+      "children": [],
+      "isPositionTpsl": false,
+      "reduceOnly": false,
+      "orderType": "Limit",
+      "origSz": "0.15",
+      "tif": "Ioc",
+      "cloid": "0x0000000000000000000000000000006a"
+     },
+     "status": "open",
+     "statusTimestamp": "withheld"
+    },
+    {
+     "order": {
+      "coin": "rawr:MEDMENG",
+      "side": "A",
+      "limitPx": "0.88",
+      "sz": "0.0",
+      "oid": "withheld",
+      "timestamp": "withheld",
+      "triggerCondition": "N/A",
+      "isTrigger": false,
+      "triggerPx": "0.0",
+      "children": [],
+      "isPositionTpsl": false,
+      "reduceOnly": true,
+      "orderType": "Limit",
+      "origSz": "12.0",
+      "tif": "Ioc",
+      "cloid": "0x00000000000000000000000000000069"
+     },
+     "status": "filled",
+     "statusTimestamp": "withheld"
+    },
+    {
+     "order": {
+      "coin": "rawr:MEDMENG",
+      "side": "A",
+      "limitPx": "0.88",
+      "sz": "12.0",
+      "oid": "withheld",
+      "timestamp": "withheld",
+      "triggerCondition": "N/A",
+      "isTrigger": false,
+      "triggerPx": "0.0",
+      "children": [],
+      "isPositionTpsl": false,
+      "reduceOnly": true,
+      "orderType": "Limit",
+      "origSz": "12.0",
+      "tif": "Ioc",
+      "cloid": "0x00000000000000000000000000000069"
+     },
+     "status": "open",
+     "statusTimestamp": "withheld"
+    },
+    {
+     "order": {
+      "coin": "rawr:MEDMENG",
+      "side": "B",
+      "limitPx": "0.93",
+      "sz": "0.0",
+      "oid": "withheld",
+      "timestamp": "withheld",
+      "triggerCondition": "N/A",
+      "isTrigger": false,
+      "triggerPx": "0.0",
+      "children": [],
+      "isPositionTpsl": false,
+      "reduceOnly": false,
+      "orderType": "Limit",
+      "origSz": "12.0",
+      "tif": "Ioc",
+      "cloid": "0x00000000000000000000000000000068"
+     },
+     "status": "filled",
+     "statusTimestamp": "withheld"
+    },
+    {
+     "order": {
+      "coin": "rawr:MEDMENG",
+      "side": "B",
+      "limitPx": "0.93",
+      "sz": "12.0",
+      "oid": "withheld",
+      "timestamp": "withheld",
+      "triggerCondition": "N/A",
+      "isTrigger": false,
+      "triggerPx": "0.0",
+      "children": [],
+      "isPositionTpsl": false,
+      "reduceOnly": false,
+      "orderType": "Limit",
+      "origSz": "12.0",
+      "tif": "Ioc",
+      "cloid": "0x00000000000000000000000000000068"
+     },
+     "status": "open",
+     "statusTimestamp": "withheld"
+    },
+    {
+     "order": {
+      "coin": "rawr:MEDMENG",
+      "side": "B",
+      "limitPx": "0.8",
+      "sz": "13.0",
+      "oid": "withheld",
+      "timestamp": "withheld",
+      "triggerCondition": "N/A",
+      "isTrigger": false,
+      "triggerPx": "0.0",
+      "children": [],
+      "isPositionTpsl": false,
+      "reduceOnly": false,
+      "orderType": "Limit",
+      "origSz": "13.0",
+      "tif": "Gtc",
+      "cloid": "0x00000000000000000000000000000067"
+     },
+     "status": "canceled",
+     "statusTimestamp": "withheld"
+    },
+    {
+     "order": {
+      "coin": "rawr:MEDMENG",
+      "side": "B",
+      "limitPx": "0.8",
+      "sz": "13.0",
+      "oid": "withheld",
+      "timestamp": "withheld",
+      "triggerCondition": "N/A",
+      "isTrigger": false,
+      "triggerPx": "0.0",
+      "children": [],
+      "isPositionTpsl": false,
+      "reduceOnly": false,
+      "orderType": "Limit",
+      "origSz": "13.0",
+      "tif": "Gtc",
+      "cloid": "0x00000000000000000000000000000067"
+     },
+     "status": "open",
+     "statusTimestamp": "withheld"
+    },
+    {
+     "order": {
+      "coin": "rawr:MEDMENG",
+      "side": "B",
+      "limitPx": "0.8",
+      "sz": "13.0",
+      "oid": "withheld",
+      "timestamp": "withheld",
+      "triggerCondition": "N/A",
+      "isTrigger": false,
+      "triggerPx": "0.0",
+      "children": [],
+      "isPositionTpsl": false,
+      "reduceOnly": false,
+      "orderType": "Limit",
+      "origSz": "13.0",
+      "tif": "Gtc",
+      "cloid": "0x00000000000000000000000000000066"
+     },
+     "status": "perpMarginRejected",
+     "statusTimestamp": "withheld"
+    },
+    {
+     "order": {
+      "coin": "rawr:MEDMENG",
+      "side": "B",
+      "limitPx": "0.8",
+      "sz": "13.0",
+      "oid": "withheld",
+      "timestamp": "withheld",
+      "triggerCondition": "N/A",
+      "isTrigger": false,
+      "triggerPx": "0.0",
+      "children": [],
+      "isPositionTpsl": false,
+      "reduceOnly": false,
+      "orderType": "Limit",
+      "origSz": "13.0",
+      "tif": "Gtc",
+      "cloid": "0x00000000000000000000000000000065"
+     },
+     "status": "perpMarginRejected",
+     "statusTimestamp": "withheld"
+    }
+   ],
+   "delegatorHistory": [],
+   "borrowLendUserState": {
+    "tokenToState": [],
+    "health": "healthy",
+    "healthFactor": null
+   },
+   "clearinghouseState(builder dex)": {
+    "marginSummary": {
+     "accountValue": "28.187804",
+     "totalNtlPos": "11.1324",
+     "totalRawUsd": "39.320204",
+     "totalMarginUsed": "0.55662"
+    },
+    "crossMarginSummary": {
+     "accountValue": "28.187804",
+     "totalNtlPos": "11.1324",
+     "totalRawUsd": "39.320204",
+     "totalMarginUsed": "0.55662"
+    },
+    "crossMaintenanceMarginUsed": "0.18554",
+    "withdrawable": "27.631184",
+    "assetPositions": [
+     {
+      "type": "oneWay",
+      "position": {
+       "coin": "xyz:XYZ100",
+       "szi": "-0.0004",
+       "leverage": {
+        "type": "cross",
+        "value": 20
+       },
+       "entryPx": "27831.0",
+       "positionValue": "11.1324",
+       "unrealizedPnl": "0.0",
+       "returnOnEquity": "0.0",
+       "liquidationPx": "96689.0262295082",
+       "marginUsed": "0.55662",
+       "maxLeverage": 30,
+       "cumFunding": {
+        "allTime": "0.0",
+        "sinceOpen": "0.0",
+        "sinceChange": "0.0"
+       }
+      }
+     }
+    ],
+    "time": "withheld"
+   },
+   "openOrders(builder dex)": []
+  }
+ },
+ "txSent": true,
+ "rawActionLogSeen": true,
+ "redacted": true
+}

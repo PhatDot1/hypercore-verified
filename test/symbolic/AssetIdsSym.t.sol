@@ -10,6 +10,18 @@ contract AssetIdsSymTest is SymTest {
         return A.tokenIndexOfSystemAddress(a);
     }
 
+    function ext_perpIndexOfAssetId(uint32 assetId) external pure returns (uint32) {
+        return A.perpIndexOfAssetId(assetId);
+    }
+
+    function ext_assetIdOfPerpIndex(uint32 perpIndex) external pure returns (uint32) {
+        return A.assetIdOfPerpIndex(perpIndex);
+    }
+
+    function ext_perpDexOfAssetId(uint32 assetId) external pure returns (uint32, uint32) {
+        return A.perpDexOfAssetId(assetId);
+    }
+
     /// @dev Documented formula, and the result stays inside the spot range [10000, 100000).
     function check_spotAssetId(uint32 spotIndex) public pure {
         uint32 id = A.spotAssetId(spotIndex);
@@ -25,6 +37,71 @@ contract AssetIdsSymTest is SymTest {
         assert(id >= 100_000 && id < 100_000_000);
         uint32 id2 = A.builderPerpAssetId(dex2, index2);
         if (id == id2) assert(dex == dex2 && index == index2);
+    }
+
+    /// @dev The perp index of a builder perp is `dex * 10000 + index`, the asset id less
+    ///      100000; it is at least 10000, so it never equals a default-dex perp index; the dex
+    ///      is never the default dex.
+    function check_builderPerpIndex(uint32 dex, uint32 index) public pure {
+        uint32 perpIndex = A.builderPerpIndex(dex, index);
+        assert(dex >= 1 && index < 10_000);
+        assert(uint256(perpIndex) == uint256(dex) * 10_000 + uint256(index));
+        assert(uint256(perpIndex) + 100_000 == uint256(A.builderPerpAssetId(dex, index)));
+        assert(perpIndex >= 10_000);
+        assert(A.perpIndexOfAssetId(A.builderPerpAssetId(dex, index)) == perpIndex);
+    }
+
+    /// @dev `perpIndexOfAssetId` accepts exactly the default-dex range [0, 10000) and the
+    ///      builder range [110000, 100000000); it keeps the former and subtracts 100000 from
+    ///      the latter; `assetIdOfPerpIndex` undoes it.
+    function check_perpIndexOfAssetId(uint32 assetId) public view {
+        try this.ext_perpIndexOfAssetId(assetId) returns (uint32 perpIndex) {
+            if (assetId < 10_000) {
+                assert(perpIndex == assetId);
+            } else {
+                assert(assetId >= 110_000 && assetId < 100_000_000);
+                assert(uint256(perpIndex) + 100_000 == assetId);
+                assert(perpIndex >= 10_000);
+            }
+            assert(A.assetIdOfPerpIndex(perpIndex) == assetId);
+        } catch {
+            assert((assetId >= 10_000 && assetId < 110_000) || assetId >= 100_000_000);
+        }
+    }
+
+    /// @dev `assetIdOfPerpIndex` accepts exactly [0, 99900000); its result is a perp asset id
+    ///      and `perpIndexOfAssetId` undoes it.
+    function check_assetIdOfPerpIndex(uint32 perpIndex) public view {
+        try this.ext_assetIdOfPerpIndex(perpIndex) returns (uint32 assetId) {
+            assert(perpIndex < 99_900_000);
+            assert(assetId < 10_000 || (assetId >= 110_000 && assetId < 100_000_000));
+            assert(A.perpIndexOfAssetId(assetId) == perpIndex);
+        } catch {
+            assert(perpIndex >= 99_900_000);
+        }
+    }
+
+    /// @dev Two different perp asset ids never share a perp index.
+    function check_perpIndexOfAssetId_injective(uint32 assetId, uint32 assetId2) public pure {
+        if (A.perpIndexOfAssetId(assetId) == A.perpIndexOfAssetId(assetId2)) assert(assetId == assetId2);
+    }
+
+    /// @dev `perpDexOfAssetId` returns (0, id) for a default-dex perp and undoes
+    ///      `builderPerpAssetId` for a builder perp; it reverts exactly when
+    ///      `perpIndexOfAssetId` does.
+    function check_perpDexOfAssetId(uint32 assetId) public view {
+        try this.ext_perpDexOfAssetId(assetId) returns (uint32 dex, uint32 index) {
+            assert(index < 10_000);
+            if (assetId < 10_000) {
+                assert(dex == 0 && index == assetId);
+            } else {
+                assert(dex >= 1);
+                assert(A.builderPerpAssetId(dex, index) == assetId);
+                assert(A.builderPerpIndex(dex, index) == A.perpIndexOfAssetId(assetId));
+            }
+        } catch {
+            assert((assetId >= 10_000 && assetId < 110_000) || assetId >= 100_000_000);
+        }
     }
 
     /// @dev Documented formula, sides restricted to 0 and 1, and injectivity.
