@@ -16,6 +16,9 @@ jobs:
         with:
           submodules: recursive
       - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          # The version the recorded results were produced with; forge fmt output differs between versions.
+          version: v1.8.1
       - run: forge --version
       - run: forge fmt --check
       - run: forge build --sizes
@@ -24,7 +27,7 @@ jobs:
   halmos:
     name: Halmos symbolic tests
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     env:
       # Lets Halmos download the pinned solver binaries (cvc5, bitwuzla) on first use.
       HALMOS_ALLOW_DOWNLOAD: "1"
@@ -34,11 +37,17 @@ jobs:
         with:
           submodules: recursive
       - uses: foundry-rs/foundry-toolchain@v1
+        with:
+          # The version the recorded results were produced with; forge fmt output differs between versions.
+          version: v1.8.1
       - uses: astral-sh/setup-uv@v5
-      - run: uv tool install halmos==0.3.3
+      # No Windows shim here: on Linux the sha3 dependency builds from source with the system compiler.
+      - run: uv tool install --python 3.12 halmos==0.3.3
       - run: halmos --version
       # The same commands that produced proofs/halmos-report.txt. See proofs/PROPERTIES.md.
-      - run: bash proofs/run.sh
+      # A hosted runner is slower than the machine of the recorded run, so the per-assertion solver
+      # timeout is raised. A longer timeout cannot turn a failing check into a passing one.
+      - run: TIMEOUT=240s bash proofs/run.sh
 
   lean:
     name: Lean proofs

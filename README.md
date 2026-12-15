@@ -6,8 +6,10 @@ compiled bytecode ([Halmos](https://github.com/a16z/halmos)) and, for the arithm
 solvers do not decide, by proofs in [Lean 4](https://lean-lang.org) with mathlib.
 
 > **Status.** This code has **not been audited**. It was written against the public Hyperliquid
-> documentation as read on 2026-12-15 and has never been used to send a transaction to a live
-> chain. "Proven" in this repository always means that a named Halmos check or a named Lean
+> documentation as read on 2026-12-15. It has never been used on mainnet. On testnet, each of the
+> 16 actions was sent once or more on 2026-12-15: a HyperCore effect was observed for 15 action
+> ids and none for id 8 ([`docs/TESTNET_RUN.md`](docs/TESTNET_RUN.md)). Testnet
+> acceptance is evidence about mainnet, not proof. "Proven" in this repository always means that a named Halmos check or a named Lean
 > theorem was run and passed on the date and with the tools recorded in
 > [`proofs/PROPERTIES.md`](proofs/PROPERTIES.md). Where a proof is a chain of the two tools, the
 > joint between them is stated. What is **not** proven is listed in the same file and in
@@ -110,8 +112,8 @@ The full table, with the tool, solver, bounds and outcome of each property, is
 
 | Area | Proven | Not proven |
 |------|--------|------------|
-| Action codec | Halmos: byte layout, round trip and canonical decoding of all 16 actions; code values. Dynamic string of action 9 for every name length from 0 to 128 bytes. | Longer names (fuzzed). Acceptance by HyperCore (never tested). |
-| Read decoders | Halmos: never revert; accept exactly well-formed responses; field-by-field decoding, for every response length from 0 to 256 bytes; address constants. Variable-size readers: revert on a failed call and on every response shorter than 64 bytes; return the encoded value for well-formed responses with bounded string and array lengths. | Longer responses (fuzzed). Variable-size responses that are not valid ABI encodings (left to `abi.decode`). A successful response of `0x811` was never observed. |
+| Action codec | Halmos: byte layout, round trip and canonical decoding of all 16 actions; code values. Dynamic string of action 9 for every name length from 0 to 128 bytes. | Longer names (fuzzed). Acceptance by HyperCore: not a proof matter; observed on testnet for 15 of the 16 ids, for the values tried (see `docs/TESTNET_RUN.md`), never tested on mainnet. |
+| Read decoders | Halmos: never revert; accept exactly well-formed responses; field-by-field decoding, for every response length from 0 to 256 bytes; address constants. Variable-size readers: revert on a failed call and on every response shorter than 64 bytes; return the encoded value for well-formed responses with bounded string and array lengths. | Longer responses (fuzzed). Variable-size responses that are not valid ABI encodings (left to `abi.decode`). Whether real responses always have the layout that was checked: for `0x811` three real responses were decoded (unit test), no more. |
 | Asset ids | Halmos: formulas, ranges, injectivity, system address round trip. | |
 | Unit conversions | Halmos: sizes, perp and spot prices, EVM and Core wei: exactness, no truncation or overflow, revert exactly when unrepresentable, rounding direction and error below one unit. Halmos + Lean: `isValidWirePx` equals the documented tick rule in its existential form; the result of `floorWirePx` is zero or a valid price; `floorWirePx` is idempotent; raw and wire notionals agree exactly. | Whether HyperCore uses the library's formula for negative `evmExtraWeiDecimals`. |
 | Share arithmetic | Halmos + Lean, over the full supported range: rounding favours the vault on deposit and on redemption with an error below one unit; redemption at most pro-rata; deposit then redeem never profits; inflation loss bound; first-depositor attack never profits; no dilution on deposit or on redemption. Halmos: reverts exactly outside the range. | |
@@ -125,9 +127,10 @@ Recorded run, 2026-12-15:
 - Lean 4.36.0 with mathlib v4.36.0: **30 theorems, no `sorry`, axioms limited to `propext`,
   `Classical.choice`, `Quot.sound`** (`lean/scripts/check.sh`, local build mode; `lake build` was
   not run, see below).
-- Mutation checks: 42 distinct defects, every one detected by at least one check (45 runs: 42 killed; 2 solver timeouts whose defects are killed with a second solver; 1 survivor kept on purpose, the old `floorWirePx` gap, which the new bridge check kills). See `docs/REVIEW.md`.
-- `forge test`: 123 tests passed, 0 failed, including the replay of 201 real CoreWriter payloads
-  (see "Evidence from real chain data").
+- Mutation checks, rerun in full on 2026-12-15: 42 distinct defects, every one detected by at least one check (45 runs: 42 killed; 2 solver timeouts of `cvc5-int`, on defects that the same checks kill with Yices; 1 survivor kept on purpose, the defect that the three direct `floorWirePx` checks miss and the bridge check kills). The summary at the end of `proofs/mutation-report.txt` counts both runs and distinct defects. See `docs/REVIEW.md`.
+- `forge test`: 127 tests passed, 0 failed, including the replay of 201 real CoreWriter payloads
+  and the comparison of the 34 payloads of the testnet run with the encoder output (see "Evidence
+  from real chain data").
 
 How the two tools combine, for the properties marked "Halmos + Lean":
 
@@ -162,8 +165,11 @@ library and the corresponding Halmos check must then fail. Results are in
 
 ## Evidence from real chain data
 
-No action has been submitted with this library. To get evidence that does not need a key, the
-codec was tested against payloads that other accounts really sent.
+There are two kinds: payloads that other accounts sent (this section, read-only, mainnet and
+testnet), and a run of this library on testnet ("Testnet run" below). Nothing was sent on
+mainnet.
+
+The codec was tested against payloads that other accounts really sent.
 
 The CoreWriter contract emits a `RawAction(address,bytes)` log for every action sent through it.
 `tools/fetch_corewriter_logs.py` sampled these logs over read-only RPC (`eth_getLogs`), and
@@ -207,10 +213,11 @@ the last column:
   Up to six payloads per id and network were checked; the results with the matching record are
   in `test/fixtures/corewriter-effects-*.json`. This is evidence that **the byte layout this
   library decodes is the layout HyperCore acted on** for ids 1, 3, 4, 6, 7 and 13, and for 11 in
-  the cases found. It is still not a submission by this library.
+  the cases found. It is not a submission by this library.
 - "No record found" is not evidence of rejection: the record may be outside what the API returns.
-- For ids 9, 10, 12, 15, 16 and 17 there is only "emitted by a real sender, decodes and
-  re-encodes exactly". For ids 2, 5 and 8 there is nothing from chain data.
+- For ids 9, 10, 12, 15, 16 and 17 the sampled logs give only "emitted by a real sender, decodes
+  and re-encodes exactly". For ids 2, 5 and 8 the sample has nothing. The testnet run below adds
+  to this.
 
 **Action id 14.** Nine mainnet logs in the sample, all from one sender, carry action id 14, which
 is not in the documented table. Each has three 32-byte words after the header. The library does
@@ -227,12 +234,54 @@ the log and nothing else happens (`docs/fork-probe-2026-12-15.txt`). A fork can 
 EVM side only: that the call reaches CoreWriter with the intended bytes. It cannot show what
 HyperCore does with them.
 
-### Testnet submission harness (written, not run)
+### Testnet run (2026-12-15)
 
-`script/TestnetSubmit.s.sol` sends each of the 16 actions once with dust sizes from one testnet
-account and `tools/testnet_readback.py` reads the resulting HyperCore state. The key is taken
-from the environment variable `HV_TESTNET_PRIVATE_KEY` only. **It has never been run**; see
-`docs/TESTNET.md`.
+`script/TestnetSubmit.s.sol` sends one action per transaction from one testnet account (chain id
+998) and `tools/testnet_readback.py` reads the HyperCore state before and after. The key is taken
+from the environment variable `HV_TESTNET_PRIVATE_KEY` only. On 2026-12-15 it was run action by
+action; the full record is [`docs/TESTNET_RUN.md`](docs/TESTNET_RUN.md) and
+`docs/testnet-run/`. What was observed:
+
+| Action id | Result on HyperCore testnet |
+|-----------|-----------------------------|
+| 1 limit order | Effect observed: resting `Gtc` and `Alo` buys with the encoded price, size and client order id; an `Ioc` buy that filled; a reduce-only `Ioc` sell that closed the position. |
+| 2 vault transfer | Effect observed (deposit only): ledger entry and vault equity of 5.0 USDC. |
+| 3 token delegate | Effect observed: delegation, and later undelegation, of 0.01 HYPE. |
+| 4 staking deposit | Effect observed: 0.02 HYPE moved from spot to staking. |
+| 5 staking withdraw | Effect observed, twice: withdrawal initiated and later finalized. |
+| 6 spot send | Effect observed: ledger entry of 2.0 USDC to the recipient. |
+| 7 USD class transfer | Effect observed in both directions. |
+| 8 finalize EVM contract | **No observable effect** (sent from an account that is not a token deployer; expected). |
+| 9 add API wallet | No observable effect with an address that already had a HyperCore balance; effect observed with an unused address (wallet listed). |
+| 10 cancel by oid | Effect observed: the order was cancelled. |
+| 11 cancel by cloid | Effect observed: the order was cancelled. |
+| 12 approve builder fee | Effect observed: maximum builder fee changed from 0 to 1. |
+| 13 send asset | Effect observed: 1.0 USDC from the perp dex to spot. |
+| 15 borrow-lend | Effect observed: supply of 2.0 USDC, a further 1.0, and withdrawal of the maximum. **No observable effect** for a supply of 1.0 USDC into an empty position, in two account modes; this fits a lower bound on the resulting balance that the sources do not state. |
+| 16 set abstraction | Effect observed: mode changed to `disabled` and back to `unifiedAccount`. |
+| 17 outcome operation | Effect observed: split of one share (`wei` 100000) and merge of the maximum. **No observable effect** for `wei` 100000000 (1000 shares in that unit, more than the balance) and for `wei` 100 (not a whole share). One attempt failed before sending. |
+
+All 34 transactions carry a `RawAction` log whose payload equals the encoder output for the
+recorded parameters (`test/unit/TestnetRunFixture.t.sol`, offline, part of `forge test`).
+
+The account, the transaction hashes and the block positions of this run are withheld. The
+payload bytes in the fixture are as emitted except for these substitutions, made consistently
+in the parameters and in the bytes: the sending account, the spot-send recipient, the API
+wallet and the builder address are replaced by the placeholders `0x1000...0001` to
+`0x1000...0004`, the five client order ids by 1 to 5, the order id of the cancel-by-oid
+payload by 1, and the API wallet name by a neutral name of the same length. The test therefore checks the substituted payloads; the transactions cannot be
+looked up from this repository. Anyone can repeat the run with an account of their own using
+`script/TestnetSubmit.s.sol` (`docs/TESTNET.md`).
+
+The run also produced the first successful responses of precompile `0x811` seen for this
+library: it answers once the user has borrow-lend state for the token, and the decoder accepts
+the observed responses (`test/unit/BorrowLendUserStateObserved.t.sol`).
+
+Limits of this evidence: a few parameter sets per action, on testnet, on one day. The amount
+rules found for actions 15 and 17 are what the observations fit, not documented rules. "No
+observable effect" does not distinguish a rejection from an effect that the reads do not show;
+the reads used here expose no rejection reason. **Testnet acceptance is evidence about mainnet,
+not proof.**
 
 ## Reproducing
 
@@ -268,7 +317,11 @@ Ran 1 test for test/fuzz/VaultInvariant.t.sol:VaultInvariantTest
 Suite result: ok. 1 passed; 0 failed; 0 skipped
 Ran 2 tests for test/unit/CoreWriterLogReplay.t.sol:CoreWriterLogReplayTest
 Suite result: ok. 2 passed; 0 failed; 0 skipped
-Ran 11 test suites: 123 tests passed, 0 failed, 0 skipped (123 total tests)
+Ran 1 test for test/unit/TestnetRunFixture.t.sol:TestnetRunFixtureTest
+Suite result: ok. 1 passed; 0 failed; 0 skipped
+Ran 3 tests for test/unit/BorrowLendUserStateObserved.t.sol:BorrowLendUserStateObservedTest
+Suite result: ok. 3 passed; 0 failed; 0 skipped
+Ran 13 test suites: 127 tests passed, 0 failed, 0 skipped (127 total tests)
 ```
 
 Halmos 0.3.3:
@@ -309,8 +362,8 @@ machine, because the machine lacked the disk space to build mathlib a second tim
 route has not been exercised.
 
 The continuous-integration workflow in `.github/workflows/ci.yml` runs `forge fmt --check`,
-`forge build`, `forge test`, `proofs/run.sh` and `lean/scripts/check.sh`. It has **not been executed**: the repository has
-no remote. The recorded results come from a local Windows machine.
+`forge build`, `forge test`, `proofs/run.sh` and `lean/scripts/check.sh`. No result of it is recorded here: **it has not been
+confirmed to pass**. The recorded results come from a local Windows machine.
 
 ## Items that could not be confirmed
 
@@ -323,16 +376,22 @@ Marked `@custom:unverified` in the source:
 
 Confirmed from the documentation but not observed in operation:
 
-- No action was ever submitted to HyperCore with this library. "Confirmed" for an action means
-  its encoding matches the documented table and, for 13 of the 16 ids, payloads that other
-  accounts sent on chain; for 7 ids a matching HyperCore effect of such a payload was found (see
-  "Evidence from real chain data"). Ids 2, 5 and 8 were not seen on chain at all.
+- No action was ever submitted to HyperCore **mainnet** with this library. On testnet, an effect
+  was observed for ids 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 15, 16 and 17, and none for id 8
+  (`docs/TESTNET_RUN.md`). Apart from that, "confirmed" for an action means its encoding
+  matches the documented table and, for 13 of the 16 ids, payloads that other accounts sent on
+  chain; for 7 ids a matching HyperCore effect of such a payload was found (see "Evidence from
+  real chain data"). Ids 2, 5 and 8 were not seen in the sampled logs. For id 8 there is
+  therefore no evidence of acceptance of any kind.
 - All 21 precompile addresses answered a read-only call on mainnet. `0x811`
-  (`borrowLendUserState`) answered every probe with an error: 30 argument encodings on mainnet
-  and 13 on testnet, including tokens for which `0x812` returns a reserve state. No successful
-  response was observed, so its response layout is taken from the reference file only.
+  (`borrowLendUserState`) answered the first probes with an error: 30 argument encodings on
+  mainnet and 13 on testnet, for users without borrow-lend state. It answers with the four
+  words of the reference file for a user that has such state: seen on testnet for the account
+  of the testnet run after its first supply, and on mainnet for a lender found in the sampled
+  logs (`docs/precompile-probe-0x811-success-2026-12-15.txt`).
 - Testnet was probed read-only on 2026-12-15: CoreWriter bytecode is present and `0x800` to
-  `0x814` respond, except `0x802` (error for the probed arguments) and `0x811`. Details are in
+  `0x814` respond, except `0x802` and `0x811` for the first probed arguments (both answered
+  later for the account of the testnet run). Details are in
   `docs/SOURCES.md`.
 
 The library deliberately encodes no scale for USD-denominated fields (`usd`, `ntl`,
@@ -351,11 +410,11 @@ The library deliberately encodes no scale for USD-denominated fields (`usd`, `nt
   checks connect code to formula; the identity of the formula on both sides, and the
   correspondence between the vault model and the contract, are established by reading. Nothing
   covers HyperCore's behaviour, the compiler, or gas.
-- **Not everything is proven.** No action was ever submitted to HyperCore with this library; the
-  evidence from chain data covers 13 of 16 action ids and shows an effect for 7. A successful response
-  of `0x811` was never observed. Dynamic data is proven up to stated lengths only (names up to 128
+- **Not everything is proven.** Acceptance by HyperCore is observed, not proven, and on testnet
+  only: an effect for 15 of the 16 action ids, for the values tried, and none for id 8. No action was ever submitted on mainnet with this library; the evidence from sampled chain
+  data covers 13 of 16 action ids and shows an effect for 7. Dynamic data is proven up to stated lengths only (names up to 128
   bytes, fixed-size responses up to 256 bytes, bounded strings and arrays in variable-size
-  responses). Re-entrancy protection is tested, not proven. The CI workflow and `lake build` have
+  responses). Re-entrancy protection is tested, not proven. The CI workflow has not been confirmed to pass and `lake build` has
   never run. The full list is the section "Still not proven" of `proofs/PROPERTIES.md`.
 - **The vault is a reference.** The manager is fully trusted: it reports the external value and
   receives deployed assets. The proofs concern the accounting given a report, not the truth of the
@@ -388,12 +447,13 @@ proofs/              run scripts, Halmos and Lean reports, properties table, mut
 docs/SOURCES.md      every source, with URL and date
 docs/REVIEW.md       review findings and the changes they led to
 docs/TESTNET.md      the testnet harness and what it needs
-test/fixtures/       sampled CoreWriter logs (public chain data) and their paired effects
-script/              testnet submission script (never run)
-tools/               Windows install shim for Halmos; read-only fetch, pairing and read-back tools
+docs/TESTNET_RUN.md  the testnet run of 2026-12-15, action by action; records in docs/testnet-run/
+test/fixtures/       sampled CoreWriter logs (public chain data), their paired effects, payloads of the testnet run
+script/              testnet submission script (run on testnet only, see docs/TESTNET_RUN.md)
+tools/               Windows install shim for Halmos; read-only fetch, pairing and read-back tools; testnet step driver
 ```
 
 ## License and citation
 
 MIT, see `LICENSE`. Copyright (c) 2026 Patrick S J Loughran. Citation metadata is in
-`CITATION.cff` (the repository URL there is a placeholder until the repository is published).
+`CITATION.cff`.

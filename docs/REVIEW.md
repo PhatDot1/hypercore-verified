@@ -113,7 +113,7 @@ the ones recorded in `docs/SOURCES.md`. Then:
 | P2 | All structs are textually identical to the reference file, except that the reference wraps two single values in structs (`Withdrawable { uint64 }`, `CoreUserExists { bool }`) and the library returns the bare value. The ABI encoding of a struct with one static field is that field, so the decoding is the same. | None needed; noted here. |
 | P3 | All 21 addresses and all argument encodings match, including the order `(perp_dex_index, user)` of the account margin summary and the `uint16` perp index of `position` versus `uint32` of `position2`. | None needed. |
 | P4 | The notes column of the table (builder fee rate in tenths of a basis point, empty API wallet name, sub-account source, zero amount meaning "maximal", unused outcome fields, amount a multiple of the outcome size) was compared with the NatSpec of the encoders. | All are reflected. None needed. |
-| P5 | `0x811` (borrow-lend user state) answered the probe with an error for the arguments tried, so no successful response was observed. Its layout is confirmed from the reference file only. | Already in `docs/SOURCES.md`; repeated in the README. **Later:** probed again with 30 argument encodings on mainnet and 13 on testnet; every one returned an error (section 5, S6). |
+| P5 | `0x811` (borrow-lend user state) answered the probe with an error for the arguments tried, so no successful response was observed. Its layout is confirmed from the reference file only. | Already in `docs/SOURCES.md`; repeated in the README. **Later:** probed again with 30 argument encodings on mainnet and 13 on testnet; every one returned an error (section 5, S6). **Later still:** successful responses were observed once accounts with borrow-lend state were used (section 5, S6). |
 | P6 | Nothing was observed in operation: no action was submitted, testnet was not probed (it was probed read-only later, section 5, S6), and the unit of USD-denominated fields is not given by the sources. | Stated in the README under "Items that could not be confirmed". The two negative-decimals conversions remain `@custom:unverified`. |
 
 ## 3. Vault security reading
@@ -151,7 +151,7 @@ stated plainly?
 | U4 | An outcome operation with a non-zero unused field is silently dropped by HyperCore. | The generic encoder reverts on it and the typed encoders (`encodeSplitOutcome` and so on) do not expose the unused field. |
 | U5 | `floorWirePx` returns zero for a price below the smallest increment; `evmToCoreWei` returns dust that the bridge burns. A caller who ignores either return value loses money. | Both are in the NatSpec; the example checks for zero. |
 | U6 | The CI workflow referred to a file that does not exist, `halmos.toml` stated a different timeout from the one used, and build artefacts of the Windows shim were in the tree. | Fixed. |
-| U7 | The CI workflow has never run, and the install command contains a placeholder owner because the repository is not published. | Stated in the README. |
+| U7 | The CI workflow has not been confirmed to pass. | Stated in the README. |
 | U8 | "Not audited" and the list of unproven properties must be impossible to miss. | First block of the README, and the Limitations section. |
 
 ## 5. Second pass: closing the open items
@@ -172,9 +172,9 @@ in the supported range. The chain and its one unchecked joint are described in
 | S3 | Notional consistency; the no-wrap step L5; full-range deposit-then-redeem and pro-rata | Lean `perp_notional_consistent`, `spot_notional_consistent`, `evmToShares_eq`, `evmToAssets_eq`, `deposit_then_redeem_le`, `toAssets_mul_shares_le`, with bridge checks. |
 | S4 | Whole-history vault invariants | Lean induction over a transition system (`inv_of_reachable`). While matching the model to the checks, the assumption "receiver is not the vault" was removed from the Halmos checks. The redeem check then timed out with Yices in the case receiver = vault; it was split into two checks and the vault solver was changed to Bitwuzla, which decides all nine. The step checks now also assert the pre-conditions the model uses (shares at most the balance, amounts at most idle or external assets, supply at most the cap) and the two constants. **The correspondence between model and contract is by reading**, and is listed as not proven. |
 | S5 | Dynamic lengths | Every add-API-wallet name length up to 128 bytes and every fixed-size response length up to 256 bytes, by branching on a symbolic length. A first run of these checks silently explored only 20 lengths: Halmos' loop bound applies to the repeated symbolic comparison, and it printed a warning. The bound was raised to 300 for the three test contracts with such checks and `proofs/run.sh` now copies any such warning into the report; the recorded run has none. (Raising it for every contract made the unit-conversion checks, which contain the library's one symbolic loop, several times slower, so the other contracts keep 20.) The five variable-size readers got their first symbolic checks (failed call, short response, well-formed response with bounded lengths). Unbounded lengths and malformed variable-size responses remain unproven: Halmos needs a concrete length for each case. |
-| S6 | Precompile `0x811`; testnet | Read-only probes only. `0x811` returned an error for all 30 argument encodings tried on mainnet, including tokens for which `0x812` reports a reserve, and for all 13 on testnet. No successful response was observed; this stays unproven. Testnet otherwise matches mainnet (`docs/SOURCES.md`). |
+| S6 | Precompile `0x811`; testnet | Read-only probes only. `0x811` returned an error for all 30 argument encodings tried on mainnet, including tokens for which `0x812` reports a reserve, and for all 13 on testnet. No successful response was observed at that point. Testnet otherwise matches mainnet (`docs/SOURCES.md`). **Closed later on 2026-12-15:** those probes used users without borrow-lend state. For the account of the testnet run after its first supply, and for a mainnet lender found in the sampled logs, `0x811` returns the four words of the reference file, and the library decoder accepts them (`test/unit/BorrowLendUserStateObserved.t.sol`). |
 
-| S7 | "Never submitted to HyperCore" | Still true for this library. Closed as far as it goes without a key: 201 real CoreWriter payloads (13 of the 16 action ids) decode and re-encode byte for byte, and for ids 1, 3, 4, 6, 7, 13 and some of 11 a matching HyperCore record of the sender was found. Ids 2, 5, 8 never appeared; ids 9, 10, 12, 15, 16, 17 are "emitted only". An undocumented action id 14 was found on mainnet. A fork was checked and cannot settle the question (precompiles return empty data). A testnet harness was written and not run. |
+| S7 | "Never submitted to HyperCore" | True for mainnet; no longer true for testnet (end of this row). First closed as far as it goes without a key: 201 real CoreWriter payloads (13 of the 16 action ids) decode and re-encode byte for byte, and for ids 1, 3, 4, 6, 7, 13 and some of 11 a matching HyperCore record of the sender was found. Ids 2, 5, 8 never appeared; ids 9, 10, 12, 15, 16, 17 are "emitted only". An undocumented action id 14 was found on mainnet. A fork was checked and cannot settle the question (precompiles return empty data). A testnet harness was written and, later on 2026-12-15, run on testnet action by action: an effect on HyperCore testnet was observed for ids 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13 and 16 in a first session, and for ids 15 and 17 in a second one once the amounts were right (2.0 USDC for a first supply; 100000 `wei` per outcome share); none for id 8, which needs a token deployer (`docs/TESTNET_RUN.md`). The account, transaction hashes and block positions of that run are withheld and a few values in the published payloads are substituted, as that file states; the run can be repeated with any account using `script/TestnetSubmit.s.sol`. Nothing was submitted on mainnet; testnet acceptance is evidence about mainnet, not proof. |
 
 Findings of the second pass about the method itself:
 
@@ -238,7 +238,10 @@ Findings of the second pass about the method itself:
 | Vault: transfer does not debit the sender | `VaultSymTest`: `check_transfer_effects` | bitwuzla | Killed |
 | Share math: deposit without the virtual asset in the divisor, second solver | `ShareMathLemmaSymTest`: `check_toShares_isMulDivDown` | yices | Killed |
 
-45 runs: 42 killed, 2 inconclusive, 1 survived.
+45 runs: 42 killed, 2 inconclusive, 1 survived. The whole set was run again on 2026-12-15 with the
+same result, run for run; `proofs/mutation-report.txt` is the output of that second run and ends
+with a summary that counts runs and distinct defects (42 defects, 42 killed by at least one run,
+0 not killed).
 
 - The two inconclusive runs are solver timeouts of `cvc5-int` on a query that has a counterexample
   ("quotient rounds up" and "deposit without the virtual asset in the divisor"). The same two
@@ -249,6 +252,14 @@ Findings of the second pass about the method itself:
   The same defect is killed by the bridge check `check_floorWirePx_matchesFormulaPerMagnitude`
   (next row of the table).
 - Counting each defect once: 42 distinct defects, every one killed by at least one check.
+- None of the three is an equivalent mutant: each changes observable behaviour and each is killed
+  by a symbolic check (the Yices rows and the bridge-check row above). They are also detected without a solver: with
+  each of the three defects applied in turn, `forge test` (symbolic tests excluded) failed, with
+  4, 5 and 1 failing tests respectively (among them `test_floorWirePx_examples`,
+  `test_inflationAttack_isUnprofitable`); checked on 2026-12-15, sources restored afterwards.
+- What stays true: with `cvc5-int` and a 60 second limit, the two share-arithmetic queries are
+  not decided when a counterexample exists. The recorded passing runs of the same checks use
+  `cvc5-int`; a timeout there would be reported as a timeout, not as a pass.
 
 ## Summary of changes made by this review
 

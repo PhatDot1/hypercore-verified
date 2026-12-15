@@ -6,6 +6,10 @@ Halmos check, records whether the check now fails, and restores the source file.
 still passes on the mutated code would be vacuous for that defect ("SURVIVED"). A solver
 timeout is recorded as "INCONCLUSIVE".
 
+Three defects appear in two runs each: one where a weaker set of checks or the default solver
+does not detect the defect, and one with the check or solver that does. The summary at the end
+of a full run counts distinct defects and how many were killed by at least one run.
+
 Usage:  python proofs/mutation_check.py [name-filter]
 Output: proofs/mutation-report.txt (rewritten on every full run, appended on filtered runs)
 """
@@ -466,6 +470,7 @@ def main():
             report.write("Mutation checks\n===============\n")
             report.write("Each entry: one change to the library source, the Halmos check run against it,\n")
             report.write("and the outcome. KILLED means the check failed on the mutated code, as it should.\n\n")
+        results = []
         for name, rel, old, new, contract, function, solver in selected:
             path = os.path.join(ROOT, rel)
             with open(path, encoding="utf-8", newline="") as f:
@@ -488,6 +493,25 @@ def main():
             report.write(text)
             report.flush()
             print(text, end="", flush=True)
+            results.append(((rel, old, new), verdict))
+        if not name_filter:
+            # A defect (one change to one file) can be the subject of several runs, with
+            # different checks or solvers. It counts as detected if any of its runs killed it.
+            defects = {}
+            for key, verdict in results:
+                defects.setdefault(key, []).append(verdict)
+            killed = sum(1 for v in defects.values() if "KILLED" in v)
+            count = lambda x: sum(1 for _, v in results if v == x)
+            summary = (
+                "Summary\n-------\n"
+                f"runs: {len(results)} (KILLED {count('KILLED')}, INCONCLUSIVE {count('INCONCLUSIVE')}, "
+                f"SURVIVED {count('SURVIVED')}, other {len(results) - count('KILLED') - count('INCONCLUSIVE') - count('SURVIVED')})\n"
+                f"distinct defects: {len(defects)}\n"
+                f"defects killed by at least one run: {killed}\n"
+                f"defects not killed by any run: {len(defects) - killed}\n"
+            )
+            report.write(summary)
+            print(summary, end="", flush=True)
 
 
 if __name__ == "__main__":

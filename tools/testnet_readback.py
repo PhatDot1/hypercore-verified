@@ -3,9 +3,11 @@
 
 Companion of script/TestnetSubmit.s.sol: run it before and after the script and compare.
 It uses eth_call on the read precompiles and the public info API. No key, no transaction.
-THIS TOOL HAS NOT BEEN RUN AGAINST A FUNDED ACCOUNT.
-
 Usage:  python tools/testnet_readback.py <account address> [perp index] [token index]
+            [since ms] [builder address]
+
+With `since`, the history lists (ledger updates, order history, staking history) are cut to
+entries at or after that time, so that a before/after pair stays small.
 """
 
 import json
@@ -46,6 +48,8 @@ def main():
     user = sys.argv[1].lower()
     perp = int(sys.argv[2]) if len(sys.argv) > 2 else 0
     token = int(sys.argv[3]) if len(sys.argv) > 3 else 0
+    since = int(sys.argv[4]) if len(sys.argv) > 4 else 0
+    builder = sys.argv[5].lower() if len(sys.argv) > 5 else None
     u = word(int(user, 16))
     state = {
         "account": user,
@@ -58,6 +62,8 @@ def main():
             "0x80f accountMarginSummary(dex 0, user)": call(0x80F, word(0) + u),
             "0x810 coreUserExists(user)": call(0x810, u),
             "0x811 borrowLendUserState(user, token)": call(0x811, u + word(token)),
+            "0x811 borrowLendUserState(user, token 0)": call(0x811, u + word(0)),
+            "0x802 userVaultEquity(user, HLP)": call(0x802, u + word(0xA15099A30BBF2E68942D6F4C43D70D04FAEAB0A0)),
             "0x809 l1BlockNumber()": call(0x809, ""),
         },
         "info": {
@@ -71,9 +77,22 @@ def main():
                 "delegatorSummary",
                 "extraAgents",
                 "userVaultEquities",
+                "userAbstraction",
+                "historicalOrders",
+                "delegatorHistory",
+                "borrowLendUserState",
             )
         },
     }
+    if builder:
+        state["info"]["maxBuilderFee"] = post(INFO, {"type": "maxBuilderFee", "user": user, "builder": builder})
+    info = state["info"]
+    if isinstance(info.get("userNonFundingLedgerUpdates"), list):
+        info["userNonFundingLedgerUpdates"] = [x for x in info["userNonFundingLedgerUpdates"] if x["time"] >= since]
+    if isinstance(info.get("delegatorHistory"), list):
+        info["delegatorHistory"] = [x for x in info["delegatorHistory"] if x["time"] >= since]
+    if isinstance(info.get("historicalOrders"), list):
+        info["historicalOrders"] = [x for x in info["historicalOrders"] if x["statusTimestamp"] >= since]
     json.dump(state, sys.stdout, indent=1)
     print()
 

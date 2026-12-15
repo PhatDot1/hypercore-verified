@@ -63,9 +63,30 @@ mainnet (block `0x3369061`). The requests and responses are in
 - No address known to hold borrow or lend state was used: finding one needs an indexer or an
   account of one's own, and no account or key was used here.
 
-Conclusion: **no successful response of `0x811` has been observed.** Its argument encoding and its
+Conclusion at that point: **no successful response of `0x811` had been observed.** This changed
+later the same day, see "Successful responses of `0x811`" below. Its argument encoding and its
 response layout are taken from the reference file `L1Read.sol` only. Whether the precompile is
 enabled on mainnet for any argument is not known from these probes.
+
+### Successful responses of `0x811`, 2026-12-15
+
+Requests and responses: [`precompile-probe-0x811-success-2026-12-15.txt`](precompile-probe-0x811-success-2026-12-15.txt)
+and the step files 24 to 30 in `testnet-run/`.
+
+- Testnet: for the account of the testnet run and token 0, `0x811` returned `PrecompileError`
+  before the account's first supply and four words afterwards (borrow basis 0, borrow value 0,
+  supply basis 200000000, supply value 199999999 after a supply of 2.0 USDC). After everything
+  was withdrawn it returned four zero words, not an error.
+- Mainnet: for an account that appears as a borrow-lend sender in the sampled CoreWriter logs
+  (`0x6cd5661646289fb6e65ea5c032310fded797d0a2`) and token 0, it returned four words whose
+  supply values, read with 8 decimals, are of the size the info API reports for that account.
+- For a token in which the same user has no state it still returned `PrecompileError`.
+- The info API request `borrowLendUserState` (`{"type": "borrowLendUserState", "user": ...}`)
+  returns the same state per token.
+
+So the argument encoding `abi.encode(address, uint64)` and the four-word response of the
+reference file are confirmed by observation, for these accounts. The earlier errors were
+answers for users without state.
 
 ### Testnet, 2026-12-15
 
@@ -121,8 +142,9 @@ source** for: action id, field order, Solidity types, and code values of the enu
 | 17 | Outcome operation | D2 | Confirmed |
 
 "Confirmed" means the encoding matches the documentation. It does not mean that an action was
-submitted to HyperCore and observed to execute: no transaction was sent while building this
-library.
+submitted to HyperCore and observed to execute. What was observed when the actions were sent on
+testnet on 2026-12-15 (an effect for 15 ids, none for id 8) is in
+`docs/TESTNET_RUN.md`. Nothing was sent on mainnet.
 
 ### Read precompiles
 
@@ -148,7 +170,7 @@ address was observed to respond on mainnet.
 | `0x80e` | `bbo` | F2 | Response of 2 words |
 | `0x80f` | `accountMarginSummary` | F2 | Response of 4 words |
 | `0x810` | `coreUserExists` | F2 | Response of 1 word |
-| `0x811` | `borrowLendUserState` | F2 | Every probe returned `PrecompileError` (30 argument encodings on mainnet, 13 on testnet); no successful response was observed, the layout is from F2 only |
+| `0x811` | `borrowLendUserState` | F2 | `PrecompileError` for users without borrow-lend state for the token (30 argument encodings on mainnet, 13 on testnet); response of 4 words for users with such state (one mainnet account, one testnet account) |
 | `0x812` | `borrowLendReserveState` | F2 | Response of 8 words |
 | `0x813` | `position2` | F2 | Response of 5 words |
 | `0x814` | `outcomeStatus` | F2 | Response of 3 words |

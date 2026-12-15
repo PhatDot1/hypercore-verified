@@ -7,9 +7,9 @@ import {CoreActionSender as S} from "../src/CoreActionSender.sol";
 
 /// @notice Sends each of the 16 documented CoreWriter actions once, with dust sizes, from one
 ///         account on HyperEVM **testnet** (chain id 998).
-/// @dev THIS SCRIPT HAS NEVER BEEN RUN. It was written so that the owner of a funded testnet
-///      account can run it; no transaction has been sent with it or with any other part of this
-///      repository.
+/// @dev The actions were sent one at a time with `only(uint256)` on 2026-12-15, in two sessions;
+///      the transactions, the parameters used and the observed effects are recorded in
+///      docs/TESTNET_RUN.md. `run()` (all 16 in one invocation) has not been used.
 ///
 ///      Key handling. The key is read from the environment variable HV_TESTNET_PRIVATE_KEY and
 ///      from nowhere else. It is passed to `vm.startBroadcast` and is never logged or written.
@@ -83,22 +83,29 @@ contract TestnetSubmit is Script {
     function _send(uint256 id, address sender) internal {
         console2.log("sending action id", id);
         if (id == 1) {
-            // A resting buy far below the market, so that it does not trade. The order value
-            // must reach the exchange minimum (10 USD at the time of writing).
+            // Default: a resting buy far below the market, so that it does not trade. The order
+            // value must reach the exchange minimum (10 USD at the time of writing). HV_TIF is
+            // the enum index (0 Alo, 1 Gtc, 2 Ioc); HV_IS_BUY and HV_REDUCE_ONLY set the flags.
             S.limitOrder({
                 asset: uint32(vm.envOr("HV_PERP", uint256(0))),
-                isBuy: true,
+                isBuy: vm.envOr("HV_IS_BUY", true),
                 limitPx: uint64(vm.envOr("HV_LIMIT_PX_WIRE", uint256(1_000 * 1e8))),
                 sz: uint64(vm.envOr("HV_SZ_WIRE", uint256(1e8 / 100))),
-                reduceOnly: false,
-                tif: C.Tif.Gtc,
+                reduceOnly: vm.envOr("HV_REDUCE_ONLY", false),
+                tif: C.Tif(uint8(vm.envOr("HV_TIF", uint256(1)))),
                 cloid: uint128(vm.envOr("HV_CLOID", uint256(1)))
             });
         } else if (id == 2) {
-            S.vaultTransfer(vm.envAddress("HV_VAULT"), true, uint64(vm.envOr("HV_VAULT_USD", uint256(5e6))));
+            S.vaultTransfer(
+                vm.envAddress("HV_VAULT"),
+                vm.envOr("HV_VAULT_IS_DEPOSIT", true),
+                uint64(vm.envOr("HV_VAULT_USD", uint256(5e6)))
+            );
         } else if (id == 3) {
             S.tokenDelegate(
-                vm.envAddress("HV_VALIDATOR"), uint64(vm.envOr("HV_DELEGATE_WEI", uint256(1e6))), false
+                vm.envAddress("HV_VALIDATOR"),
+                uint64(vm.envOr("HV_DELEGATE_WEI", uint256(1e6))),
+                vm.envOr("HV_IS_UNDELEGATE", false)
             );
         } else if (id == 4) {
             S.stakingDeposit(uint64(vm.envOr("HV_STAKE_WEI", uint256(2e6))));
@@ -111,8 +118,10 @@ contract TestnetSubmit is Script {
                 uint64(vm.envOr("HV_SPOT_SEND_WEI", uint256(1e8)))
             );
         } else if (id == 7) {
-            // Perp to spot, so that the spot actions below have a balance.
-            S.usdClassTransfer(uint64(vm.envOr("HV_CLASS_TRANSFER_USD", uint256(5e6))), false);
+            // Default direction: perp to spot, so that the spot actions have a balance.
+            S.usdClassTransfer(
+                uint64(vm.envOr("HV_CLASS_TRANSFER_USD", uint256(5e6))), vm.envOr("HV_CLASS_TO_PERP", false)
+            );
         } else if (id == 8) {
             // Only a token deployer can finalize; from any other account HyperCore is expected
             // to reject this. It is sent to exercise the encoding.
@@ -139,28 +148,34 @@ contract TestnetSubmit is Script {
                 uint64(vm.envOr("HV_BUILDER_FEE_RATE", uint256(1))), vm.envAddress("HV_BUILDER")
             );
         } else if (id == 13) {
-            // The sender's own USDC from the default perp dex to its spot balance.
+            // Default: the sender's own USDC from the default perp dex to its spot balance.
             S.sendAsset({
                 destination: sender,
                 subAccount: address(0),
-                sourceDex: 0,
-                destinationDex: C.SPOT_DEX,
+                sourceDex: uint32(vm.envOr("HV_SEND_ASSET_SOURCE_DEX", uint256(0))),
+                destinationDex: uint32(vm.envOr("HV_SEND_ASSET_DEST_DEX", uint256(C.SPOT_DEX))),
                 token: uint64(vm.envOr("HV_SEND_ASSET_TOKEN", uint256(0))),
                 weiAmount: uint64(vm.envOr("HV_SEND_ASSET_WEI", uint256(1e8)))
             });
         } else if (id == 15) {
+            // Default: supply 2.0 USDC. On 2026-12-15 a supply of 1.0 USDC into an empty position
+            // had no observable effect on testnet and 2.0 had one (docs/TESTNET_RUN.md).
             S.borrowLend(
-                C.BorrowLendOp.Supply,
+                C.BorrowLendOp(uint8(vm.envOr("HV_LEND_OP", uint256(0)))),
                 uint64(vm.envOr("HV_LEND_TOKEN", uint256(0))),
-                uint64(vm.envOr("HV_LEND_WEI", uint256(1e8)))
+                uint64(vm.envOr("HV_LEND_WEI", uint256(2e8)))
             );
         } else if (id == 16) {
             // Changes the account mode of the sender. Default: unified account.
             S.setAbstraction(sender, C.Abstraction(uint8(vm.envOr("HV_ABSTRACTION", uint256(1)))));
         } else if (id == 17) {
-            S.splitOutcome(
-                uint32(vm.envOr("HV_OUTCOME", uint256(0))), uint64(vm.envOr("HV_OUTCOME_WEI", uint256(1e8)))
-            );
+            uint32 outcome = uint32(vm.envOr("HV_OUTCOME", uint256(0)));
+            // Default: one share. On 2026-12-15, 100000 wei was one share of the outcome tried
+            // on testnet (docs/TESTNET_RUN.md); the sources do not state the unit.
+            uint64 weiAmount = uint64(vm.envOr("HV_OUTCOME_WEI", uint256(1e5)));
+            // HV_OUTCOME_OP: 0 splits the outcome (default), 1 merges it back.
+            if (vm.envOr("HV_OUTCOME_OP", uint256(0)) == 1) S.mergeOutcome(outcome, weiAmount);
+            else S.splitOutcome(outcome, weiAmount);
         } else {
             revert UnknownAction(id);
         }
