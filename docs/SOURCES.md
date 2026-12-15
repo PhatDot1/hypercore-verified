@@ -1,8 +1,7 @@
 # Sources
 
-Every fact encoded in this library was taken from the sources listed here. All of them were read on
-**2026-12-15**. HyperCore interfaces change over time (new actions and precompiles have been added
-repeatedly), so re-check these sources before relying on the library.
+Every fact encoded in this library comes from the sources listed here, read on **2026-12-15**.
+HyperCore interfaces change: actions and precompiles are added over time.
 
 ## Primary sources
 
@@ -16,7 +15,7 @@ repeatedly), so re-check these sources before relying on the library.
 | D4 | Interaction timings | https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/hyperevm/interaction-timings | Order of processing within a block; the acting account must already exist on HyperCore. |
 | D5 | Tick and lot size | https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/tick-and-lot-size | Price rule (5 significant figures, `MAX_DECIMALS - szDecimals` decimal places, `MAX_DECIMALS` 6 for perps and 8 for spot, integer prices always allowed), size rule, and the examples used as tests. |
 | D6 | Asset IDs | https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/asset-ids | Spot asset id `10000 + index`, builder-deployed perp id `100000 + dex * 10000 + index`, outcome encoding `10 * outcome + side` and asset id `100000000 + encoding`, and the examples used as tests. |
-| D7 | Exchange endpoint | https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/exchange-endpoint | Read only to look for a statement of the raw USD unit. It states 6 decimals for the `ntli` field of the API action `updateIsolatedMargin`; it does not describe the CoreWriter fields. |
+| D7 | Exchange endpoint | https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/exchange-endpoint | States 6 decimals for the `ntli` field of the API action `updateIsolatedMargin`; it does not describe the CoreWriter fields. |
 
 The pages were fetched in their Markdown form (the same URL with `.md` appended).
 
@@ -43,74 +42,62 @@ Endpoint `https://rpc.hyperliquid.xyz/evm`, `eth_chainId` = `0x3e7` (999). Only 
 | `eth_getCode(0x3333333333333333333333333333333333333333)` | Non-empty runtime bytecode. It dispatches on selector `0x17938e13`, which is `sendRawAction(bytes)`, and emits a log with topic `0x8c7f585fb295f7eb1e6aeb8fba61b23a4fe60beda405f0045073b185c74412e3`, which is `keccak256("RawAction(address,bytes)")`. Compiler metadata indicates solc 0.8.28. This matches F1. |
 | `eth_getCode(0x2222222222222222222222222222222222222222)` | Non-empty runtime bytecode (the HYPE transfer contract described in D3). |
 | `eth_getCode(0x0000000000000000000000000000000000000809)` | Empty (`0x`): the read precompiles are native, they have no EVM bytecode. |
-| `eth_call` to each of `0x800` to `0x814` | Each address answered with data of the size expected from F2, or with `PrecompileError` for an argument it does not accept (`0x811` for the probed user and token). The full request and response of every call is recorded in [`precompile-probe-2026-12-15.txt`](precompile-probe-2026-12-15.txt). |
+| `eth_call` to each of `0x800` to `0x814` | Each address answered with data of the size expected from F2, or with `PrecompileError` for an argument it does not accept. Requests and responses: [`precompile-probe-2026-12-15.txt`](precompile-probe-2026-12-15.txt). |
 | `eth_call` to `0x815` | Success with empty data: there is no precompile at the next address. |
 
 Several of the recorded responses are used as fixtures in `test/unit/CoreRead.t.sol`.
 
-### Further probes of `0x811`, 2026-12-15
+### Precompile `0x811`, 2026-12-15
 
-`0x811` (`borrowLendUserState(user, token)`) was probed again with read-only `eth_call` requests on
-mainnet (block `0x3369061`). The requests and responses are in
-[`precompile-probe-0x811-2026-12-15.txt`](precompile-probe-0x811-2026-12-15.txt).
+Records: [`precompile-probe-0x811-2026-12-15.txt`](precompile-probe-0x811-2026-12-15.txt),
+[`precompile-probe-0x811-success-2026-12-15.txt`](precompile-probe-0x811-success-2026-12-15.txt),
+and step files 24 to 30 in `testnet-run/`.
 
-- `0x812` (`borrowLendReserveState(token)`) answers with 8 words for tokens 0, 150, 197 and 268
-  and with `PrecompileError` for tokens 1, 235 and 999999. Tokens 0, 150 and 268 were therefore
-  used as tokens that have a reserve.
-- `0x811` returned `PrecompileError` for all 24 combinations of six user addresses with tokens 0,
-  150, 1 and 268, and for six other encodings of the arguments (order swapped, user only, token
-  only, empty input, packed encoding). `eth_estimateGas` returned the same error.
-- No address known to hold borrow or lend state was used: finding one needs an indexer or an
-  account of one's own, and no account or key was used here.
-
-Conclusion at that point: **no successful response of `0x811` had been observed.** This changed
-later the same day, see "Successful responses of `0x811`" below. Its argument encoding and its
-response layout are taken from the reference file `L1Read.sol` only. Whether the precompile is
-enabled on mainnet for any argument is not known from these probes.
-
-### Successful responses of `0x811`, 2026-12-15
-
-Requests and responses: [`precompile-probe-0x811-success-2026-12-15.txt`](precompile-probe-0x811-success-2026-12-15.txt)
-and the step files 24 to 30 in `testnet-run/`.
-
-- Testnet: for the account of the testnet run and token 0, `0x811` returned `PrecompileError`
-  before the account's first supply and four words afterwards (borrow basis 0, borrow value 0,
-  supply basis 200000000, supply value 199999999 after a supply of 2.0 USDC). After everything
-  was withdrawn it returned four zero words, not an error.
-- Mainnet: for an account that appears as a borrow-lend sender in the sampled CoreWriter logs
-  (`0x6cd5661646289fb6e65ea5c032310fded797d0a2`) and token 0, it returned four words whose
-  supply values, read with 8 decimals, are of the size the info API reports for that account.
-- For a token in which the same user has no state it still returned `PrecompileError`.
-- The info API request `borrowLendUserState` (`{"type": "borrowLendUserState", "user": ...}`)
-  returns the same state per token.
-
-So the argument encoding `abi.encode(address, uint64)` and the four-word response of the
-reference file are confirmed by observation, for these accounts. The earlier errors were
-answers for users without state.
+- `0x811` (`borrowLendUserState(user, token)`) takes `abi.encode(address, uint64)` and returns four
+  words (borrow basis, borrow value, supply basis, supply value) for a user that has state in the
+  token. Observed for one testnet account and one mainnet account, token 0.
+- For a user without state in the token it returns `PrecompileError`: 30 argument encodings on
+  mainnet, 13 on testnet.
+- After a full withdrawal it returns four zero words, not an error (testnet).
+- `0x812` (`borrowLendReserveState(token)`) returns 8 words for tokens 0, 150, 197 and 268 and
+  `PrecompileError` for tokens 1, 235 and 999999 (mainnet).
+- The info API request `borrowLendUserState` returns the same state per token.
 
 ### Testnet, 2026-12-15
 
-Endpoint `https://rpc.hyperliquid-testnet.xyz/evm`, `eth_chainId` = `0x3e6` (998), block
-`0x44e9dab`. Read-only requests only; the record is
+Endpoint `https://rpc.hyperliquid-testnet.xyz/evm`, `eth_chainId` = `0x3e6` (998). Record:
 [`precompile-probe-testnet-2026-12-15.txt`](precompile-probe-testnet-2026-12-15.txt).
 
 - The CoreWriter address holds bytecode that dispatches on selector `0x17938e13`.
-- `0x800` to `0x814` answered with data, with two exceptions: `0x802` returned `PrecompileError`
-  for the probed arguments (a user and a mainnet vault address, which need not exist on testnet),
-  and `0x811` returned `PrecompileError` for all 13 argument combinations tried.
-- `0x815` returned success with empty data, as on mainnet.
+- `0x800` to `0x814` answer with data, except `0x802` for a vault that does not exist on testnet
+  and `0x811` for users without state.
+- `0x815` returns success with empty data, as on mainnet.
 
-### CoreWriter logs and a fork, 2026-12-15
+### Builder dexes, 2026-12-15
+
+Read-only probes of both networks with `tools/builder_dex_probe.py`. Records:
+[`builder-dex-probe-mainnet-2026-12-15.txt`](builder-dex-probe-mainnet-2026-12-15.txt),
+[`builder-dex-probe-testnet-2026-12-15.txt`](builder-dex-probe-testnet-2026-12-15.txt). Info API
+request types used: `perpDexs`, `meta` and `metaAndAssetCtxs` with a `dex` field,
+`clearinghouseState` with a `dex` field, `spotClearinghouseState`, `perpDexLimits`,
+`userAbstraction`, `historicalOrders`, `userNonFundingLedgerUpdates`. The rules they establish are
+in [`BUILDER_DEX.md`](BUILDER_DEX.md).
+
+| # | Page | URL | What was taken from it |
+|---|------|-----|------------------------|
+| D8 | HIP-3: Builder-deployed perpetuals | https://hyperliquid.gitbook.io/hyperliquid-docs/hyperliquid-improvement-proposals-hips/hip-3-builder-deployed-perpetuals | Each perp dex has independent margining, order books and deployer settings; any quote asset can be the collateral of a dex; the deployer sets oracle prices and leverage limits; asset ids follow D6. |
+
+### CoreWriter logs, 2026-12-15
 
 - Read-only `eth_getLogs` on the CoreWriter address, mainnet blocks 53,881,637 to 53,912,136 and
   testnet blocks 72,245,857 to 72,265,856 (`tools/fetch_corewriter_logs.py`; fixtures in
-  `test/fixtures/`). Action ids seen: 1, 3, 4, 6, 7, 9, 10, 11, 12, 13, 15, 16 on mainnet and 1, 3,
-  6, 7, 9, 11, 12, 13, 15, 16, 17 on testnet. Ids 2, 5 and 8 were not seen.
-- **Action id 14** was seen in nine mainnet logs from one sender. It is not in the documented
-  action table, and it is not implemented.
-- Public info API (`https://api.hyperliquid.xyz/info` and the testnet equivalent), request types
-  `spotMeta`, `userNonFundingLedgerUpdates`, `historicalOrders`, `delegatorHistory`, used by
-  `tools/pair_effects.py` to look for a HyperCore record matching a sampled log.
+  `test/fixtures/`). Action ids present: 1, 3, 4, 6, 7, 9, 10, 11, 12, 13, 15, 16 on mainnet and 1,
+  3, 6, 7, 9, 11, 12, 13, 15, 16, 17 on testnet. Ids 2, 5 and 8 are absent.
+- Action id 14 appears in nine mainnet logs from one sender. It is not in the documented action
+  table and is not implemented.
+- Info API request types `spotMeta`, `userNonFundingLedgerUpdates`, `historicalOrders`,
+  `delegatorHistory` are used by `tools/pair_effects.py` to match a sampled log with a HyperCore
+  record.
 - An `anvil` fork of mainnet returns empty data for the read precompiles
   ([`fork-probe-2026-12-15.txt`](fork-probe-2026-12-15.txt)).
 
@@ -141,10 +128,8 @@ source** for: action id, field order, Solidity types, and code values of the enu
 | 16 | Set abstraction | D2 | Confirmed |
 | 17 | Outcome operation | D2 | Confirmed |
 
-"Confirmed" means the encoding matches the documentation. It does not mean that an action was
-submitted to HyperCore and observed to execute. What was observed when the actions were sent on
-testnet on 2026-12-15 (an effect for 15 ids, none for id 8) is in
-`docs/TESTNET_RUN.md`. Nothing was sent on mainnet.
+"Confirmed" means the encoding matches the documentation. Effects observed on testnet (15 ids with
+an effect, none for id 8) are in `docs/TESTNET_RUN.md`. Nothing was sent on mainnet.
 
 ### Read precompiles
 
@@ -182,7 +167,7 @@ address was observed to respond on mainnet.
 | `CoreUnits.evmToCoreWei` for negative `evmExtraWeiDecimals` | D3 defines the field and its range `[-2, 18]` and gives one worked example with a positive value. The multiplication for negative values follows from the definition; there is no worked example. |
 | `CoreUnits.coreToEvmWei` for negative `evmExtraWeiDecimals` | D3 does not state what HyperCore does with an amount that is not a whole number of EVM units. The function rounds down and reports the remainder. |
 
-### Facts this library deliberately does not encode
+### Facts the library does not encode
 
 | Topic | Reason |
 |-------|--------|
@@ -193,15 +178,15 @@ address was observed to respond on mainnet.
 
 ## Existing community libraries (prior art)
 
-These were looked at to describe accurately what already exists. No code was copied from them.
+No code was copied from them.
 
 | Library | URL | Read on | Summary |
 |---------|-----|---------|---------|
 | hyper-evm-lib | https://github.com/hyperliquid-dev/hyper-evm-lib (commit `e3cc676`, pushed 2026-12-07) | 2026-12-15 | MIT. A broad toolkit: wrappers for CoreWriter actions and read precompiles, EVM to Core bridging helpers with decimal conversion, an on-chain token registry, and a local simulator of HyperCore for Foundry tests. Its constants file at that commit lists actions 1 to 13, 15 and 16 and precompiles `0x800` to `0x813`. It is tested with unit tests against its simulator. The README and file list were read; no symbolic or formal verification artefacts were found in the repository file list. |
 | @native-markets/hyperevm-tools | https://www.pkgstats.com/pkg:@native-markets/hyperevm-tools | 2026-12-15 (package listing only) | MIT. A Solidity library based on the `L1Read` and `CoreWriter` reference files, with tests that call the testnet precompiles. Only the package description was read. |
 
-What this repository adds is narrower in features and different in kind: machine-checked
-statements (Halmos) about the byte layout of every documented action, about the decoders being exact
+This repository is narrower in features. It adds machine-checked
+statements (Halmos, Lean) about the byte layout of every documented action, about the decoders being exact
 inverses, about the unit conversions, and about a reference vault's accounting. It also covers
 action 17 and precompile `0x814`, which were in the documentation on the date above. It does not
 provide a HyperCore simulator, a token registry or bridging helpers.

@@ -7,15 +7,15 @@ import {CoreActionSender as S} from "../src/CoreActionSender.sol";
 
 /// @notice Sends each of the 16 documented CoreWriter actions once, with dust sizes, from one
 ///         account on HyperEVM **testnet** (chain id 998).
-/// @dev The actions were sent one at a time with `only(uint256)` on 2026-12-15, in two sessions;
-///      the transactions, the parameters used and the observed effects are recorded in
-///      docs/TESTNET_RUN.md. `run()` (all 16 in one invocation) has not been used.
+/// @dev Results of sending the actions one at a time with `only(uint256)` on 2026-12-15 are in
+///      docs/TESTNET_RUN.md and docs/BUILDER_DEX.md. `run()` (all 16 in one invocation) has not
+///      been used.
 ///
 ///      Key handling. The key is read from the environment variable HV_TESTNET_PRIVATE_KEY and
 ///      from nowhere else. It is passed to `vm.startBroadcast` and is never logged or written.
 ///      Do not put it in a file inside this repository.
 ///
-///      What this can and cannot show. Each call makes CoreWriter emit a `RawAction` log; that
+///      Each call makes CoreWriter emit a `RawAction` log; that
 ///      only shows the action was submitted. HyperCore processes it after the block and may
 ///      reject it without any trace on the EVM side. To see the effect, read the HyperCore state
 ///      of the account before and after with `tools/testnet_readback.py`, which uses the read

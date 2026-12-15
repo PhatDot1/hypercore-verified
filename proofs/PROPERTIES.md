@@ -1,24 +1,25 @@
 # Properties
 
-This file lists every property that is claimed, the tool that checked it, the domain and
-assumptions of the check, and the outcome of the recorded run.
+Every claimed property, the tool that checked it, the domain and assumptions of the check, and
+the outcome of the recorded run.
 
-## How to read the status column
+## Status column
 
 | Status | Meaning |
 |--------|---------|
-| **Proven (Halmos)** | The named `check_*` function was executed symbolically by Halmos on the machine used for the report and every assertion query returned "no counterexample". The raw result line is in `halmos-report.txt`. |
-| **Proven (Halmos + Lean)** | A two-link chain, described below. The named Halmos checks prove that the compiled function equals a stated formula; the named Lean theorems prove that the formula has the property. Both tools ran and passed on the machine used for the report (`halmos-report.txt`, `lean-report.txt`). |
+| **Proven (Halmos)** | The named `check_*` function was executed symbolically by Halmos and every assertion query returned "no counterexample". The raw result line is in `halmos-report.txt`. |
+| **Proven (Halmos + Lean)** | The named Halmos checks prove that the compiled function equals a stated formula; the named Lean theorems prove that the formula has the property. Both tools ran and passed (`halmos-report.txt`, `lean-report.txt`). |
 | **Proven (Lean) for the model** | A Lean theorem about a transition system that is written in Lean. The link to the contract is described with the property. |
 | **Tested** | Foundry unit, fuzz or invariant tests only. |
+| **Observed** | Seen on chain in the recorded sessions or probes. Not proven. |
 
 No check in the recorded run produced a counterexample, and none timed out.
 
 ### The Halmos + Lean chain
 
-Some properties are statements about products and quotients of several unknowns over the whole
-supported range. The SMT solvers used by Halmos did not decide them within the timeout (they were
-listed as "not decided" in an earlier state of this file). They are now proven in two links.
+Properties about products and quotients of several unknowns over the whole supported range are
+proven in two links. The SMT solvers used by Halmos do not decide them directly within the
+timeout.
 
 1. **Bridge (Halmos).** A `check_*` function proves, on the compiled bytecode and for every input
    in the supported range, that a library function returns the value of a stated formula in EVM
@@ -31,7 +32,7 @@ listed as "not decided" in an earlier state of this file). They are now proven i
 
 What joins the two links is that the formula asserted in the Solidity check and the Lean
 definition are the same formula. **That identity is established by reading the two texts side by
-side; no tool checks it.** The definitions are short (`lean/HyperCoreVerified/ShareMath.lean`
+side. No tool checks it.** The definitions are short (`lean/HyperCoreVerified/ShareMath.lean`
 lines defining `evmMulDivDown`, `evmToShares`, `evmToAssets`; `Tick.lean` defining `increment` and
 `floorPx`), each cites the Solidity check it mirrors, and the mutation checks confirm that each
 bridge check fails when the library function is changed. The Lean model of EVM arithmetic is
@@ -44,13 +45,13 @@ only this: multiplication and addition are taken modulo 2^256 and division round
 | Toolchain | Lean 4.36.0 (`lean/lean-toolchain`), mathlib tag `v4.36.0` (`lean/lakefile.toml`, `lean/lake-manifest.json`) |
 | Command | `HV_MATHLIB_FROM=<a project with mathlib v4.36.0 built> bash lean/scripts/check.sh` |
 | Result | All four modules compile; no `sorry`, `admit`, `native_decide` or `axiom` in the sources; 30 public theorems, 30 audited with `#print axioms`; every one depends only on a subset of `propext`, `Classical.choice`, `Quot.sound`. Output: `lean-report.txt`. |
-| Build mode | **Local mode.** Each file was compiled with `lean` directly against a mathlib build that already existed on the machine (same toolchain, same tag). The standard route, `lake build`, which fetches mathlib from git at the pinned tag, is implemented in the same script and **was not run** (the machine did not have the disk space for a second mathlib build). |
+| Build mode | The recorded report was produced in local mode: each file compiled with `lean` against an existing mathlib build of the same toolchain and tag. The `lake build` route of the same script ran in CI on the v0.1.0 commit and passed. The Lean sources are unchanged since v0.1.0. |
 
 ## Recorded run
 
 | Item | Value |
 |------|-------|
-| Date | 2026-12-15 |
+| Date | 2026-12-15. `CodecSymTest`, `ReadSymTest`, `ReadDynamicSymTest`, `AssetIdsSymTest`, `ShareMathSym16Test` and `ShareMathSym32Test` were rerun for v0.2.0; the sources of the other contracts are unchanged since their run. |
 | Halmos | 0.3.3 |
 | Solvers | cvc5 1.2.1 through the Halmos solver name `cvc5-int` (bit-vectors translated to integers: `--solve-bv-as-int=iand --iand-mode=bitwise`) for all contracts except `VaultSymTest` and `ReadSymTest`; Bitwuzla (the binary Halmos downloads) for those two |
 | Per-assertion solver timeout | 60 s |
@@ -59,15 +60,13 @@ only this: multiplication and addition are taken modulo 2^256 and division round
 | Machine | Windows 11, Halmos installed with the pure-Python `safe-pysha3` stand-in in `tools/windows-sha3-shim` |
 | Command | `bash proofs/run.sh <Contract>`, once per test contract (see "Totals of the recorded run") |
 
-Why two solvers: with the bit-vector solvers (Yices, Bitwuzla, Z3) the checks that contain a
-division or remainder did not finish within the timeout; with `cvc5-int` they do. Conversely the
-vault checks, which reason about storage mappings keyed by symbolic addresses, timed out with
-`cvc5-int`. Bitwuzla decides all nine vault checks. Yices, the Halmos default, decides eight of
-them and timed out on `check_redeem_toVault_effects`. The read-decoder checks contain no
-division; they are run with Bitwuzla because `cvc5-int` hit the timeout on a few of their several
-thousand queries (details at the end of this file).
+Solver choice: the checks that contain a division or remainder finish with `cvc5-int` and not with
+the bit-vector solvers (Yices, Bitwuzla, Z3) within the timeout. The vault checks, which reason
+about storage mappings keyed by symbolic addresses, finish with Bitwuzla and not with `cvc5-int`.
+Yices decides eight of the nine vault checks. `ReadSymTest` contains no division; with `cvc5-int`
+two of its several thousand queries hit the timeout, with Bitwuzla none does.
 
-Totals of the recorded run are in the README and at the end of this file.
+Totals are at the end of this file.
 
 ## 1. CoreWriter action codec (`src/CoreActionCodec.sol`)
 
@@ -86,20 +85,19 @@ type.
 | Add API wallet: canonical decoding. | `check_addApiWallet_decode_isCanonical_everyLengthUpTo128` (length word 1 to 128, every other byte symbolic), `..._100bytes` (fully symbolic 100-byte input, the only size with an empty name), `..._len{1,31,32,33,64,65}` | Inputs whose length word is at most 128. | Proven (Halmos) for names of at most 128 bytes |
 | `peekHeader` inverts `header`. | `check_peekHeader_inverse` | All action ids below 2^24. | Proven (Halmos) |
 | Known-answer encodings, rejection of wrong length, version and id, name lengths above 128. | `test/unit/CoreActionCodec.t.sol` | 1000 fuzz runs per fuzz test. | Tested |
+| USDC transfer between perp dexes: `encodeDexUsdcTransfer(account, src, dst, usd)` is the send-asset action from the account to itself with token 0 and amount `usd * 100`; it reverts exactly when `src == dst`. The amount is always a multiple of 100 wei. | `check_dexUsdcTransfer` | All field values. | Proven (Halmos) |
 | The sender functions pass exactly the codec bytes to CoreWriter. | `test/unit/CoreActionSender.t.sol` | A mock at the CoreWriter address (`vm.etch`). | Tested |
 
-What this does **not** show: that HyperCore accepts these bytes. The byte layout is compared with
-the documentation, not with the chain. What was observed on chain is in section 7 and in
-`docs/TESTNET_RUN.md`.
+Not shown here: that HyperCore accepts these bytes. Chain observations are in section 7,
+`docs/TESTNET_RUN.md` and `docs/BUILDER_DEX.md`.
 
 ## 2. Read precompile decoders (`src/CoreRead.sol`)
 
 Test contracts `ReadSymTest` (fixed-size responses) and `ReadDynamicSymTest` (variable-size
 responses). The success flag and every response byte are symbolic. For each fixed-size response
 type (N = documented size, at most 256 bytes) the response length is **every length from 0 to 256
-bytes**: the length is a symbolic argument and the check branches on each value, because Halmos
-cannot allocate a byte array of symbolic length. The older checks at the five lengths 0, N - 32,
-N - 1, N and N + 32 are kept.
+bytes**: the length is a symbolic argument and the check branches on each value. Checks at the
+five lengths 0, N - 32, N - 1, N and N + 32 run as well.
 
 | Property | Checks | Domain and assumptions | Status |
 |----------|--------|------------------------|--------|
@@ -113,6 +111,7 @@ N - 1, N and N + 32 are kept.
 | Variable-size readers: when the response is the ABI encoding of a value, the reader returns that value, field by field. | `check_perpAssetInfo_returnsEncodedValue` (name of 0 to 40 bytes), `check_spotInfo_returnsEncodedValue` (name of 0 to 40 bytes), `check_tokenInfo_returnsEncodedValue` (name of 0 to 33 bytes, 0 to 3 spot markets), `check_tokenSupply_returnsEncodedValue` (0 to 4 balances), `check_delegations_returnsEncodedValue` (0 to 4 delegations) | Symbolic field values; **string and array lengths within the stated bounds only**; the response is produced by `abi.encode`, so this covers well-formed responses only. | Proven (Halmos) within the bounds |
 | Variable-size readers: a response of 64 bytes or more that is **not** a valid ABI encoding. | none | The library passes it to the compiler-generated `abi.decode`, which reverts or decodes. No property is claimed and none is checked symbolically. | Not proven (unit tested for one malformed case) |
 | The reading functions (`x`, `tryX`) send the documented argument encoding to the documented address, revert or return `false` on a failed call, and decode responses recorded from mainnet. | `test/unit/CoreRead.t.sol` | Mocked precompiles (`vm.mockCall`, `vm.etch`); no fork. | Tested |
+| `positionOfAsset`, `markPxOfAsset`, `oraclePxOfAsset` call the precompile with `CoreAssetIds.perpIndexOfAssetId(assetId)`. | `test_ofAsset_readsWithPerpIndex` in `test/unit/CoreRead.t.sol` | Mocked precompiles. The conversion itself is proven in section 3. | Tested |
 
 ## 3. Asset ids (`src/CoreAssetIds.sol`)
 
@@ -123,6 +122,11 @@ Test contract `AssetIdsSymTest`, unbounded inputs.
 | Spot asset id is `10000 + index`, with no overflow and no collision with the builder-perp range. | `check_spotAssetId` | Proven (Halmos) |
 | Builder perp id is `100000 + dex * 10000 + index`, injective on its domain. | `check_builderPerpAssetId` | Proven (Halmos) |
 | Outcome asset id is `100000000 + 10 * outcome + side`, injective on its domain. | `check_outcomeAssetId` | Proven (Halmos) |
+| Perp index of the read precompiles: `builderPerpIndex(dex, n)` is `dex * 10000 + n` and equals `builderPerpAssetId(dex, n) - 100000`; it reverts for dex 0. | `check_builderPerpIndex` | Proven (Halmos) |
+| `perpIndexOfAssetId` returns the id unchanged below 10000 and `id - 100000` in the builder range `[110000, 10^8)`; it reverts for every other id (spot, outcome). It is injective where it does not revert. | `check_perpIndexOfAssetId`, `check_perpIndexOfAssetId_injective` | Proven (Halmos) |
+| `assetIdOfPerpIndex` is its inverse. | `check_assetIdOfPerpIndex` | Proven (Halmos) |
+| `perpDexOfAssetId` returns 0 for a default-dex id and the dex index of a builder id. | `check_perpDexOfAssetId` | Proven (Halmos) |
+| The read precompiles `0x800`, `0x806`, `0x807`, `0x80a`, `0x813` take the perp index and `0x80e` takes the asset id. | Reads on mainnet and testnet, `docs/BUILDER_DEX.md` rules 1 to 4; `test_perpIndex_observedPairs` | Observed |
 | Token system address is `0x20` followed by the big-endian index, and `tokenIndexOfSystemAddress` is its inverse. | `check_tokenSystemAddress_layout`, `check_tokenIndexOfSystemAddress_inverse` | Proven (Halmos) |
 
 ## 4. Unit conversions (`src/CoreUnits.sol`)
@@ -141,7 +145,7 @@ decimals, `uint256` EVM amounts). The specification side uses a literal table of
 | Tick rule: for a price with 5 + k digits (k = 0..15, which covers every non-zero `uint64`), `isValidWirePx` is true exactly when the price is a multiple of the decimal-place unit and is an integer price or a multiple of 10^k. Zero is never valid. | `check_isValidWirePx_matchesRulePerMagnitude`, `check_isValidWirePx_rejectsZero` | Proven (Halmos) |
 | `floorWirePx` never reverts for valid decimals, rounds down by less than one increment, returns zero only below the increment, and leaves unchanged every price that passes `isValidWirePx`. | `check_floorWirePx_neverRevertsForValidDecimals`, `check_floorWirePx_roundsDownWithinIncrement`, `check_floorWirePx_fixesPricesThatPassIsValid` | Proven (Halmos) |
 | Bridge: for a price with 5 + k digits, `wirePxIncrement` is 10^8 when 10^k >= 10^8 and otherwise the larger of 10^k and the decimal-place unit, and `floorWirePx(p) == p - p % increment`. Zero is mapped to zero. | `check_floorWirePx_matchesFormulaPerMagnitude`, `check_floorWirePx_zero` | Proven (Halmos) |
-| **The result of `floorWirePx` is zero or a valid price**, where valid is the documented rule in its existential form: positive, a multiple of the decimal-place unit, and an integer price or of the form m * 10^j with m < 10^5. | Bridge: previous row. Lean: `floorPx_zero_or_docValid`, `exists_magnitude` (every non-zero price below 2^64 has a magnitude k <= 15). | **Proven (Halmos + Lean)** |
+| **The result of `floorWirePx` is zero or a valid price**, where valid is the documented rule in its existential form: positive, a multiple of the decimal-place unit, and an integer price or of the form m * 10^j with m < 10^5. The statement is against the documented rule (Lean `DocValid`), not against `isValidWirePx`. That the result passes `isValidWirePx` follows from this row and the row "Tick rule in its existential form"; that composition spans two tools and is not a single machine-checked statement. | Bridge: previous row. Lean: `floorPx_zero_or_docValid`, `exists_magnitude` (every non-zero price below 2^64 has a magnitude k <= 15). | **Proven (Halmos + Lean)** |
 | **`floorWirePx` is idempotent**: a price that is valid by the documented rule is returned unchanged, so flooring a floored price changes nothing. | Bridge: the same row. Lean: `floorPx_eq_self_of_docValid`, with the previous row. | **Proven (Halmos + Lean)** |
 | **Tick rule in its existential form**: `isValidWirePx(p)` is true exactly when p is positive, a multiple of the decimal-place unit, and an integer price or equal to m * 10^j for some j and some m < 10^5. | Bridge: `check_isValidWirePx_matchesRulePerMagnitude`, `check_isValidWirePx_rejectsZero`. Lean: `atMostFiveFigures_iff`, `ruleAt_iff_docValid`, `exists_magnitude`. | **Proven (Halmos + Lean)** |
 | EVM to Core wei (extra decimals 0..18): `evm == core * scale + dust` with `dust < scale`; reverts exactly when the extra decimals are out of `[-2, 18]` or the result exceeds `uint64`. Negative extra decimals: exact multiplication. | `check_evmToCoreWei_decomposition`, `check_evmToCoreWei_negativeExtra_exact`, `check_evmToCoreWei_revertsOnlyWhenUnrepresentable`, `check_weiConversions_rejectOutOfRangeExtra` | Proven (Halmos). The negative case is proven to match this library's stated formula; whether HyperCore uses the same formula is `@custom:unverified`. |
@@ -167,7 +171,7 @@ Test contracts `ShareMathLemmaSymTest` and `ShareMathRangeSymTest`. No bound on 
 | L3 | In range, `toShares(a, A, S) == mulDivDown(a, S + V, A + 1)` and `toAssets(s, A, S) == mulDivDown(s, A, S + V)`. | `check_toShares_isMulDivDown`, `check_toAssets_isMulDivDown` | Proven (Halmos) |
 | L4 | In range, a, s, A < 2^127, S + V < 2^128, A + 1 < 2^128, and both divisors are non-zero. | `check_factorsAreBelow128Bits` | Proven (Halmos) |
 | C | The constants: V is 10^6 and `MAX_AMOUNT` is 2^127 - 1. | `check_virtualSharesConstant`, `check_maxAmountConstant` | Proven (Halmos) |
-| L5 | **No wrap.** In range, the EVM expressions of L1 and L3 (product modulo 2^256, then quotient) equal the exact formulas `floor(a * (S + V) / (A + 1))` and `floor(s * A / (S + V))` over the natural numbers. | Lean: `evmToShares_eq`, `evmToAssets_eq` | **Proven (Lean)**. This step was an unchecked arithmetic argument before. |
+| L5 | **No wrap.** In range, the EVM expressions of L1 and L3 (product modulo 2^256, then quotient) equal the exact formulas `floor(a * (S + V) / (A + 1))` and `floor(s * A / (S + V))` over the natural numbers. | Lean: `evmToShares_eq`, `evmToAssets_eq` | **Proven (Lean)**. |
 | R | The conversions revert exactly when an argument exceeds `MAX_AMOUNT`; in particular they never revert, overflow or divide by zero in range. | `check_toShares_revertsExactlyOutsideRange`, `check_toAssets_revertsExactlyOutsideRange` | Proven (Halmos) |
 
 L1, L3, C and L5 together: **in the supported range, `ShareMath.toShares` and `ShareMath.toAssets`
@@ -187,7 +191,7 @@ share supply (2^127 - 1) keep every conversion in range.
 | **Redemption rounding favours the vault**: `out * (S + V) <= s * A`, with an error below one asset unit. | `toAssets_mul_le`, `lt_toAssets_succ_mul` |
 | **A redemption never exceeds the exact pro-rata claim**: `out * S <= s * A`; and `out <= A` when `s <= S`. | `toAssets_mul_shares_le`, `toAssets_le_totalAssets` |
 | **Deposit then redeem never profits**: depositing a and immediately redeeming the minted shares returns at most a, from any prior state. | `deposit_then_redeem_le` |
-| **Inflation loss bound**: with `out` the amount returned by depositing a and immediately redeeming, `(a - out - 2) * V < A + 1`, where A is the total assets before the deposit and the subtraction stops at zero. In words: the loss `a - out` is below `(A + 1) / V + 2` asset units. | `deposit_loss_bound` |
+| **Inflation loss bound**: with `out` the amount returned by depositing a and immediately redeeming, `(a - out - 2) * V < A + 1`, where A is the total assets before the deposit and the subtraction stops at zero. The loss `a - out` is below `(A + 1) / V + 2` asset units with an exact quotient, hence `a - out <= (A + 1) / V + 2` with the rounded-down quotient. The strict inequality with the rounded-down quotient is not claimed. | `deposit_loss_bound` |
 | **First-depositor inflation attack never profits**: the attacker deposits a0 into an empty vault, total assets are raised by d (by any means), a victim deposits a, the attacker redeems all its shares and receives at most `a0 + d`. | `inflation_attack_never_profits` (from `sole_holder_redeems_at_most_prior_assets`: the same for any sole holder of s0 shares) |
 | **A deposit does not dilute**: for any number h of shares, `toAssets(h, A, S) <= toAssets(h, A + a, S + toShares(a, A, S))`. | `deposit_does_not_dilute` |
 | **A redemption does not dilute**: for any h and any `s <= S`, `toAssets(h, A, S) <= toAssets(h, A - toAssets(s, A, S), S - s)`. | `redeem_does_not_dilute` |
@@ -195,19 +199,15 @@ share supply (2^127 - 1) keep every conversion in range.
 ### 5.3 Direct checks kept for comparison, bounded
 
 Test contracts `ShareMathSym16Test` and `ShareMathSym32Test`. Bounds: asset amounts below 2^16
-(respectively 2^32), share amounts below 2^36 (respectively 2^52). These are the direct Halmos
+(respectively 2^32), share amounts below 2^36 (respectively 2^52). Direct Halmos
 statements of two properties of 5.2 on the compiled code, without Lean, inside the bounds. They
-add no range to 5.2; they are an independent check of the same statements.
+add no range to 5.2.
 
 | Property | Checks | Status |
 |----------|--------|--------|
 | Deposit then redeem never profits. | `check_depositThenRedeem_neverProfits` | Proven (Halmos) within the bounds |
 | A redemption never exceeds the pro-rata claim. | `check_redeem_neverExceedsProRata` | Proven (Halmos) within the bounds |
 | The library constant V is 10^6. | `check_virtualSharesConstant` | Proven (Halmos) |
-
-Direct Halmos statements of the loss bound, the inflation attack and the two no-dilution
-properties existed earlier and timed out; they were removed when the Lean proofs replaced them
-(see "Changes to statements" below).
 
 ## 6. Reference vault (`src/vault/ReferenceShareVault.sol`)
 
@@ -277,11 +277,11 @@ Not covered by any check: the truth of the manager's report; fee-on-transfer, re
 malicious asset tokens beyond the re-entrancy test; liveness (a redemption can be refused when
 idle assets are insufficient or the report is stale).
 
-## 7. Real CoreWriter payloads (`test/unit/CoreWriterLogReplay.t.sol`)
+## 7. Chain evidence
 
-Status of everything in this section: **Tested** against a sample of public chain data, and,
-in the last two rows, **observed** in one testnet run of this library; not proven. The sample, the per-id counts and the meaning of each column are in the README section
-"Evidence from real chain data".
+Status of everything in this section: **Tested** against public chain data or **Observed** in a
+testnet session of this library. Not proven. Samples, per-id counts and columns are described in
+the README section "Evidence from chain data".
 
 | Property | Where | Result |
 |----------|-------|--------|
@@ -289,55 +289,33 @@ in the last two rows, **observed** in one testnet run of this library; not prove
 | A HyperCore record matching the decoded fields exists shortly after the log. | `tools/pair_effects.py`, results in `test/fixtures/corewriter-effects-*.json` (not re-checked by `forge test`: it needs the network) | Found for ids 1, 3, 4, 6, 7, 13 (55 of 58 checked payloads) and for 3 of 12 checked payloads of id 11. Not attempted for ids 9, 10, 12, 15, 16, 17. |
 | Ids 2, 5, 8 | | Not in the sample. |
 | The payload of the `RawAction` log of each of the 34 transactions of the testnet run of 2026-12-15 equals the output of the library encoder for the parameters recorded for that step. | `test_emittedBytesEqualEncoderOutput` in `test/unit/TestnetRunFixture.t.sol`, fixture `test/fixtures/testnet-run-2026-12-15.json` (all 16 action ids). The account, transaction hashes and block positions are withheld; the fixture bytes are as emitted except that four addresses (sender, recipient, API wallet, builder), the client order ids, one order id and the API wallet name are replaced consistently by placeholders in bytes and parameters (`docs/TESTNET_RUN.md`), so the test checks the substituted payloads. | 34 of 34 |
-| An action sent by this library changed HyperCore testnet state as the action describes. | Read-backs before and after each step, `docs/TESTNET_RUN.md` and `docs/testnet-run/` (not re-checked by `forge test`: it needs the network and a funded key) | **Observed, not proven**, for ids 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 15, 16, 17, for a few parameter sets each. No observable effect for id 8. For ids 15 and 17 some amounts had no observable effect (`docs/TESTNET_RUN.md`, "Second session"). |
+| The same for the 32 transactions of the builder-dex session of 2026-12-15 (action ids 1, 7, 10, 13, 16), and the asset ids used equal `CoreAssetIds.builderPerpAssetId` of the dex and market indices. | `test_emittedBytesEqualEncoderOutput`, `test_assetIdsOfTheSession` in `test/unit/TestnetBuilderDexFixture.t.sol`, fixture `test/fixtures/testnet-run-builder-dex-2026-12-15.json`. Same withholding and substitution. | 32 of 32 |
+| An action sent by this library changed HyperCore testnet state as the action describes. | Read-backs before and after each step, `docs/TESTNET_RUN.md` and `docs/testnet-run/` (not re-checked by `forge test`: it needs the network and a funded key) | **Observed, not proven**, for ids 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 15, 16, 17, for a few parameter sets each. No observable effect for id 8. For ids 15 and 17 some amounts had no effect (`docs/TESTNET_RUN.md`). |
+| Builder dexes on testnet: USDC transfers between spot, the default dex and builder dexes; orders on a cross-eligible, a `noCross` and a `strictIsolated` market; unified account mode; refusals for margin, oracle distance and open-interest cap. | `docs/BUILDER_DEX.md`, records `b01` to `b32` in `docs/testnet-run/` | **Observed, not proven.** Four markets on three testnet dexes, one day. |
 | The decoder of `0x811` accepts responses that the chain really returned (testnet after a supply and after a full withdrawal; one mainnet lender). | `test/unit/BorrowLendUserStateObserved.t.sol`, raw responses in `docs/precompile-probe-0x811-success-2026-12-15.txt` | 3 of 3 |
 
-Limits: the sample covers about 30,500 mainnet blocks and 20,000 testnet blocks of one day; at
-most 12 payloads per id were kept and replayed; a strict decoder that accepts real payloads says
-nothing about payloads nobody sent; the pairing relies on the public info API and on a time
-window, and "no record found" does not mean rejected.
+Limits: the log sample covers about 30,500 mainnet blocks and 20,000 testnet blocks of one day, at
+most 12 payloads per id. A strict decoder that accepts real payloads says nothing about payloads
+nobody sent. The pairing relies on the public info API and on a time window; "no record found"
+does not mean rejected.
 
 ## Mutation checks
 
 `python proofs/mutation_check.py` introduces one defect at a time into the library and runs the
-corresponding check, which must then fail. Results are in `mutation-report.txt`; the list of
-defects and the findings are discussed in `docs/REVIEW.md`. For a property proven with Lean, the
-mutated function must make a **bridge check** fail: the Lean theorem is about the formula, so a
-change of the code can only be noticed where code and formula are compared.
+corresponding check, which must fail. Results: `mutation-report.txt`. For a property proven with
+Lean the defect must make a bridge check fail, because code and formula are compared only there.
 
-## Changes to statements
-
-This section lists every place where the statement that is now proven differs from the statement
-that was previously listed as not decided, argued or bounded.
-
-| Property | Before | Now |
-|----------|--------|-----|
-| No dilution on deposit and on redemption | A Halmos check for one holder with h shares, h at most the supply, amounts below 2^16 (shares below 2^36). Not decided. | Lean, any natural numbers, **any h** (the bound "h at most the supply" is not needed). Redemption keeps the hypothesis `s <= S`. Stronger than before. |
-| Inflation loss bound | `loss < (A + 1) / V + 2`, with a rounded-down quotient, as a bounded Halmos check. Not decided. | `(a - out - 2) * V < A + 1` with subtraction that stops at zero. For whole numbers this is the same inequality as `a - out < (A + 1) / V + 2` read with an exact quotient, and it implies `a - out <= (A + 1) / V + 2` with the rounded-down quotient. **The strict inequality with the rounded-down quotient is not claimed.** |
-| First-depositor attack | Bounded Halmos check with an explicit attacker deposit into an empty vault. Not decided. | Lean, all natural numbers; also proven in the more general form "a sole holder of any s0 shares". |
-| Deposit then redeem; redemption at most pro-rata | Halmos, bounded at 2^32 / 2^52. | Lean, all natural numbers; applies to the code in the supported range through the bridge. The bounded checks are kept. |
-| No wrap (step L5) | Written arithmetic argument. | Lean theorems `evmToShares_eq`, `evmToAssets_eq`. |
-| Result of `floorWirePx` is valid | Halmos check `isValidWirePx(floorWirePx(p))` and a per-magnitude variant. Not decided. | Stated against the **documented rule in existential form** in Lean (`DocValid`), not against the library function `isValidWirePx`. That `isValidWirePx` agrees with `DocValid` is the separate row "Tick rule in its existential form". Zero input is a separate Halmos check. The composition "the result passes `isValidWirePx`" follows from the two rows by logic across the two tools and is not a single machine-checked statement. |
-| Idempotence of `floorWirePx` | Not claimed as proven. | Lean: a valid price is a fixed point, where the magnitude index is that of the price itself. |
-| Notional consistency | Halmos check on a product of unknowns. Not decided. | Lean, from four bridge checks. |
-| Whole-history vault invariants | "Induction over the proven steps", argued. | Lean induction over a model of the steps; the link from model to contract is by reading (section 6.2). |
-| Vault redeem check | Assumed the receiver is not the vault. | The assumption is removed; the case is a second check, `check_redeem_toVault_effects`. |
-| Dynamic lengths | Seven name lengths; five response lengths per type. | Every name length up to 128 and every response length up to 256. Still bounded. |
-
-Removed checks: `UnitsOpenSymTest` (7 checks) and `ShareMathOpenSym16Test` (4 checks), all of which
-timed out and none of which was ever counted as a proof. Their statements are the rows above.
-
-## Still not proven
+## Not proven
 
 | Item | Why |
 |------|-----|
-| Acceptance by HyperCore of an action encoded by this library | Not a property a tool here can prove; it can only be observed. Nothing was submitted on mainnet. On testnet (2026-12-15, `docs/TESTNET_RUN.md`) an effect was observed for ids 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 15, 16 and 17, for a few parameter sets each, and no observable effect for id 8 (it needs a token deployer). For ids 15 and 17 the effect depended on the amount; the rules that fit (a lower bound on a first supply between 1.0 and 2.0 USDC; 100000 `wei` per outcome share) are not stated by the sources. Testnet acceptance is evidence about mainnet, not proof. Besides that there is section 7: real payloads of 13 of the 16 action ids decode and re-encode exactly, and for 7 ids a matching HyperCore effect was found. |
-| Action id 14 | Seen on mainnet (9 logs, one sender), absent from the documented table, not implemented. |
-| That every real response of precompile `0x811` has the checked layout | Successful responses were observed for two accounts (one on testnet, one on mainnet) and are decoded in a unit test; users without borrow-lend state get an error. That is three responses, not a proof about the precompile. See `docs/SOURCES.md`. |
-| Continuous integration | No result of `.github/workflows/ci.yml` is recorded; it has not been confirmed to pass. |
-| `lake build` of the Lean project | Not run; the Lean files were compiled in local mode (see "Lean check"). |
+| Acceptance by HyperCore of an action encoded by this library | Observable only. Nothing was submitted on mainnet. On testnet an effect was observed for ids 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 15, 16 and 17, for a few parameter sets each, and none for id 8, which needs a token deployer. The amount rules that fit ids 15 and 17 (a lower bound on a first supply between 1.0 and 2.0 USDC; 100000 `wei` per outcome share) are not stated by the sources. Testnet acceptance is evidence about mainnet, not proof. |
+| Builder-dex behaviour | Observed on testnet on four markets of three dexes on one day, and read on mainnet. Not exercised: dex abstraction mode, portfolio margin, a dex with non-USDC collateral, a liquidation, a contract as sender. The oracle-distance threshold and the exact open-interest threshold are not known; refusal reasons are visible only in the info API. |
+| Action id 14 | Present on mainnet (9 logs, one sender), absent from the documented table, not implemented. |
+| That every response of precompile `0x811` has the checked layout | Three successful responses (one testnet account, one mainnet account) are decoded in a unit test. |
+| Continuous integration for v0.2.0 | `.github/workflows/ci.yml` passed on the v0.1.0 commit (Foundry, Halmos, Lean with `lake build`). No CI result is recorded for v0.2.0. |
 | The identity between each Solidity bridge assertion and the Lean definition it mirrors; the correspondence between the Lean vault model and the contract | Established by reading. No tool that ran here connects Solidity source or bytecode to Lean terms. |
-| Add-API-wallet names longer than 128 bytes; fixed-size responses longer than 256 bytes; strings and arrays in variable-size responses beyond the stated bounds | Halmos cannot allocate memory of symbolic length, so each length is a separate concrete case; the set of lengths is unbounded. Fuzzed. |
+| Add-API-wallet names longer than 128 bytes; fixed-size responses longer than 256 bytes; strings and arrays in variable-size responses beyond the stated bounds | Each length is a separate concrete case in Halmos; the set of lengths is unbounded. Fuzzed. |
 | Variable-size responses that are not valid ABI encodings | Handled by compiler-generated `abi.decode`; no property is claimed. |
 | The two conversions marked `@custom:unverified` (negative `evmExtraWeiDecimals`) | Proven to match this library's stated formula; whether HyperCore uses that formula is not documented by a worked example. |
 | Re-entrancy protection of the vault | Unit tested with a hooked token; the symbolic checks use a plain token. |
@@ -348,43 +326,27 @@ timed out and none of which was ever counted as a proof. Their statements are th
 
 | Test contract | Solver | Passed | Not decided | Counterexamples | Bound warnings |
 |---------------|--------|--------|-------------|-----------------|----------------|
-| `CodecSymTest` | cvc5-int | 55 | 0 | 0 | 0 |
+| `CodecSymTest` | cvc5-int | 56 | 0 | 0 | 0 |
 | `ReadSymTest` | bitwuzla | 66 | 0 | 0 | 0 |
 | `ReadDynamicSymTest` | cvc5-int | 7 | 0 | 0 | 0 |
-| `AssetIdsSymTest` | cvc5-int | 5 | 0 | 0 | 0 |
+| `AssetIdsSymTest` | cvc5-int | 10 | 0 | 0 | 0 |
 | `UnitsSymTest` | cvc5-int | 33 | 0 | 0 | 0 |
 | `ShareMathLemmaSymTest` | cvc5-int | 6 | 0 | 0 | 0 |
 | `ShareMathRangeSymTest` | cvc5-int | 3 | 0 | 0 | 0 |
 | `ShareMathSym16Test` | cvc5-int | 3 | 0 | 0 | 0 |
 | `ShareMathSym32Test` | cvc5-int | 3 | 0 | 0 | 0 |
 | `VaultSymTest` | bitwuzla | 9 | 0 | 0 | 0 |
-| **Total** | | **190** | **0** | **0** | **0** |
+| **Total** | | **196** | **0** | **0** | **0** |
 
-The report is assembled from one invocation of `proofs/run.sh <Contract>` per test contract, made
-between 21:10 and 21:42 UTC on 2026-12-14 (2026-12-15 in the local time zone of the machine); each
-section of `halmos-report.txt` carries its own command line and timestamp. A single invocation of
-`bash proofs/run.sh` runs the same ten commands in sequence.
+The report is assembled from one invocation of `proofs/run.sh <Contract>` per test contract; each
+section of `halmos-report.txt` carries its own command line and timestamp. `bash proofs/run.sh`
+runs the same ten commands in sequence.
 
-Runs that are **not** part of the record, reported for completeness:
+`forge test`: 133 tests passed, 0 failed, 0 skipped, in 14 suites (fuzz tests with 1000 runs each; one
+invariant suite with 6 invariants, 64 runs of 64 calls; the log replay over 201 payloads; the
+comparison of the 66 payloads of the two testnet sessions; three observed responses of `0x811`).
 
-- With the loop bound at its default of 20, the "every length" checks passed while exploring only
-  the first 20 lengths; Halmos printed a bound warning. The recorded run uses 300 for those
-  contracts and has no warning.
-- `ReadSymTest` was run twice in full with `cvc5-int`. Each time 64 of 66 checks passed and two
-  "every length" checks hit the solver timeout on one query (`Position` and `UserVaultEquity` the
-  first time, `AccountMarginSummary` and `Bbo` the second); run on their own, the first two
-  passed. With Bitwuzla all 66 pass, in two runs out of two. The recorded run uses Bitwuzla for
-  this contract.
-- An attempt to run every contract with loop bound 300 was stopped after `UnitsSymTest` had run
-  for more than eight minutes (it takes about two minutes with bound 20).
-
-`forge test`: 127 tests passed, 0 failed, 0 skipped, in 13 suites (fuzz tests with 1000 runs
-each; one invariant suite with 6 invariants, 64 runs of 64 calls; the log replay test over 201
-real payloads; the comparison of the 34 payloads of the testnet run; three observed responses
-of `0x811`). The count was 123 in 11 suites when the Halmos run was recorded; the tests added
-since then are `test/unit/TestnetRunFixture.t.sol` and
-`test/unit/BorrowLendUserStateObserved.t.sol`, and nothing under `src/` or `test/symbolic/`
-changed, so the Halmos checks were not rerun (the mutation checks were, see below).
-
-Mutation checks, rerun in full on 2026-12-15: 42 distinct defects, every one detected by at least one check (45 runs: 42 killed; 2 solver timeouts of `cvc5-int`, on defects that the same checks kill with Yices; 1 survivor kept on purpose, the defect that the three direct `floorWirePx` checks miss and the bridge check kills). The summary at the end of `proofs/mutation-report.txt` counts both runs and distinct defects. See `docs/REVIEW.md`.
-
+Mutation checks: 54 runs: 51 killed, 2 inconclusive, 1 survived. 51 distinct defects, each killed by at least one run. The two inconclusive runs are timeouts of `cvc5-int` on defects
+that the same checks kill with Yices. The surviving run is intended: the three direct
+`floorWirePx` checks do not state that the result is valid; the bridge check kills that defect.
+See `docs/REVIEW.md`.

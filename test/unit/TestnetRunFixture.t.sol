@@ -101,7 +101,7 @@ contract TestnetRunFixtureTest is Test {
         );
     }
 
-    /// @dev Second session of the same day: borrow-lend and outcome amounts, order variants.
+    /// @dev Steps 24 to 35: borrow-lend and outcome amounts, order variants.
     function _secondSession() internal {
         _expect("24-a15-supply-2usdc-unified", 15, C.encodeBorrowLend(C.BorrowLendOp.Supply, 0, 200_000_000));
         _expect("25-a17-split-10218-1e8-unified", 17, C.encodeSplitOutcome(10_218, 100_000_000));
