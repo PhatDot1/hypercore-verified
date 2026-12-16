@@ -490,7 +490,7 @@ contract CodecSymTest is SymTest {
             assert(_w(e, 5) == uint256(usd) * 100);
             (address d, address s, uint32 sd, uint32 dd, uint64 t, uint64 w) = C.decodeSendAsset(e);
             assert(d == account && s == address(0) && sd == sourceDex && dd == destinationDex && t == 0);
-            assert(w % 100 == 0 && w / 100 == usd);
+            assert(uint256(w) == uint256(usd) * 100);
         } catch {
             assert(sourceDex == destinationDex || usd == 0 || uint256(usd) * 100 > type(uint64).max);
         }
