@@ -13,8 +13,14 @@ Three defects appear in two runs each: one where a weaker set of checks or the d
 does not detect the defect, and one with the check or solver that does. The summary at the end
 of a full run counts distinct defects and how many were killed by at least one run.
 
+A tool invocation that produces no result within RUN_TIMEOUT seconds is stopped with its
+child processes and repeated, up to three attempts; the entry is "NO-RESULT" if none completes.
+
 Usage:  python proofs/mutation_check.py [name-filter]
 Output: proofs/mutation-report.txt (rewritten on every full run, appended on filtered runs)
+
+With HV_MUTATION_RESUME=1 a full run keeps the entries already recorded in the report for the
+same commit (same defect, check and solver) and runs the remaining ones.
 """
 
 import datetime
@@ -959,6 +965,28 @@ MUTATIONS = [
 ]
 
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
+RUN_TIMEOUT = 900
+
+
+def run_tool(cmd, env=None):
+    """Runs a command and returns its combined output, or None if it did not finish in time."""
+    proc = subprocess.Popen(
+        cmd, cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        stdin=subprocess.DEVNULL, text=True, errors="replace",
+    )
+    try:
+        out, _ = proc.communicate(timeout=RUN_TIMEOUT)
+        return out
+    except subprocess.TimeoutExpired:
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(proc.pid)], capture_output=True)
+        else:
+            proc.kill()
+        try:
+            proc.communicate(timeout=30)
+        except subprocess.TimeoutExpired:
+            pass
+        return None
 
 
 def run_halmos(contract, function, solver):
@@ -968,8 +996,7 @@ def run_halmos(contract, function, solver):
         "halmos", "--contract", contract, "--function", function,
         "--solver", solver, "--solver-timeout-assertion", "60s", "--loop", loop, "--no-status",
     ]
-    proc = subprocess.run(cmd, cwd=ROOT, env=env, capture_output=True, text=True, errors="replace")
-    out = ANSI.sub("", proc.stdout + proc.stderr)
+    out = ANSI.sub("", run_tool(cmd, env) or "")
     lines = [l for l in out.splitlines() if re.match(r"^\[(PASS|FAIL|TIMEOUT|ERROR)\]", l)]
     build_failed = "Build failed" in out or "Compiler run failed" in out
     return lines, build_failed, out
@@ -977,8 +1004,7 @@ def run_halmos(contract, function, solver):
 
 def run_forge(contract, function):
     cmd = ["forge", "test", "--match-contract", "^" + contract + "$", "--match-test", function]
-    proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, errors="replace")
-    out = ANSI.sub("", proc.stdout + proc.stderr)
+    out = ANSI.sub("", run_tool(cmd) or "")
     build_failed = "Compiler run failed" in out or "Build failed" in out
     lines = []
     for l in out.splitlines():
@@ -1013,6 +1039,19 @@ def main():
     name_filter = sys.argv[1] if len(sys.argv) > 1 else ""
     selected = [m for m in MUTATIONS if name_filter in m[0]]
     report_path = os.path.join(ROOT, "proofs", "mutation-report.txt")
+    head = git_head()
+    recorded = {}
+    resume = bool(os.environ.get("HV_MUTATION_RESUME")) and not name_filter and os.path.exists(report_path)
+    if resume:
+        with open(report_path, encoding="utf-8") as f:
+            previous = f.read()
+        if f"commit: {head}\n" in previous and "(src/ and test/ as committed)" in head:
+            for block in previous.split("\n\n"):
+                m = re.match(r"\[([A-Z-]+)\] (.*)\n  file: .*\n  check: (.*)\n", block + "\n")
+                if m and m.group(1) in ("KILLED", "SURVIVED", "INCONCLUSIVE"):
+                    recorded[(m.group(2), m.group(3))] = block.strip("\n").split("\n")
+        else:
+            resume = False
     mode = "a" if name_filter else "w"
     with open(report_path, mode, encoding="utf-8", newline="\n") as report:
         if not name_filter:
@@ -1020,7 +1059,7 @@ def main():
             report.write("Each entry: one defect introduced into the library source, the check run against it\n")
             report.write("(a Halmos check, or Foundry tests where the entry says forge test), and the outcome.\n")
             report.write("KILLED means the check failed on the mutated code.\n")
-            report.write(f"commit: {git_head()}\n\n")
+            report.write(f"commit: {head}\n\n")
         results = []
         for name, rel, old, new, contract, function, solver in selected:
             path = os.path.join(ROOT, rel)
@@ -1028,6 +1067,15 @@ def main():
                 original = f.read()
             olds = old if isinstance(old, list) else [old]
             news = new if isinstance(new, list) else [new]
+            how = "forge test" if solver == "forge" else f"solver {solver}"
+            kept = recorded.get((name, f"{contract} {function} ({how})"))
+            if kept:
+                text = "\n".join(kept) + "\n\n"
+                report.write(text)
+                report.flush()
+                print(text, end="", flush=True)
+                results.append(((rel, str(old), str(new)), re.match(r"\[([A-Z-]+)\]", kept[0]).group(1)))
+                continue
             if any(original.count(o) != 1 for o in olds):
                 verdict, lines = "NOT-APPLIED (pattern not found exactly once)", []
             elif os.environ.get("HV_MUTATION_DRY_RUN"):
@@ -1039,16 +1087,18 @@ def main():
                         mutated = mutated.replace(o, n)
                     with open(path, "w", encoding="utf-8", newline="") as f:
                         f.write(mutated)
-                    if solver == "forge":
-                        lines, build_failed, _ = run_forge(contract, function)
-                    else:
-                        lines, build_failed, _ = run_halmos(contract, function, solver)
-                    verdict = classify(lines, build_failed)
+                    for _attempt in range(3):
+                        if solver == "forge":
+                            lines, build_failed, _ = run_forge(contract, function)
+                        else:
+                            lines, build_failed, _ = run_halmos(contract, function, solver)
+                        verdict = classify(lines, build_failed)
+                        if verdict != "NO-RESULT":
+                            break
                 finally:
                     with open(path, "w", encoding="utf-8", newline="") as f:
                         f.write(original)
             stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-            how = "forge test" if solver == "forge" else f"solver {solver}"
             entry = [f"[{verdict}] {name}", f"  file: {rel}", f"  check: {contract} {function} ({how})", f"  date: {stamp}"]
             entry += [f"  {l}" for l in lines]
             text = "\n".join(entry) + "\n\n"
