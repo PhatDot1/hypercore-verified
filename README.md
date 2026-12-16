@@ -5,10 +5,12 @@ actions, wrappers and decoders for the read precompiles, unit conversions, asset
 written set of rules for builder-deployed perp dexes and for contracts as senders, with the
 testnet records they rest on.
 
-> **Status.** Not audited. Not used on mainnet. Written against the Hyperliquid documentation as
-> read on 2026-12-15. On testnet a HyperCore effect was observed for 15 of the 16 documented
-> action ids, sent from an externally owned account and, for a subset, from a deployed contract.
-> Testnet acceptance is evidence about mainnet, not proof.
+> **Status.** Not audited. Written against the Hyperliquid documentation as read on 2026-12-15.
+> On testnet a HyperCore effect was observed for 15 of the 16 documented action ids, sent from an
+> externally owned account and, for a subset, from a deployed contract. On mainnet the library
+> itself has not been deployed; for 12 of the 16 action ids its encodings equal payloads that
+> other accounts send there (114 sampled payloads). Testnet acceptance is evidence about
+> mainnet, not proof.
 
 ## What is in the library
 
@@ -319,8 +321,10 @@ same toolchain and tag.
 **Not covered.**
 
 - Not audited. [`docs/REVIEW.md`](docs/REVIEW.md) is the author's own review.
-- Not used on mainnet. Acceptance by HyperCore is observed on testnet only, for the values
-  tried: an effect for 15 of the 16 action ids, none for id 8 (it needs a token deployer).
+- The library itself has not been deployed on mainnet. Acceptance by HyperCore is observed on
+  testnet, for the values tried: an effect for 15 of the 16 action ids, none for id 8 (it needs a
+  token deployer). On mainnet the evidence is that payloads other accounts send for 12 of the
+  16 ids equal the encoder output.
 - Builder-deployed dexes: testnet transactions on four markets of three dexes on one day from
   an externally owned account, and on one `strictIsolated` market and one dex with non-USDC
   collateral from a contract; mainnet evidence is read-only. Liquidation, portfolio margin, dex
