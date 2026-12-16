@@ -273,7 +273,7 @@ MUTATIONS = [
         "cvc5-int",
     ),
     (
-        "tick rule: floorWirePx returns its input unchanged (Lean bridge check)",
+        "tick rule: floorWirePx returns its input unchanged (correspondence check)",
         "src/CoreUnits.sol",
         "return uint64(wirePx - (wirePx % wirePxIncrement(wirePx, szDecimals, isSpot)));",
         "wirePxIncrement(wirePx, szDecimals, isSpot);\n        return wirePx;",
@@ -282,7 +282,7 @@ MUTATIONS = [
         "cvc5-int",
     ),
     (
-        "tick rule: increment takes the smaller of the two units (Lean bridge check)",
+        "tick rule: increment takes the smaller of the two units (correspondence check)",
         "src/CoreUnits.sol",
         "return figureUnit > decimalUnit ? figureUnit : decimalUnit;",
         "return figureUnit > decimalUnit ? decimalUnit : figureUnit;",
@@ -300,7 +300,7 @@ MUTATIONS = [
         "cvc5-int",
     ),
     (
-        "notional: wire notional divided by the wrong scale (Lean bridge check)",
+        "notional: wire notional divided by the wrong scale (correspondence check)",
         "src/CoreUnits.sol",
         "return _mul(wirePx, wireSz) / WIRE_ONE;",
         "return _mul(wirePx, wireSz) / (WIRE_ONE / 10);",
@@ -309,7 +309,7 @@ MUTATIONS = [
         "cvc5-int",
     ),
     (
-        "notional: perp notional off by one (Lean bridge check)",
+        "notional: perp notional off by one (correspondence check)",
         "src/CoreUnits.sol",
         "    function perpNotional(uint64 lots, uint64 rawPx) internal pure returns (uint256) {\n        return _mul(lots, rawPx);",
         "    function perpNotional(uint64 lots, uint64 rawPx) internal pure returns (uint256) {\n        return _mul(lots, rawPx) + 1;",
@@ -318,7 +318,7 @@ MUTATIONS = [
         "cvc5-int",
     ),
     (
-        "notional: spot notional uses the price twice (Lean bridge check)",
+        "notional: spot notional uses the price twice (correspondence check)",
         "src/CoreUnits.sol",
         "    function spotNotional(uint64 lots, uint64 rawPx) internal pure returns (uint256) {\n        return _mul(lots, rawPx);",
         "    function spotNotional(uint64 lots, uint64 rawPx) internal pure returns (uint256) {\n        return _mul(rawPx, rawPx);",
@@ -390,7 +390,7 @@ MUTATIONS = [
         "cvc5-int",
     ),
     (
-        "share math: deposit without the virtual asset in the divisor (Lean bridge check)",
+        "share math: deposit without the virtual asset in the divisor (correspondence check)",
         "src/vault/ShareMath.sol",
         "return mulDivDown(assets, totalShares + VIRTUAL_SHARES, totalAssets + 1);",
         "return mulDivDown(assets, totalShares + VIRTUAL_SHARES, totalAssets == 0 ? 1 : totalAssets);",
@@ -408,7 +408,7 @@ MUTATIONS = [
         "yices",
     ),
     (
-        "share math: virtual shares constant reduced to 1 (Lean bridge check)",
+        "share math: virtual shares constant reduced to 1 (correspondence check)",
         "src/vault/ShareMath.sol",
         "uint256 internal constant VIRTUAL_SHARES = 1e6;",
         "uint256 internal constant VIRTUAL_SHARES = 1;",

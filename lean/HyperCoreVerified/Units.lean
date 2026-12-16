@@ -22,7 +22,7 @@ theorem mul_mod_word_of_lt_two_pow_64 {x y : ℕ} (hx : x < 2 ^ 64) (hy : y < 2 
     _ < 2 ^ 256 := by norm_num
 
 /-- Perp: the wire notional (units of `10^-8`) is exactly 100 times the raw notional (units
-of `10^-6`). The hypotheses are the exactness statements proven by Halmos for `lotsToWireSz`
+of `10^-6`). The hypotheses are the exactness statements checked with Halmos for `lotsToWireSz`
 and `perpPxToWire`. -/
 theorem perp_notional_consistent {lots rawPx wireSz wirePx d : ℕ} (hd : d ≤ 6)
     (hsz : wireSz = lots * 10 ^ (8 - d)) (hpx : wirePx * 10 ^ (6 - d) = rawPx * 10 ^ 8) :

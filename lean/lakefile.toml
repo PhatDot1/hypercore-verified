@@ -1,6 +1,6 @@
 name = "HyperCoreVerified"
 version = "0.1.0"
-description = "Machine-checked arithmetic facts behind the hypercore-verified Solidity library."
+description = "Arithmetic model and theorems for the hypercore-verified Solidity library."
 license = "MIT"
 defaultTargets = ["HyperCoreVerified"]
 
