@@ -17,6 +17,11 @@
 #   TIMEOUT  per-assertion solver timeout (default 240s; the CI job uses the same value)
 #   LOOP     bound on repeated symbolic branches. Default: 300 for the three contracts with
 #            "every length" checks, 20 otherwise (see halmos.toml)
+#   HV_HALMOS_RESUME=1   keep the log of a contract that was already run to completion on the
+#            current commit (with src/, test/ and the build settings as committed) and run the
+#            remaining contracts. For machines on which a long run is interrupted.
+#   RUN_LIMIT  seconds after which one Halmos invocation that has not finished is stopped
+#            with its child processes and started again, up to three attempts (default 1800)
 #
 # The exit status is non-zero if any check in the contracts that were run did not pass.
 set -u
@@ -26,7 +31,17 @@ REQUIRED="CodecSymTest ReadSymTest ReadDynamicSymTest AssetIdsSymTest UnitsSymTe
 SOLVER="${SOLVER:-}"
 TIMEOUT="${TIMEOUT:-240s}"
 LOOP="${LOOP:-}"
+RUN_LIMIT="${RUN_LIMIT:-1800}"
 export PYTHONUNBUFFERED=1 HALMOS_ALLOW_DOWNLOAD=1
+
+PY=""
+for c in python3 python py; do
+  if "$c" -c "import sys" >/dev/null 2>&1; then PY="$c"; break; fi
+done
+
+commit_line() {
+  echo "commit: $(git rev-parse HEAD 2>/dev/null) $(git diff --quiet HEAD -- src test foundry.toml halmos.toml 2>/dev/null && echo '(src/, test/ and the build settings as committed)' || echo '(src/, test/ or the build settings differ from that commit)')"
+}
 
 assemble() {
   {
@@ -39,7 +54,7 @@ assemble() {
     echo "settings of foundry.toml."
     echo
     echo "assembled: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-    echo "commit: $(git rev-parse HEAD 2>/dev/null) $(git diff --quiet HEAD -- src test foundry.toml halmos.toml 2>/dev/null && echo '(src/, test/ and the build settings as committed)' || echo '(src/, test/ or the build settings differ from that commit)')"
+    commit_line
     echo "halmos: $(halmos --version 2>&1 | sed 's/\x1b\[[0-9;]*m//g' | tail -1)"
     echo "forge: $(forge --version 2>&1 | head -1)"
     echo "compiler settings: $(grep -E '^(solc_version|evm_version|optimizer|optimizer_runs) ' foundry.toml | tr -d '"' | tr '\n' ';' | sed 's/;$//; s/;/, /g')"
@@ -73,12 +88,30 @@ run_one() {
       *) solver=cvc5-int ;;
     esac
   fi
+  if [ -n "${HV_HALMOS_RESUME:-}" ] && [ -e "$log" ] \
+    && grep -qxF "$(commit_line)" "$log" && grep -q "as committed" "$log" \
+    && grep -q "^Symbolic test result" "$log"; then
+    cat "$log"
+    grep -qE '^\[(FAIL|TIMEOUT|ERROR)\]' "$log" && return 1
+    grep -q "^exit status: 0$" "$log"
+    return $?
+  fi
   tmp="$(mktemp)"
-  halmos --contract "$contract" --function check_ --solver "$solver" \
-    --solver-timeout-assertion "$TIMEOUT" --loop "$loop" --no-status > "$tmp" 2>&1
-  status=$?
+  local attempt
+  for attempt in 1 2 3; do
+    if [ -n "$PY" ]; then
+      "$PY" proofs/run_with_timeout.py "$RUN_LIMIT" halmos --contract "$contract" --function check_ \
+        --solver "$solver" --solver-timeout-assertion "$TIMEOUT" --loop "$loop" --no-status > "$tmp" 2>&1
+    else
+      halmos --contract "$contract" --function check_ --solver "$solver" \
+        --solver-timeout-assertion "$TIMEOUT" --loop "$loop" --no-status > "$tmp" 2>&1
+    fi
+    status=$?
+    grep -q "Symbolic test result" "$tmp" && break
+  done
   {
     echo "## $contract"
+    commit_line
     echo "date: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
     echo "tool: $(halmos --version 2>&1 | sed 's/\x1b\[[0-9;]*m//g' | head -1)"
     echo "command: halmos --contract $contract --function check_ --solver $solver --solver-timeout-assertion $TIMEOUT --loop $loop --no-status"
