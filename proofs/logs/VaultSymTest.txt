@@ -1,16 +1,21 @@
 ## VaultSymTest
-date: 2026-12-14T21:36:20Z
+commit: 9c83622621a7285933503707e04bc4140a1af4cc (src/, test/ and the build settings as committed)
+date: 2026-12-16T12:03:36Z
 tool: halmos 0.3.3
-command: halmos --contract VaultSymTest --function check_ --solver bitwuzla --solver-timeout-assertion 60s --loop 20 --no-status
+command: halmos --contract VaultSymTest --function check_ --solver bitwuzla --solver-timeout-assertion 240s --loop 20 --no-status
 exit status: 0
-Running 9 tests for test/symbolic/VaultSym.t.sol:VaultSymTest
-[PASS] check_deploy_effects(uint256) (paths: 15, time: 6.92s, bounds: [])
-[PASS] check_deposit_effects(uint256) (paths: 71, time: 7.44s, bounds: [])
-[PASS] check_donation_doesNotMovePrice(uint256,uint256) (paths: 8, time: 1.27s, bounds: [])
-[PASS] check_initialState() (paths: 1, time: 0.01s, bounds: [])
-[PASS] check_recall_effects(uint256) (paths: 16, time: 6.18s, bounds: [])
-[PASS] check_redeem_effects(uint256) (paths: 38, time: 5.17s, bounds: [])
-[PASS] check_redeem_toVault_effects(uint256) (paths: 22, time: 1.99s, bounds: [])
-[PASS] check_report_effects(uint256) (paths: 4, time: 0.68s, bounds: [])
-[PASS] check_transfer_effects(uint256) (paths: 10, time: 1.12s, bounds: [])
-Symbolic test result: 9 passed; 0 failed; time: 30.84s
+Running 13 tests for test/symbolic/VaultSym.t.sol:VaultSymTest
+[PASS] check_deploy_effects(uint256) (paths: 15, time: 20.51s, bounds: [])
+[PASS] check_depositMin_respectsMinimum(uint256,uint256) (paths: 60, time: 5.88s, bounds: [])
+[PASS] check_deposit_effects(uint256) (paths: 132, time: 33.07s, bounds: [])
+[PASS] check_deposit_staleness(uint256) (paths: 60, time: 8.75s, bounds: [])
+[PASS] check_donation_doesNotMovePrice(uint256,uint256) (paths: 8, time: 2.87s, bounds: [])
+[PASS] check_initialState() (paths: 1, time: 0.02s, bounds: [])
+[PASS] check_recall_effects(uint256) (paths: 18, time: 12.17s, bounds: [])
+[PASS] check_receiverIsVault_reverts(uint256,uint8) (paths: 4, time: 0.58s, bounds: [])
+[PASS] check_redeemMin_respectsMinimum(uint256,uint256) (paths: 36, time: 4.81s, bounds: [])
+[PASS] check_redeem_effects(uint256) (paths: 60, time: 15.22s, bounds: [])
+[PASS] check_redeem_staleness(uint256) (paths: 42, time: 5.33s, bounds: [])
+[PASS] check_report_effects(uint256) (paths: 6, time: 1.90s, bounds: [])
+[PASS] check_transfer_effects(uint256) (paths: 11, time: 2.44s, bounds: [])
+Symbolic test result: 13 passed; 0 failed; time: 113.64s

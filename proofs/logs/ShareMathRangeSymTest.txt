@@ -1,10 +1,11 @@
 ## ShareMathRangeSymTest
-date: 2026-12-14T21:35:23Z
+commit: 9c83622621a7285933503707e04bc4140a1af4cc (src/, test/ and the build settings as committed)
+date: 2026-12-16T12:00:32Z
 tool: halmos 0.3.3
-command: halmos --contract ShareMathRangeSymTest --function check_ --solver cvc5-int --solver-timeout-assertion 60s --loop 20 --no-status
+command: halmos --contract ShareMathRangeSymTest --function check_ --solver cvc5-int --solver-timeout-assertion 240s --loop 20 --no-status
 exit status: 0
 Running 3 tests for test/symbolic/ShareMathSym.t.sol:ShareMathRangeSymTest
 [PASS] check_maxAmountConstant() (paths: 1, time: 0.00s, bounds: [])
-[PASS] check_toAssets_revertsExactlyOutsideRange(uint256,uint256,uint256) (paths: 4, time: 0.03s, bounds: [])
-[PASS] check_toShares_revertsExactlyOutsideRange(uint256,uint256,uint256) (paths: 4, time: 0.02s, bounds: [])
-Symbolic test result: 3 passed; 0 failed; time: 0.06s
+[PASS] check_toAssets_revertsExactlyOutsideRange(uint256,uint256,uint256) (paths: 4, time: 0.12s, bounds: [])
+[PASS] check_toShares_revertsExactlyOutsideRange(uint256,uint256,uint256) (paths: 4, time: 0.05s, bounds: [])
+Symbolic test result: 3 passed; 0 failed; time: 0.19s

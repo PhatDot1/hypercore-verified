@@ -2,7 +2,8 @@
 
 The harness sends CoreWriter actions with this library on HyperEVM testnet (chain id 998) and
 records HyperCore state before and after. Results: [`TESTNET_RUN.md`](TESTNET_RUN.md) (default
-dex, 34 transactions) and [`BUILDER_DEX.md`](BUILDER_DEX.md) (builder-deployed dexes, 32
+dex, 34 transactions), [`BUILDER_DEX.md`](BUILDER_DEX.md) (builder-deployed dexes, 32
+transactions) and [`CONTRACT_SENDER.md`](CONTRACT_SENDER.md) (a contract as the account, 36
 transactions). Nothing was sent on mainnet.
 
 ## Parts
@@ -20,13 +21,17 @@ transactions). Nothing was sent on mainnet.
   `HV_REDACT_MAP`, kept outside the repository) by placeholders. The step driver and
   `tools/build_testnet_fixture.py` apply it. Without a map nothing is substituted and the tools
   report the record as not fully redacted.
+- `tools/testnet_contract_step.py`: deploys `src/examples/ExampleCoreAccount.sol` or sends one
+  call to a deployed instance, with the contract's own `snapshot` and a read-back before and
+  after, and writes the record. It signs with the key of the environment variable, on chain id
+  998 only.
 - `tools/builder_dex_probe.py`: read-only comparison of the precompiles with the info API for
   markets of builder-deployed dexes, on mainnet or testnet.
 
 ## Key
 
-The script reads the private key from the environment variable `HV_TESTNET_PRIVATE_KEY` and
-from nowhere else, and does not log it. Keep the key out of the repository. Use an account that
+The script and `tools/testnet_contract_step.py` read the private key from the environment
+variable `HV_TESTNET_PRIVATE_KEY` and from nowhere else, and do not log it. Keep the key out of the repository. Use an account that
 holds testnet funds only.
 
 ## What the account needs
@@ -48,7 +53,7 @@ exists once it has received a deposit or a transfer) and hold:
 | Action 8 (finalize EVM contract) | A token deployer. From any other account the action has no effect. |
 | Builder-deployed markets | USDC in the perp balance of that dex, or account mode `unifiedAccount` (`BUILDER_DEX.md`). |
 
-Every amount and index has a default and an `HV_*` environment override, listed in the script.
+Each amount and index has a default and an `HV_*` environment override, listed in the script.
 The defaults assume 6 decimals for USD amounts and 8 decimals for HYPE and USDC wei on
 HyperCore. Dex indexes, token indexes and prices on testnet change; read the metadata first.
 

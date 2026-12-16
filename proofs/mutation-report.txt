@@ -1,344 +1,696 @@
 Mutation checks
 ===============
-Each entry: one change to the library source, the Halmos check run against it,
-and the outcome. KILLED means the check failed on the mutated code, as it should.
+Each entry: one defect introduced into the library source, the check run against it
+(a Halmos check, or Foundry tests where the entry says forge test), and the outcome.
+KILLED means the check failed on the mutated code.
+commit: 9c83622621a7285933503707e04bc4140a1af4cc (src/ and test/ as committed)
 
 [KILLED] codec: swap limitPx and sz in the limit order encoding
   file: src/CoreActionCodec.sol
   check: CodecSymTest check_limitOrder_layout_roundTrip (solver cvc5-int)
-  date: 2026-12-15T23:05:37Z
-  [FAIL] check_limitOrder_layout_roundTrip(uint32,bool,uint64,uint64,bool,uint8,uint128) (paths: 14, time: 0.22s, bounds: [])
+  date: 2026-12-16T12:04:39Z
+  [FAIL] check_limitOrder_layout_roundTrip(uint32,bool,uint64,uint64,bool,uint8,uint128) (paths: 14, time: 2.76s, bounds: [])
 
 [KILLED] codec: wrong action id for spot send
   file: src/CoreActionCodec.sol
   check: CodecSymTest check_spotSend_layout_roundTrip (solver cvc5-int)
-  date: 2026-12-15T23:05:50Z
-  [FAIL] check_spotSend_layout_roundTrip(address,uint64,uint64) (paths: 4, time: 0.14s, bounds: [])
+  date: 2026-12-16T12:05:47Z
+  [FAIL] check_spotSend_layout_roundTrip(address,uint64,uint64) (paths: 4, time: 0.93s, bounds: [])
 
 [KILLED] codec: time-in-force code off by one
   file: src/CoreActionCodec.sol
   check: CodecSymTest check_limitOrder_tifCodes (solver cvc5-int)
-  date: 2026-12-15T23:06:03Z
-  [FAIL] check_limitOrder_tifCodes() (paths: 1, time: 0.13s, bounds: [])
+  date: 2026-12-16T12:06:40Z
+  [FAIL] check_limitOrder_tifCodes() (paths: 1, time: 0.53s, bounds: [])
 
 [KILLED] codec: decoder accepts a non-canonical bool
   file: src/CoreActionCodec.sol
   check: CodecSymTest check_vaultTransfer_decode_isCanonical (solver cvc5-int)
-  date: 2026-12-15T23:06:18Z
-  [FAIL] check_vaultTransfer_decode_isCanonical() (paths: 5, time: 0.17s, bounds: [])
+  date: 2026-12-16T12:07:45Z
+  [FAIL] check_vaultTransfer_decode_isCanonical() (paths: 5, time: 1.85s, bounds: [])
 
 [KILLED] read: position decoder accepts a short response
   file: src/CoreRead.sol
   check: ReadSymTest check_decodePosition_len(128|159) (solver bitwuzla)
-  date: 2026-12-15T23:06:34Z
-  [FAIL] check_decodePosition_len128() (paths: 8, time: 0.14s, bounds: [])
-  [FAIL] check_decodePosition_len159() (paths: 9, time: 0.09s, bounds: [])
+  date: 2026-12-16T12:09:11Z
+  [FAIL] check_decodePosition_len128() (paths: 8, time: 0.87s, bounds: [])
+  [FAIL] check_decodePosition_len159() (paths: 9, time: 0.26s, bounds: [])
 
 [KILLED] read: position decoder skips the range check of one field
   file: src/CoreRead.sol
   check: ReadSymTest check_decodePosition_len160 (solver bitwuzla)
-  date: 2026-12-15T23:06:47Z
-  [FAIL] check_decodePosition_len160() (paths: 26, time: 0.32s, bounds: [])
+  date: 2026-12-16T12:09:39Z
+  [FAIL] check_decodePosition_len160() (paths: 26, time: 0.41s, bounds: [])
 
-[KILLED] read: position decoder rejects a well-formed 200-byte response (a length not among the five listed)
+[KILLED] read: position decoder accepts a 200-byte response (a length not among the five listed)
   file: src/CoreRead.sol
   check: ReadSymTest check_decodePosition_everyLengthUpTo256 (solver bitwuzla)
-  date: 2026-12-15T23:07:31Z
-  [FAIL] check_decodePosition_everyLengthUpTo256(uint16) (paths: 2741, time: 29.35s, bounds: [])
+  date: 2026-12-16T12:10:16Z
+  [FAIL] check_decodePosition_everyLengthUpTo256(uint16) (paths: 546, time: 7.95s, bounds: [])
 
 [KILLED] read: variable-size readers accept a 40-byte response
   file: src/CoreRead.sol
   check: ReadDynamicSymTest check_dynamicReaders_revertOnShortResponse (solver cvc5-int)
-  date: 2026-12-15T23:08:04Z
-  [FAIL] check_dynamicReaders_revertOnShortResponse(uint8,uint32,uint8) (paths: 473, time: 18.88s, bounds: [])
+  date: 2026-12-16T12:11:14Z
+  [FAIL] check_dynamicReaders_revertOnShortResponse(uint8,uint32,uint8) (paths: 470, time: 27.13s, bounds: [])
 
 [KILLED] read: variable-size readers ignore a failed call
   file: src/CoreRead.sol
   check: ReadDynamicSymTest check_dynamicReaders_revertOnFailedCall (solver cvc5-int)
-  date: 2026-12-15T23:08:18Z
+  date: 2026-12-16T12:11:45Z
   [FAIL] check_dynamicReaders_revertOnFailedCall(uint8,uint32) (paths: 7, time: 0.35s, bounds: [])
 
 [KILLED] read: perpAssetInfo reads the spot info precompile
   file: src/CoreRead.sol
   check: ReadDynamicSymTest check_perpAssetInfo_returnsEncodedValue (solver cvc5-int)
-  date: 2026-12-15T23:08:36Z
-  [FAIL] check_perpAssetInfo_returnsEncodedValue(uint8,uint32) (paths: 44, time: 2.08s, bounds: [])
+  date: 2026-12-16T12:12:17Z
+  [FAIL] check_perpAssetInfo_returnsEncodedValue(uint8,uint32) (paths: 44, time: 3.40s, bounds: [])
 
 [KILLED] codec: add API wallet decoder skips the padding check for names longer than 96 bytes
   file: src/CoreActionCodec.sol
   check: CodecSymTest check_addApiWallet_decode_isCanonical_everyLengthUpTo128 (solver cvc5-int)
-  date: 2026-12-15T23:08:56Z
-  [FAIL] check_addApiWallet_decode_isCanonical_everyLengthUpTo128(uint8) (paths: 638, time: 3.47s, bounds: [])
+  date: 2026-12-16T12:13:04Z
+  [FAIL] check_addApiWallet_decode_isCanonical_everyLengthUpTo128(uint8) (paths: 638, time: 7.74s, bounds: [])
 
 [KILLED] read: wrong precompile address
   file: src/CoreRead.sol
   check: ReadSymTest check_precompileAddresses (solver bitwuzla)
-  date: 2026-12-15T23:09:12Z
-  [FAIL] check_precompileAddresses() (paths: 1, time: 0.14s, bounds: [])
+  date: 2026-12-16T12:13:39Z
+  [FAIL] check_precompileAddresses() (paths: 1, time: 0.22s, bounds: [])
 
 [KILLED] asset ids: wrong spot offset
   file: src/CoreAssetIds.sol
   check: AssetIdsSymTest check_spotAssetId (solver cvc5-int)
-  date: 2026-12-15T23:09:28Z
-  [FAIL] check_spotAssetId(uint32) (paths: 3, time: 0.17s, bounds: [])
+  date: 2026-12-16T12:14:06Z
+  [FAIL] check_spotAssetId(uint32) (paths: 3, time: 0.25s, bounds: [])
 
 [KILLED] asset ids: perp index of a builder perp keeps the 100000 offset
   file: src/CoreAssetIds.sol
   check: AssetIdsSymTest check_perpIndexOfAssetId (solver cvc5-int)
-  date: 2026-12-15T23:09:44Z
-  [FAIL] check_perpIndexOfAssetId(uint32) (paths: 5, time: 0.22s, bounds: [])
-  [PASS] check_perpIndexOfAssetId_injective(uint32,uint32) (paths: 14, time: 0.03s, bounds: [])
+  date: 2026-12-16T12:14:29Z
+  [FAIL] check_perpIndexOfAssetId(uint32) (paths: 5, time: 0.25s, bounds: [])
+  [PASS] check_perpIndexOfAssetId_injective(uint32,uint32) (paths: 14, time: 0.06s, bounds: [])
 
 [KILLED] asset ids: perp index accepts the unused range 100000 to 109999
   file: src/CoreAssetIds.sol
   check: AssetIdsSymTest check_perpIndexOfAssetId (solver cvc5-int)
-  date: 2026-12-15T23:09:59Z
-  [FAIL] check_perpIndexOfAssetId(uint32) (paths: 6, time: 0.40s, bounds: [])
+  date: 2026-12-16T12:14:50Z
+  [FAIL] check_perpIndexOfAssetId(uint32) (paths: 6, time: 0.21s, bounds: [])
   [FAIL] check_perpIndexOfAssetId_injective(uint32,uint32) (paths: 16, time: 0.11s, bounds: [])
 
-[KILLED] asset ids: builder perp index accepts the default dex
+[KILLED] asset ids: builder perp asset id accepts the default dex
   file: src/CoreAssetIds.sol
-  check: AssetIdsSymTest check_builderPerpIndex (solver cvc5-int)
-  date: 2026-12-15T23:10:14Z
-  [FAIL] check_builderPerpIndex(uint32,uint32) (paths: 9, time: 0.40s, bounds: [])
+  check: AssetIdsSymTest check_builderPerp(Index|AssetId_revertsExactly) (solver cvc5-int)
+  date: 2026-12-16T12:15:10Z
+  [FAIL] check_builderPerpAssetId_revertsExactly(uint32,uint32) (paths: 11, time: 0.41s, bounds: [])
+  [FAIL] check_builderPerpIndex(uint32,uint32) (paths: 10, time: 0.22s, bounds: [])
 
 [KILLED] asset ids: asset id of a perp index may enter the outcome range
   file: src/CoreAssetIds.sol
   check: AssetIdsSymTest check_assetIdOfPerpIndex (solver cvc5-int)
-  date: 2026-12-15T23:10:31Z
+  date: 2026-12-16T12:15:30Z
   [FAIL] check_assetIdOfPerpIndex(uint32) (paths: 5, time: 0.23s, bounds: [])
 
 [KILLED] asset ids: dex of an asset id splits at the wrong span
   file: src/CoreAssetIds.sol
   check: AssetIdsSymTest check_perpDexOfAssetId (solver cvc5-int)
-  date: 2026-12-15T23:10:50Z
-  [FAIL] check_perpDexOfAssetId(uint32) (paths: 12, time: 0.60s, bounds: [])
+  date: 2026-12-16T12:15:49Z
+  [FAIL] check_perpDexOfAssetId(uint32) (paths: 12, time: 0.36s, bounds: [])
 
 [KILLED] codec: USDC dex transfer sends perp units as wei (factor 1 instead of 100)
   file: src/CoreActionCodec.sol
   check: CodecSymTest check_dexUsdcTransfer (solver cvc5-int)
-  date: 2026-12-15T23:11:10Z
-  [FAIL] check_dexUsdcTransfer(address,uint32,uint32,uint64) (paths: 13, time: 0.32s, bounds: [])
+  date: 2026-12-16T12:16:14Z
+  [FAIL] check_dexUsdcTransfer(address,uint32,uint32,uint64) (paths: 12, time: 0.47s, bounds: [])
 
 [KILLED] codec: USDC dex transfer accepts equal source and destination
   file: src/CoreActionCodec.sol
   check: CodecSymTest check_dexUsdcTransfer (solver cvc5-int)
-  date: 2026-12-15T23:11:27Z
-  [FAIL] check_dexUsdcTransfer(address,uint32,uint32,uint64) (paths: 15, time: 0.45s, bounds: [])
+  date: 2026-12-16T12:16:37Z
+  [FAIL] check_dexUsdcTransfer(address,uint32,uint32,uint64) (paths: 16, time: 0.31s, bounds: [])
 
 [KILLED] codec: USDC dex transfer swaps source and destination
   file: src/CoreActionCodec.sol
   check: CodecSymTest check_dexUsdcTransfer (solver cvc5-int)
-  date: 2026-12-15T23:11:45Z
-  [FAIL] check_dexUsdcTransfer(address,uint32,uint32,uint64) (paths: 12, time: 0.41s, bounds: [])
+  date: 2026-12-16T12:16:59Z
+  [FAIL] check_dexUsdcTransfer(address,uint32,uint32,uint64) (paths: 13, time: 0.34s, bounds: [])
 
 [KILLED] codec: USDC dex transfer truncates the wei amount instead of reverting
   file: src/CoreActionCodec.sol
   check: CodecSymTest check_dexUsdcTransfer (solver cvc5-int)
-  date: 2026-12-15T23:12:03Z
-  [FAIL] check_dexUsdcTransfer(address,uint32,uint32,uint64) (paths: 12, time: 0.39s, bounds: [])
+  date: 2026-12-16T12:17:21Z
+  [FAIL] check_dexUsdcTransfer(address,uint32,uint32,uint64) (paths: 12, time: 0.34s, bounds: [])
 
 [KILLED] units: size conversion truncates to 64 bits instead of reverting
   file: src/CoreUnits.sol
   check: UnitsSymTest check_lotsToWireSz_exact (solver cvc5-int)
-  date: 2026-12-15T23:12:22Z
-  [FAIL] check_lotsToWireSz_exact(uint64,uint8) (paths: 20, time: 0.86s, bounds: [])
+  date: 2026-12-16T12:17:47Z
+  [FAIL] check_lotsToWireSz_exact(uint64,uint8) (paths: 20, time: 0.48s, bounds: [])
 
 [KILLED] units: perp price scaled with the spot exponent
   file: src/CoreUnits.sol
   check: UnitsSymTest check_perpPxToWire_exact (solver cvc5-int)
-  date: 2026-12-15T23:12:38Z
-  [FAIL] check_perpPxToWire_exact(uint64,uint8) (paths: 27, time: 0.57s, bounds: [])
+  date: 2026-12-16T12:18:06Z
+  [FAIL] check_perpPxToWire_exact(uint64,uint8) (paths: 27, time: 0.63s, bounds: [])
 
 [KILLED] units: EVM to Core conversion drops the dust
   file: src/CoreUnits.sol
   check: UnitsSymTest check_evmToCoreWei_decomposition (solver cvc5-int)
-  date: 2026-12-15T23:12:57Z
-  [FAIL] check_evmToCoreWei_decomposition(uint256,int8) (paths: 59, time: 2.06s, bounds: [])
+  date: 2026-12-16T12:18:25Z
+  [FAIL] check_evmToCoreWei_decomposition(uint256,int8) (paths: 59, time: 1.32s, bounds: [])
 
 [KILLED] tick rule: six significant figures accepted
   file: src/CoreUnits.sol
   check: UnitsSymTest check_isValidWirePx_matchesRulePerMagnitude (solver cvc5-int)
-  date: 2026-12-15T23:13:39Z
-  [FAIL] check_isValidWirePx_matchesRulePerMagnitude(uint64,uint8,bool,uint8) (paths: 998, time: 26.90s, bounds: [])
+  date: 2026-12-16T12:19:09Z
+  [FAIL] check_isValidWirePx_matchesRulePerMagnitude(uint64,uint8,bool,uint8) (paths: 998, time: 25.99s, bounds: [])
 
 [SURVIVED] tick rule: floorWirePx returns its input unchanged (survives the three direct checks)
   file: src/CoreUnits.sol
   check: UnitsSymTest check_floorWirePx_(roundsDownWithinIncrement|fixesPricesThatPassIsValid|neverRevertsForValidDecimals) (solver cvc5-int)
-  date: 2026-12-15T23:14:02Z
-  [PASS] check_floorWirePx_fixesPricesThatPassIsValid(uint64,uint8,bool) (paths: 699, time: 5.13s, bounds: [])
-  [PASS] check_floorWirePx_neverRevertsForValidDecimals(uint64,uint8,bool) (paths: 261, time: 0.88s, bounds: [])
-  [PASS] check_floorWirePx_roundsDownWithinIncrement(uint64,uint8,bool) (paths: 277, time: 4.73s, bounds: [])
+  date: 2026-12-16T12:19:37Z
+  [PASS] check_floorWirePx_fixesPricesThatPassIsValid(uint64,uint8,bool) (paths: 699, time: 4.83s, bounds: [])
+  [PASS] check_floorWirePx_neverRevertsForValidDecimals(uint64,uint8,bool) (paths: 261, time: 0.71s, bounds: [])
+  [PASS] check_floorWirePx_roundsDownWithinIncrement(uint64,uint8,bool) (paths: 277, time: 4.44s, bounds: [])
 
-[KILLED] tick rule: floorWirePx returns its input unchanged (Lean bridge check)
+[KILLED] tick rule: floorWirePx returns its input unchanged (correspondence check)
   file: src/CoreUnits.sol
   check: UnitsSymTest check_floorWirePx_matchesFormulaPerMagnitude (solver cvc5-int)
-  date: 2026-12-15T23:14:42Z
-  [FAIL] check_floorWirePx_matchesFormulaPerMagnitude(uint64,uint8,bool,uint8) (paths: 798, time: 30.20s, bounds: [])
+  date: 2026-12-16T12:20:14Z
+  [FAIL] check_floorWirePx_matchesFormulaPerMagnitude(uint64,uint8,bool,uint8) (paths: 764, time: 27.10s, bounds: [])
 
-[KILLED] tick rule: increment takes the smaller of the two units (Lean bridge check)
+[KILLED] tick rule: increment takes the smaller of the two units (correspondence check)
   file: src/CoreUnits.sol
   check: UnitsSymTest check_floorWirePx_matchesFormulaPerMagnitude (solver cvc5-int)
-  date: 2026-12-15T23:15:12Z
-  [FAIL] check_floorWirePx_matchesFormulaPerMagnitude(uint64,uint8,bool,uint8) (paths: 420, time: 16.76s, bounds: [])
+  date: 2026-12-16T12:33:56Z
+  [FAIL] check_floorWirePx_matchesFormulaPerMagnitude(uint64,uint8,bool,uint8) (paths: 425, time: 798.48s, bounds: [])
 
 [KILLED] tick rule: floorWirePx maps zero to a non-zero price
   file: src/CoreUnits.sol
   check: UnitsSymTest check_floorWirePx_zero (solver cvc5-int)
-  date: 2026-12-15T23:15:27Z
-  [FAIL] check_floorWirePx_zero(uint8,bool) (paths: 6, time: 0.22s, bounds: [])
+  date: 2026-12-16T12:34:21Z
+  [FAIL] check_floorWirePx_zero(uint8,bool) (paths: 6, time: 0.23s, bounds: [])
 
-[KILLED] notional: wire notional divided by the wrong scale (Lean bridge check)
+[KILLED] notional: wire notional divided by the wrong scale (correspondence check)
   file: src/CoreUnits.sol
   check: UnitsSymTest check_wireNotionalDown_isQuotientOfProduct (solver cvc5-int)
-  date: 2026-12-15T23:15:41Z
-  [FAIL] check_wireNotionalDown_isQuotientOfProduct(uint64,uint64) (paths: 4, time: 0.30s, bounds: [])
+  date: 2026-12-16T12:34:42Z
+  [FAIL] check_wireNotionalDown_isQuotientOfProduct(uint64,uint64) (paths: 4, time: 0.28s, bounds: [])
 
-[KILLED] notional: perp notional off by one (Lean bridge check)
+[KILLED] notional: perp notional off by one (correspondence check)
   file: src/CoreUnits.sol
   check: UnitsSymTest check_rawNotional_isProduct (solver cvc5-int)
-  date: 2026-12-15T23:15:55Z
-  [FAIL] check_rawNotional_isProduct(uint64,uint64) (paths: 4, time: 0.17s, bounds: [])
+  date: 2026-12-16T12:35:06Z
+  [FAIL] check_rawNotional_isProduct(uint64,uint64) (paths: 4, time: 0.34s, bounds: [])
 
-[KILLED] notional: spot notional uses the price twice (Lean bridge check)
+[KILLED] notional: spot notional uses the price twice (correspondence check)
   file: src/CoreUnits.sol
   check: UnitsSymTest check_rawNotional_isProduct (solver cvc5-int)
-  date: 2026-12-15T23:16:08Z
-  [FAIL] check_rawNotional_isProduct(uint64,uint64) (paths: 4, time: 0.22s, bounds: [])
+  date: 2026-12-16T12:35:27Z
+  [FAIL] check_rawNotional_isProduct(uint64,uint64) (paths: 4, time: 0.29s, bounds: [])
 
 [INCONCLUSIVE] share math: quotient rounds up
   file: src/vault/ShareMath.sol
   check: ShareMathLemmaSymTest check_mulDivDown_(quotientTimesDivisorAtMostProduct|isQuotientOfProduct) (solver cvc5-int)
-  date: 2026-12-15T23:18:25Z
-  [TIMEOUT] check_mulDivDown_isQuotientOfProduct(uint256,uint256,uint256) (paths: 3, time: 60.30s, bounds: [])
-  [TIMEOUT] check_mulDivDown_quotientTimesDivisorAtMostProduct(uint256,uint256,uint256) (paths: 3, time: 60.17s, bounds: [])
+  date: 2026-12-16T12:37:56Z
+  [TIMEOUT] check_mulDivDown_isQuotientOfProduct(uint256,uint256,uint256) (paths: 3, time: 60.32s, bounds: [])
+  [TIMEOUT] check_mulDivDown_quotientTimesDivisorAtMostProduct(uint256,uint256,uint256) (paths: 3, time: 60.18s, bounds: [])
 
 [KILLED] share math: quotient rounds up, second solver
   file: src/vault/ShareMath.sol
   check: ShareMathLemmaSymTest check_mulDivDown_(quotientTimesDivisorAtMostProduct|isQuotientOfProduct) (solver yices)
-  date: 2026-12-15T23:18:36Z
-  [FAIL] check_mulDivDown_isQuotientOfProduct(uint256,uint256,uint256) (paths: 3, time: 1.61s, bounds: [])
-  [FAIL] check_mulDivDown_quotientTimesDivisorAtMostProduct(uint256,uint256,uint256) (paths: 3, time: 0.63s, bounds: [])
+  date: 2026-12-16T12:38:10Z
+  [FAIL] check_mulDivDown_isQuotientOfProduct(uint256,uint256,uint256) (paths: 3, time: 2.00s, bounds: [])
+  [FAIL] check_mulDivDown_quotientTimesDivisorAtMostProduct(uint256,uint256,uint256) (paths: 3, time: 0.94s, bounds: [])
 
 [KILLED] share math: quotient too large by one
   file: src/vault/ShareMath.sol
   check: ShareMathLemmaSymTest check_mulDivDown_(quotientTimesDivisorAtMostProduct|isQuotientOfProduct) (solver cvc5-int)
-  date: 2026-12-15T23:18:49Z
-  [FAIL] check_mulDivDown_isQuotientOfProduct(uint256,uint256,uint256) (paths: 2, time: 0.18s, bounds: [])
-  [FAIL] check_mulDivDown_quotientTimesDivisorAtMostProduct(uint256,uint256,uint256) (paths: 3, time: 0.10s, bounds: [])
+  date: 2026-12-16T12:38:53Z
+  [FAIL] check_mulDivDown_isQuotientOfProduct(uint256,uint256,uint256) (paths: 2, time: 0.59s, bounds: [])
+  [FAIL] check_mulDivDown_quotientTimesDivisorAtMostProduct(uint256,uint256,uint256) (paths: 3, time: 0.23s, bounds: [])
 
 [KILLED] share math: deposit ignores the virtual asset in the divisor
   file: src/vault/ShareMath.sol
   check: ShareMathLemmaSymTest check_toShares_isMulDivDown (solver cvc5-int)
-  date: 2026-12-15T23:19:01Z
-  [FAIL] check_toShares_isMulDivDown(uint256,uint256,uint256) (paths: 6, time: 0.31s, bounds: [])
+  date: 2026-12-16T12:39:21Z
+  [FAIL] check_toShares_isMulDivDown(uint256,uint256,uint256) (paths: 6, time: 0.51s, bounds: [])
 
 [KILLED] share math: redemption pays from a virtual asset
   file: src/vault/ShareMath.sol
   check: ShareMathLemmaSymTest check_toAssets_isMulDivDown (solver cvc5-int)
-  date: 2026-12-15T23:19:12Z
-  [FAIL] check_toAssets_isMulDivDown(uint256,uint256,uint256) (paths: 5, time: 0.24s, bounds: [])
+  date: 2026-12-16T12:39:51Z
+  [FAIL] check_toAssets_isMulDivDown(uint256,uint256,uint256) (paths: 6, time: 0.46s, bounds: [])
 
 [KILLED] share math: range check removed
   file: src/vault/ShareMath.sol
   check: ShareMathRangeSymTest check_toShares_revertsExactlyOutsideRange (solver cvc5-int)
-  date: 2026-12-15T23:19:24Z
-  [FAIL] check_toShares_revertsExactlyOutsideRange(uint256,uint256,uint256) (paths: 4, time: 0.20s, bounds: [])
+  date: 2026-12-16T12:40:21Z
+  [FAIL] check_toShares_revertsExactlyOutsideRange(uint256,uint256,uint256) (paths: 4, time: 0.18s, bounds: [])
 
 [KILLED] share math: deposit rounds up (bounded deposit-then-redeem check)
   file: src/vault/ShareMath.sol
   check: ShareMathSym16Test check_depositThenRedeem_neverProfits (solver cvc5-int)
-  date: 2026-12-15T23:19:37Z
-  [FAIL] check_depositThenRedeem_neverProfits(uint256,uint256,uint256) (paths: 8, time: 0.52s, bounds: [])
+  date: 2026-12-16T12:40:51Z
+  [FAIL] check_depositThenRedeem_neverProfits(uint256,uint256,uint256) (paths: 8, time: 0.90s, bounds: [])
 
-[INCONCLUSIVE] share math: deposit without the virtual asset in the divisor (Lean bridge check)
+[INCONCLUSIVE] share math: deposit without the virtual asset in the divisor (correspondence check)
   file: src/vault/ShareMath.sol
   check: ShareMathLemmaSymTest check_toShares_isMulDivDown (solver cvc5-int)
-  date: 2026-12-15T23:20:50Z
-  [TIMEOUT] check_toShares_isMulDivDown(uint256,uint256,uint256) (paths: 7, time: 60.23s, bounds: [])
+  date: 2026-12-16T12:42:13Z
+  [TIMEOUT] check_toShares_isMulDivDown(uint256,uint256,uint256) (paths: 7, time: 60.21s, bounds: [])
 
 [KILLED] share math: deposit without the virtual asset in the divisor, second solver
   file: src/vault/ShareMath.sol
   check: ShareMathLemmaSymTest check_toShares_isMulDivDown (solver yices)
-  date: 2026-12-15T23:21:12Z
-  [FAIL] check_toShares_isMulDivDown(uint256,uint256,uint256) (paths: 8, time: 1.39s, bounds: [])
+  date: 2026-12-16T12:42:29Z
+  [FAIL] check_toShares_isMulDivDown(uint256,uint256,uint256) (paths: 8, time: 1.30s, bounds: [])
 
-[KILLED] share math: virtual shares constant reduced to 1 (Lean bridge check)
+[KILLED] share math: virtual shares constant reduced to 1 (correspondence check)
   file: src/vault/ShareMath.sol
   check: ShareMathLemmaSymTest check_toShares_isMulDivDown|check_toAssets_isMulDivDown (solver cvc5-int)
-  date: 2026-12-15T23:21:44Z
-  [FAIL] check_toAssets_isMulDivDown(uint256,uint256,uint256) (paths: 6, time: 0.37s, bounds: [])
-  [FAIL] check_toShares_isMulDivDown(uint256,uint256,uint256) (paths: 5, time: 12.09s, bounds: [])
+  date: 2026-12-16T12:43:03Z
+  [FAIL] check_toAssets_isMulDivDown(uint256,uint256,uint256) (paths: 5, time: 0.24s, bounds: [])
+  [FAIL] check_toShares_isMulDivDown(uint256,uint256,uint256) (paths: 6, time: 12.79s, bounds: [])
 
 [KILLED] share math: supported range widened to 128 bits (no-wrap premise of the Lean proof)
   file: src/vault/ShareMath.sol
   check: ShareMathRangeSymTest check_maxAmountConstant (solver cvc5-int)
-  date: 2026-12-15T23:21:59Z
-  [FAIL] check_maxAmountConstant() (paths: 1, time: 0.24s, bounds: [])
+  date: 2026-12-16T12:43:20Z
+  [FAIL] check_maxAmountConstant() (paths: 1, time: 0.11s, bounds: [])
 
 [KILLED] vault: deposit credits one unit too many
   file: src/vault/ReferenceShareVault.sol
   check: VaultSymTest check_deposit_effects (solver bitwuzla)
-  date: 2026-12-15T23:22:26Z
-  [FAIL] check_deposit_effects(uint256) (paths: 57, time: 8.26s, bounds: [])
+  date: 2026-12-16T12:43:55Z
+  [FAIL] check_deposit_effects(uint256) (paths: 93, time: 19.07s, bounds: [])
 
 [KILLED] vault: redeem does not reduce the supply
   file: src/vault/ReferenceShareVault.sol
   check: VaultSymTest check_redeem_effects (solver bitwuzla)
-  date: 2026-12-15T23:22:47Z
-  [FAIL] check_redeem_effects(uint256) (paths: 49, time: 8.66s, bounds: [])
+  date: 2026-12-16T12:44:19Z
+  [FAIL] check_redeem_effects(uint256) (paths: 66, time: 9.70s, bounds: [])
 
 [KILLED] vault: redeem pays without reducing idle assets (insolvency)
   file: src/vault/ReferenceShareVault.sol
   check: VaultSymTest check_redeem_effects (solver bitwuzla)
-  date: 2026-12-15T23:23:01Z
-  [FAIL] check_redeem_effects(uint256) (paths: 37, time: 3.79s, bounds: [])
+  date: 2026-12-16T12:44:36Z
+  [FAIL] check_redeem_effects(uint256) (paths: 44, time: 4.82s, bounds: [])
 
 [KILLED] vault: total assets read from the token balance (donation moves the price)
   file: src/vault/ReferenceShareVault.sol
   check: VaultSymTest check_donation_doesNotMovePrice (solver bitwuzla)
-  date: 2026-12-15T23:23:16Z
-  [FAIL] check_donation_doesNotMovePrice(uint256,uint256) (paths: 10, time: 1.75s, bounds: [])
+  date: 2026-12-16T12:44:51Z
+  [FAIL] check_donation_doesNotMovePrice(uint256,uint256) (paths: 9, time: 2.32s, bounds: [])
 
 [KILLED] vault: deploy without the manager check
   file: src/vault/ReferenceShareVault.sol
   check: VaultSymTest check_deploy_effects (solver bitwuzla)
-  date: 2026-12-15T23:23:37Z
-  [FAIL] check_deploy_effects(uint256) (paths: 16, time: 7.88s, bounds: [])
+  date: 2026-12-16T12:45:19Z
+  [FAIL] check_deploy_effects(uint256) (paths: 16, time: 9.08s, bounds: [])
 
 [KILLED] vault: report without the total assets cap
   file: src/vault/ReferenceShareVault.sol
   check: VaultSymTest check_report_effects (solver bitwuzla)
-  date: 2026-12-15T23:23:49Z
-  [FAIL] check_report_effects(uint256) (paths: 4, time: 0.88s, bounds: [])
+  date: 2026-12-16T12:45:38Z
+  [FAIL] check_report_effects(uint256) (paths: 4, time: 0.96s, bounds: [])
 
 [KILLED] vault: deposit without the share supply cap (Lean invariant supply_le_max)
   file: src/vault/ReferenceShareVault.sol
   check: VaultSymTest check_deposit_effects (solver bitwuzla)
-  date: 2026-12-15T23:24:08Z
-  [FAIL] check_deposit_effects(uint256) (paths: 76, time: 7.85s, bounds: [])
+  date: 2026-12-16T12:46:17Z
+  [FAIL] check_deposit_effects(uint256) (paths: 143, time: 25.23s, bounds: [])
 
 [KILLED] vault: total assets cap raised (constant used by the Lean model)
   file: src/vault/ReferenceShareVault.sol
   check: VaultSymTest check_initialState (solver bitwuzla)
-  date: 2026-12-15T23:24:19Z
-  [FAIL] check_initialState() (paths: 1, time: 0.12s, bounds: [])
+  date: 2026-12-16T12:46:35Z
+  [FAIL] check_initialState() (paths: 1, time: 0.23s, bounds: [])
 
-[KILLED] vault: redeem to the vault itself skips the idle-asset reduction
+[KILLED] vault: redeem accepts the vault itself as receiver
   file: src/vault/ReferenceShareVault.sol
-  check: VaultSymTest check_redeem_toVault_effects (solver bitwuzla)
-  date: 2026-12-15T23:24:31Z
-  [FAIL] check_redeem_toVault_effects(uint256) (paths: 22, time: 1.86s, bounds: [])
+  check: VaultSymTest check_re(deem_effects|ceiverIsVault_reverts) (solver bitwuzla)
+  date: 2026-12-16T12:47:08Z
+  [FAIL] check_receiverIsVault_reverts(uint256,uint8) (paths: 40, time: 3.45s, bounds: [])
+  [FAIL] check_redeem_effects(uint256) (paths: 62, time: 10.95s, bounds: [])
 
 [KILLED] vault: transfer does not debit the sender
   file: src/vault/ReferenceShareVault.sol
   check: VaultSymTest check_transfer_effects (solver bitwuzla)
-  date: 2026-12-15T23:24:42Z
-  [FAIL] check_transfer_effects(uint256) (paths: 8, time: 1.09s, bounds: [])
+  date: 2026-12-16T12:47:22Z
+  [FAIL] check_transfer_effects(uint256) (paths: 9, time: 1.22s, bounds: [])
+
+[KILLED] vault: staleness check removed from deposit and redeem
+  file: src/vault/ReferenceShareVault.sol
+  check: VaultSymTest check_(deposit|redeem)_staleness (solver bitwuzla)
+  date: 2026-12-16T12:47:50Z
+  [FAIL] check_deposit_staleness(uint256) (paths: 29, time: 11.85s, bounds: [])
+  [FAIL] check_redeem_staleness(uint256) (paths: 19, time: 2.13s, bounds: [])
+
+[KILLED] vault: staleness compares with >= instead of >
+  file: src/vault/ReferenceShareVault.sol
+  check: VaultSymTest check_(deposit|redeem)_staleness (solver bitwuzla)
+  date: 2026-12-16T12:48:27Z
+  [FAIL] check_deposit_staleness(uint256) (paths: 62, time: 9.41s, bounds: [])
+  [FAIL] check_redeem_staleness(uint256) (paths: 43, time: 4.46s, bounds: [])
+
+[KILLED] vault: staleness applies also when nothing is held outside
+  file: src/vault/ReferenceShareVault.sol
+  check: VaultSymTest check_(deposit|redeem)_staleness (solver bitwuzla)
+  date: 2026-12-16T12:48:57Z
+  [FAIL] check_deposit_staleness(uint256) (paths: 49, time: 6.30s, bounds: [])
+  [FAIL] check_redeem_staleness(uint256) (paths: 33, time: 2.54s, bounds: [])
+
+[KILLED] vault: assets and supply swapped in the four conversions
+  file: src/vault/ReferenceShareVault.sol
+  check: VaultSymTest check_(deposit|redeem)_effects (solver bitwuzla)
+  date: 2026-12-16T12:50:04Z
+  [FAIL] check_deposit_effects(uint256) (paths: 137, time: 29.51s, bounds: [])
+  [FAIL] check_redeem_effects(uint256) (paths: 63, time: 20.33s, bounds: [])
+
+[KILLED] vault: redeem pays all idle assets for any shares, in preview and action
+  file: src/vault/ReferenceShareVault.sol
+  check: VaultSymTest check_redeem_effects (solver bitwuzla)
+  date: 2026-12-16T12:50:27Z
+  [FAIL] check_redeem_effects(uint256) (paths: 57, time: 7.18s, bounds: [])
+
+[KILLED] vault: every deploy restarts the report clock
+  file: src/vault/ReferenceShareVault.sol
+  check: VaultSymTest check_deploy_effects (solver bitwuzla)
+  date: 2026-12-16T12:51:14Z
+  [FAIL] check_deploy_effects(uint256) (paths: 13, time: 18.20s, bounds: [])
+
+[KILLED] vault: every deploy restarts the report clock (unit test)
+  file: src/vault/ReferenceShareVault.sol
+  check: VaultDesignTest test_deploy_restartsClockOnlyFromZeroExternal (forge test)
+  date: 2026-12-16T12:51:16Z
+  [FAIL] test_deploy_restartsClockOnlyFromZeroExternal
+
+[KILLED] vault: reentrancy guard removed
+  file: src/vault/ReferenceShareVault.sol
+  check: VaultReentrancyTest test_ (forge test)
+  date: 2026-12-16T12:51:19Z
+  [FAIL] test_reentryFromDeployAndRecall_blocked
+  [FAIL] test_reentryFromDeposit_blocked
+  [FAIL] test_reentryFromRedeem_blocked
+  [PASS] test_lockIsReleased
+
+[KILLED] vault: recall does not credit idle assets
+  file: src/vault/ReferenceShareVault.sol
+  check: VaultSymTest check_recall_effects (solver bitwuzla)
+  date: 2026-12-16T12:51:43Z
+  [FAIL] check_recall_effects(uint256) (paths: 17, time: 4.24s, bounds: [])
+
+[KILLED] vault: recall without the manager check
+  file: src/vault/ReferenceShareVault.sol
+  check: VaultSymTest check_recall_effects (solver bitwuzla)
+  date: 2026-12-16T12:52:11Z
+  [FAIL] check_recall_effects(uint256) (paths: 19, time: 7.76s, bounds: [])
+
+[KILLED] vault: redeem burns shares for a zero payment
+  file: src/vault/ReferenceShareVault.sol
+  check: VaultSymTest check_redeem_effects (solver bitwuzla)
+  date: 2026-12-16T12:52:43Z
+  [FAIL] check_redeem_effects(uint256) (paths: 59, time: 9.62s, bounds: [])
+
+[KILLED] vault: minimum-shares bound ignored
+  file: src/vault/ReferenceShareVault.sol
+  check: VaultSymTest check_depositMin_respectsMinimum (solver bitwuzla)
+  date: 2026-12-16T12:53:00Z
+  [FAIL] check_depositMin_respectsMinimum(uint256,uint256) (paths: 63, time: 3.31s, bounds: [])
+
+[KILLED] vault: minimum-assets bound ignored
+  file: src/vault/ReferenceShareVault.sol
+  check: VaultSymTest check_redeemMin_respectsMinimum (solver bitwuzla)
+  date: 2026-12-16T12:53:15Z
+  [FAIL] check_redeemMin_respectsMinimum(uint256,uint256) (paths: 38, time: 2.37s, bounds: [])
+
+[KILLED] vault: share transfer to the vault accepted
+  file: src/vault/ReferenceShareVault.sol
+  check: VaultSymTest check_(transfer_effects|receiverIsVault_reverts) (solver bitwuzla)
+  date: 2026-12-16T12:53:31Z
+  [FAIL] check_receiverIsVault_reverts(uint256,uint8) (paths: 7, time: 0.63s, bounds: [])
+  [FAIL] check_transfer_effects(uint256) (paths: 11, time: 1.46s, bounds: [])
+
+[KILLED] vault: token call returning false accepted
+  file: src/vault/ReferenceShareVault.sol
+  check: VaultAssetCallsTest test_ (forge test)
+  date: 2026-12-16T12:53:33Z
+  [FAIL] test_pushIsCheckedToo
+  [FAIL] test_tokenReturningFalse_isRejected
+  [PASS] test_failedTokenCall_isRejected
+  [PASS] test_tokenCallFailingWithoutData_isRejected
+  [PASS] test_tokenReturningAnotherWord_isRejected
+  [PASS] test_tokenReturningShortData_isRejected
+  [PASS] test_tokenReturningTrue_isAccepted
+  [PASS] test_tokenWithoutReturnValue_isAccepted
+
+[KILLED] vault: failed token call accepted
+  file: src/vault/ReferenceShareVault.sol
+  check: VaultAssetCallsTest test_ (forge test)
+  date: 2026-12-16T12:53:35Z
+  [FAIL] test_tokenCallFailingWithoutData_isRejected
+  [PASS] test_failedTokenCall_isRejected
+  [PASS] test_pushIsCheckedToo
+  [PASS] test_tokenReturningAnotherWord_isRejected
+  [PASS] test_tokenReturningFalse_isRejected
+  [PASS] test_tokenReturningShortData_isRejected
+  [PASS] test_tokenReturningTrue_isAccepted
+  [PASS] test_tokenWithoutReturnValue_isAccepted
+
+[KILLED] vault: short return data from the token accepted
+  file: src/vault/ReferenceShareVault.sol
+  check: VaultAssetCallsTest test_ (forge test)
+  date: 2026-12-16T12:53:37Z
+  [FAIL] test_tokenReturningShortData_isRejected
+  [PASS] test_failedTokenCall_isRejected
+  [PASS] test_pushIsCheckedToo
+  [PASS] test_tokenCallFailingWithoutData_isRejected
+  [PASS] test_tokenReturningAnotherWord_isRejected
+  [PASS] test_tokenReturningFalse_isRejected
+  [PASS] test_tokenReturningTrue_isAccepted
+  [PASS] test_tokenWithoutReturnValue_isAccepted
+
+[KILLED] vault: received amount not compared with the requested amount
+  file: src/vault/ReferenceShareVault.sol
+  check: VaultDesignTest test_feeOnTransferAsset_depositReverts (forge test)
+  date: 2026-12-16T12:53:40Z
+  [FAIL] test_feeOnTransferAsset_depositReverts
+
+[KILLED] vault: report age bound removed from the constructor
+  file: src/vault/ReferenceShareVault.sol
+  check: VaultDesignTest test_constructor_boundsMaxReportAge (forge test)
+  date: 2026-12-16T12:53:42Z
+  [FAIL] test_constructor_boundsMaxReportAge
+
+[KILLED] vault: deposit cap check removed (typed error)
+  file: src/vault/ReferenceShareVault.sol
+  check: VaultSymTest check_deposit_effects (solver bitwuzla)
+  date: 2026-12-16T12:55:06Z
+  [FAIL] check_deposit_effects(uint256) (paths: 123, time: 66.60s, bounds: [])
+
+[KILLED] sender: wrong CoreWriter address
+  file: src/CoreActionSender.sol
+  check: CoreActionSenderTest test_ (forge test)
+  date: 2026-12-16T12:55:12Z
+  [FAIL] test_allSenders_emitCodecBytes
+  [FAIL] test_coreWriterAddress
+  [PASS] test_selectorAndEventMatchDeployedContract
+
+[KILLED] sender: class transfer direction inverted
+  file: src/CoreActionSender.sol
+  check: CoreActionSenderTest test (forge test)
+  date: 2026-12-16T12:55:18Z
+  [FAIL] test_allSenders_emitCodecBytes
+  [PASS] test_coreWriterAddress
+  [PASS] test_selectorAndEventMatchDeployedContract
+
+[KILLED] sender: dex USDC transfer names another account
+  file: src/CoreActionSender.sol
+  check: ExampleCoreAccountTest test_actions_emitEncoderBytesAsTheContract (forge test)
+  date: 2026-12-16T12:55:24Z
+  [FAIL] test_actions_emitEncoderBytesAsTheContract
+
+[KILLED] sender: checked order skips the price check
+  file: src/CoreActionSender.sol
+  check: CheckedSendAndBoundedReadTest test_limitOrderChecked (forge test)
+  date: 2026-12-16T12:55:33Z
+  [FAIL] test_limitOrderChecked_rejectsPriceOffTick
+  [PASS] test_limitOrderChecked_rejectsSizeOffLot
+  [PASS] test_limitOrderChecked_sendsValidOrder
+
+[KILLED] sender: checked order skips the size check
+  file: src/CoreActionSender.sol
+  check: CheckedSendAndBoundedReadTest test_limitOrderChecked (forge test)
+  date: 2026-12-16T12:55:43Z
+  [FAIL] test_limitOrderChecked_rejectsSizeOffLot
+  [PASS] test_limitOrderChecked_rejectsPriceOffTick
+  [PASS] test_limitOrderChecked_sendsValidOrder
+
+[KILLED] sender: checked order accepts a zero size
+  file: src/CoreActionSender.sol
+  check: CheckedSendAndBoundedReadTest test_limitOrderChecked (forge test)
+  date: 2026-12-16T12:55:53Z
+  [FAIL] test_limitOrderChecked_rejectsSizeOffLot
+  [PASS] test_limitOrderChecked_rejectsPriceOffTick
+  [PASS] test_limitOrderChecked_sendsValidOrder
+
+[KILLED] example trader: oracle price read with the asset id instead of the perp index
+  file: src/examples/ExampleCoreTrader.sol
+  check: UnitsIdsBoundariesTest test_exampleTrader (forge test)
+  date: 2026-12-16T12:55:59Z
+  [FAIL] test_exampleTrader_builderPerp_readsIndexOrdersAssetId
+  [PASS] test_exampleTrader_rejectsPerpIndexOfBuilderMarket
+
+[KILLED] example trader: asset info read with the asset id instead of the perp index
+  file: src/examples/ExampleCoreTrader.sol
+  check: UnitsIdsBoundariesTest test_exampleTrader (forge test)
+  date: 2026-12-16T12:56:02Z
+  [FAIL] test_exampleTrader_builderPerp_readsIndexOrdersAssetId
+
+[KILLED] example trader: slippage subtracted on a buy
+  file: src/examples/ExampleCoreTrader.sol
+  check: ExampleCoreTraderTest test_buyAtOracle_emitsValidOrder (forge test)
+  date: 2026-12-16T12:56:08Z
+  [FAIL] test_buyAtOracle_emitsValidOrder
+
+[KILLED] example trader: owner check removed
+  file: src/examples/ExampleCoreTrader.sol
+  check: ExampleCoreTraderTest test_onlyOwner (forge test)
+  date: 2026-12-16T12:56:11Z
+  [FAIL] test_onlyOwner
+
+[KILLED] example account: owner check removed
+  file: src/examples/ExampleCoreAccount.sol
+  check: ExampleCoreAccountTest test_onlyOwner (forge test)
+  date: 2026-12-16T12:56:18Z
+  [FAIL] test_onlyOwner
+
+[KILLED] example account: margin summary read from the default dex
+  file: src/examples/ExampleCoreAccount.sol
+  check: ExampleCoreAccountTest test_snapshot_readsBuilderMarketAtItsIndexAndDex (forge test)
+  date: 2026-12-16T12:56:20Z
+  [FAIL] test_snapshot_readsBuilderMarketAtItsIndexAndDex
+
+[KILLED] read: fixed-size word decoders accept a longer response
+  file: src/CoreRead.sol
+  check: ReadSymTest check_decode(SpotBalance_len128|UserVaultEquity_len96|DelegatorSummary_len160|Bbo_len96|BorrowLendUserState_len160|BorrowLendReserveState_len288|Uint64_len64) (solver bitwuzla)
+  date: 2026-12-16T12:56:48Z
+  [FAIL] check_decodeBbo_len96() (paths: 4, time: 0.20s, bounds: [])
+  [FAIL] check_decodeBorrowLendReserveState_len288() (paths: 10, time: 0.12s, bounds: [])
+  [FAIL] check_decodeBorrowLendUserState_len160() (paths: 6, time: 0.08s, bounds: [])
+  [FAIL] check_decodeDelegatorSummary_len160() (paths: 6, time: 0.08s, bounds: [])
+  [FAIL] check_decodeSpotBalance_len128() (paths: 5, time: 0.09s, bounds: [])
+  [FAIL] check_decodeUint64_len64() (paths: 3, time: 0.06s, bounds: [])
+  [FAIL] check_decodeUserVaultEquity_len96() (paths: 4, time: 0.08s, bounds: [])
+
+[KILLED] read: margin summary decoder accepts a longer response
+  file: src/CoreRead.sol
+  check: ReadSymTest check_decodeAccountMarginSummary_len160 (solver bitwuzla)
+  date: 2026-12-16T12:57:18Z
+  [FAIL] check_decodeAccountMarginSummary_len160() (paths: 8, time: 0.76s, bounds: [])
+
+[KILLED] read: outcome status decoder accepts a longer response
+  file: src/CoreRead.sol
+  check: ReadSymTest check_decodeOutcomeStatus_len128 (solver bitwuzla)
+  date: 2026-12-16T12:57:56Z
+  [FAIL] check_decodeOutcomeStatus_len128() (paths: 5, time: 0.75s, bounds: [])
+
+[KILLED] read: bool decoder accepts a longer response
+  file: src/CoreRead.sol
+  check: ReadSymTest check_decodeBool_len64 (solver bitwuzla)
+  date: 2026-12-16T12:58:22Z
+  [FAIL] check_decodeBool_len64() (paths: 3, time: 0.16s, bounds: [])
+
+[KILLED] read: bool decoder accepts any byte value
+  file: src/CoreRead.sol
+  check: ReadSymTest check_decodeBool_len32 (solver bitwuzla)
+  date: 2026-12-16T12:58:43Z
+  [FAIL] check_decodeBool_len32() (paths: 5, time: 0.16s, bounds: [])
+
+[KILLED] read: uint64 range check compares against 65 bits
+  file: src/CoreRead.sol
+  check: ReadSymTest check_decode(Uint64_len32|Bbo_len64|SpotBalance_len96) (solver bitwuzla)
+  date: 2026-12-16T12:59:01Z
+  [FAIL] check_decodeBbo_len64() (paths: 7, time: 0.19s, bounds: [])
+  [FAIL] check_decodeSpotBalance_len96() (paths: 11, time: 0.11s, bounds: [])
+  [FAIL] check_decodeUint64_len32() (paths: 4, time: 0.07s, bounds: [])
+
+[KILLED] read: int64 check accepts any 64-bit pattern without sign extension
+  file: src/CoreRead.sol
+  check: ReadSymTest check_decode(Position_len160|AccountMarginSummary_len128) (solver bitwuzla)
+  date: 2026-12-16T12:59:20Z
+  [FAIL] check_decodeAccountMarginSummary_len128() (paths: 21, time: 0.35s, bounds: [])
+  [FAIL] check_decodePosition_len160() (paths: 36, time: 0.40s, bounds: [])
+
+[KILLED] read: bounded read ignores the bound
+  file: src/CoreRead.sol
+  check: CheckedSendAndBoundedReadTest test_rawReadBounded (forge test)
+  date: 2026-12-16T12:59:27Z
+  [FAIL] test_rawReadBounded_copiesUpToTheBound
+  [PASS] test_rawReadBounded_failedCall
+  [PASS] test_rawReadBounded_thenDecode
+
+[KILLED] read: bounded read does not advance the free memory pointer
+  file: src/CoreRead.sol
+  check: CheckedSendAndBoundedReadTest test_rawReadBounded (forge test)
+  date: 2026-12-16T12:59:34Z
+  [FAIL] test_rawReadBounded_copiesUpToTheBound
+  [FAIL] test_rawReadBounded_thenDecode
+  [PASS] test_rawReadBounded_failedCall
+
+[KILLED] read: asset info by asset id reads with the asset id
+  file: src/CoreRead.sol
+  check: CheckedSendAndBoundedReadTest test_perpAssetInfoOfAsset_readsWithPerpIndex (forge test)
+  date: 2026-12-16T12:59:42Z
+  [FAIL] test_perpAssetInfoOfAsset_readsWithPerpIndex
+
+[KILLED] codec: cancel by cloid accepts cloid 0
+  file: src/CoreActionCodec.sol
+  check: CodecSymTest check_cancelByCloid_layout_roundTrip (solver cvc5-int)
+  date: 2026-12-16T13:00:05Z
+  [FAIL] check_cancelByCloid_layout_roundTrip(uint32,uint128) (paths: 4, time: 0.23s, bounds: [])
+
+[KILLED] codec: USDC dex transfer accepts a zero amount
+  file: src/CoreActionCodec.sol
+  check: CodecSymTest check_dexUsdcTransfer (solver cvc5-int)
+  date: 2026-12-16T13:01:02Z
+  [FAIL] check_dexUsdcTransfer(address,uint32,uint32,uint64) (paths: 13, time: 1.06s, bounds: [])
+
+[KILLED] tick rule: ceilWirePx moves a valid price up by one increment
+  file: src/CoreUnits.sol
+  check: UnitsSymTest check_ceilWirePx_matchesFormulaPerMagnitude (solver cvc5-int)
+  date: 2026-12-16T13:03:15Z
+  [FAIL] check_ceilWirePx_matchesFormulaPerMagnitude(uint64,uint8,bool,uint8) (paths: 997, time: 87.14s, bounds: [])
+
+[KILLED] tick rule: ceilWirePx rounds down
+  file: src/CoreUnits.sol
+  check: UnitsIdsBoundariesTest test(Fuzz)?_ceil (forge test)
+  date: 2026-12-16T13:03:22Z
+  [FAIL] test_ceil_isLeastValidAbove_smallExhaustive
+  [FAIL] test_ceil_zeroAndOverflowRevert
+
+[KILLED] tick rule: ceilWirePx accepts zero
+  file: src/CoreUnits.sol
+  check: UnitsSymTest check_ceilWirePx_zeroReverts (solver cvc5-int)
+  date: 2026-12-16T13:03:58Z
+  [FAIL] check_ceilWirePx_zeroReverts(uint8,bool) (paths: 3, time: 0.48s, bounds: [])
+
+[KILLED] asset ids: HYPE token mapped to the general system address
+  file: src/CoreAssetIds.sol
+  check: AssetIdsSymTest check_tokenSystemAddress_withHype (solver cvc5-int)
+  date: 2026-12-16T13:04:40Z
+  [FAIL] check_tokenSystemAddress_withHype(uint64,uint64) (paths: 4, time: 0.18s, bounds: [])
+
+[KILLED] asset ids: inverse accepts the general-form address of the HYPE token index
+  file: src/CoreAssetIds.sol
+  check: UnitsIdsBoundariesTest test_systemAddress_hype (forge test)
+  date: 2026-12-16T13:04:50Z
+  [FAIL] test_systemAddress_hype
 
 Summary
 -------
-runs: 54 (KILLED 51, INCONCLUSIVE 2, SURVIVED 1, other 0)
-distinct defects: 51
-defects killed by at least one run: 51
+runs: 103 (KILLED 100, INCONCLUSIVE 2, SURVIVED 1, other 0)
+distinct defects: 99
+defects killed by at least one run: 99
 defects not killed by any run: 0

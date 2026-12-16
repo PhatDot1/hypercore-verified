@@ -1,17 +1,18 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it using the metadata below."
-title: "hypercore-verified: a symbolically checked Solidity library for HyperCore interaction on HyperEVM"
+title: "hypercore-verified: a Solidity library for HyperCore interaction on HyperEVM"
 type: software
 authors:
   - family-names: "Loughran"
     given-names: "Patrick S J"
-version: "0.2.0"
+version: "0.3.0"
 date-released: "2026-12-16"
 license: MIT
 repository-code: "https://github.com/PhatDot1/hypercore-verified"
 keywords:
   - solidity
-  - formal verification
-  - symbolic execution
-  - halmos
   - hyperevm
+  - hypercore
+  - corewriter
+  - precompiles
+  - foundry

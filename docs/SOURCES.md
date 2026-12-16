@@ -1,6 +1,6 @@
 # Sources
 
-Every fact encoded in this library comes from the sources listed here, read on **2026-12-15**.
+The facts encoded in this library come from the sources listed here, read on **2026-12-15**.
 HyperCore interfaces change: actions and precompiles are added over time.
 
 ## Primary sources
@@ -87,7 +87,7 @@ in [`BUILDER_DEX.md`](BUILDER_DEX.md).
 |---|------|-----|------------------------|
 | D8 | HIP-3: Builder-deployed perpetuals | https://hyperliquid.gitbook.io/hyperliquid-docs/hyperliquid-improvement-proposals-hips/hip-3-builder-deployed-perpetuals | Each perp dex has independent margining, order books and deployer settings; any quote asset can be the collateral of a dex; the deployer sets oracle prices and leverage limits; asset ids follow D6. |
 
-### CoreWriter logs, 2026-12-15
+### CoreWriter logs of 2026-12-14 (UTC), fetched 2026-12-15
 
 - Read-only `eth_getLogs` on the CoreWriter address, mainnet blocks 53,881,637 to 53,912,136 and
   testnet blocks 72,245,857 to 72,265,856 (`tools/fetch_corewriter_logs.py`; fixtures in
@@ -105,8 +105,8 @@ in [`BUILDER_DEX.md`](BUILDER_DEX.md).
 
 ### CoreWriter actions
 
-All sixteen actions in the table of D2 are implemented and are **confirmed from the primary
-source** for: action id, field order, Solidity types, and code values of the enumerated fields.
+The sixteen actions in the table of D2 are implemented. The following were compared with the
+primary source: action id, field order, Solidity types, and code values of the enumerated fields.
 
 | Id | Action | Source | Status |
 |----|--------|--------|--------|
@@ -133,7 +133,7 @@ an effect, none for id 8) are in `docs/TESTNET_RUN.md`. Nothing was sent on main
 
 ### Read precompiles
 
-All 21 precompiles of F2 are wrapped. Addresses and layouts are **confirmed from F2**, and every
+The 21 precompiles of F2 are wrapped. Addresses and layouts were compared with F2, and each
 address was observed to respond on mainnet.
 
 | Address | Wrapper | Layout source | Observed on mainnet |
@@ -185,8 +185,8 @@ No code was copied from them.
 | hyper-evm-lib | https://github.com/hyperliquid-dev/hyper-evm-lib (commit `e3cc676`, pushed 2026-12-07) | 2026-12-15 | MIT. A broad toolkit: wrappers for CoreWriter actions and read precompiles, EVM to Core bridging helpers with decimal conversion, an on-chain token registry, and a local simulator of HyperCore for Foundry tests. Its constants file at that commit lists actions 1 to 13, 15 and 16 and precompiles `0x800` to `0x813`. It is tested with unit tests against its simulator. The README and file list were read; no symbolic or formal verification artefacts were found in the repository file list. |
 | @native-markets/hyperevm-tools | https://www.pkgstats.com/pkg:@native-markets/hyperevm-tools | 2026-12-15 (package listing only) | MIT. A Solidity library based on the `L1Read` and `CoreWriter` reference files, with tests that call the testnet precompiles. Only the package description was read. |
 
-This repository is narrower in features. It adds machine-checked
-statements (Halmos, Lean) about the byte layout of every documented action, about the decoders being exact
-inverses, about the unit conversions, and about a reference vault's accounting. It also covers
+This repository is narrower in features. It adds Halmos checks of the byte layout and the
+decoders, of the asset ids and of the unit conversions (`proofs/PROPERTIES.md`), records of
+testnet sessions, and rules for builder-deployed dexes and contract senders. It also covers
 action 17 and precompile `0x814`, which were in the documentation on the date above. It does not
 provide a HyperCore simulator, a token registry or bridging helpers.

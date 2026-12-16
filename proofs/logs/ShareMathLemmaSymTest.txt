@@ -1,13 +1,14 @@
 ## ShareMathLemmaSymTest
-date: 2026-12-14T21:35:15Z
+commit: 9c83622621a7285933503707e04bc4140a1af4cc (src/, test/ and the build settings as committed)
+date: 2026-12-16T12:00:12Z
 tool: halmos 0.3.3
-command: halmos --contract ShareMathLemmaSymTest --function check_ --solver cvc5-int --solver-timeout-assertion 60s --loop 20 --no-status
+command: halmos --contract ShareMathLemmaSymTest --function check_ --solver cvc5-int --solver-timeout-assertion 240s --loop 20 --no-status
 exit status: 0
 Running 6 tests for test/symbolic/ShareMathSym.t.sol:ShareMathLemmaSymTest
-[PASS] check_evmQuotient_remainderBelowDivisor(uint256,uint256) (paths: 5, time: 0.26s, bounds: [])
-[PASS] check_factorsAreBelow128Bits(uint256,uint256,uint256) (paths: 5, time: 0.03s, bounds: [])
-[PASS] check_mulDivDown_isQuotientOfProduct(uint256,uint256,uint256) (paths: 2, time: 0.01s, bounds: [])
-[PASS] check_mulDivDown_quotientTimesDivisorAtMostProduct(uint256,uint256,uint256) (paths: 3, time: 0.13s, bounds: [])
-[PASS] check_toAssets_isMulDivDown(uint256,uint256,uint256) (paths: 4, time: 0.04s, bounds: [])
-[PASS] check_toShares_isMulDivDown(uint256,uint256,uint256) (paths: 5, time: 0.02s, bounds: [])
-Symbolic test result: 6 passed; 0 failed; time: 0.51s
+[PASS] check_evmQuotient_remainderBelowDivisor(uint256,uint256) (paths: 5, time: 0.69s, bounds: [])
+[PASS] check_factorsAreBelow128Bits(uint256,uint256,uint256) (paths: 5, time: 0.16s, bounds: [])
+[PASS] check_mulDivDown_isQuotientOfProduct(uint256,uint256,uint256) (paths: 2, time: 0.06s, bounds: [])
+[PASS] check_mulDivDown_quotientTimesDivisorAtMostProduct(uint256,uint256,uint256) (paths: 3, time: 0.29s, bounds: [])
+[PASS] check_toAssets_isMulDivDown(uint256,uint256,uint256) (paths: 5, time: 0.16s, bounds: [])
+[PASS] check_toShares_isMulDivDown(uint256,uint256,uint256) (paths: 4, time: 0.13s, bounds: [])
+Symbolic test result: 6 passed; 0 failed; time: 1.57s

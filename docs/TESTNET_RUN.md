@@ -1,6 +1,6 @@
 # Testnet run on the default dex
 
-Every documented CoreWriter action, sent with this library on HyperEVM testnet (chain id 998) on
+The 16 documented CoreWriter actions, sent with this library on HyperEVM testnet (chain id 998) on
 2026-12-15, one action per transaction, with a read-back of HyperCore state before and after.
 The session on builder-deployed perp dexes is in [`BUILDER_DEX.md`](BUILDER_DEX.md).
 
@@ -91,9 +91,9 @@ that step are the evidence.
   markets. Builder-deployed markets are in `BUILDER_DEX.md`.
 - More than a few parameter sets per action.
 
-## Withheld and substituted
+## Not published, and substituted
 
-- **Withheld:** the account address, the transaction hashes, block numbers and positions,
+- **Not published:** the account address, the transaction hashes, block numbers and positions,
   HyperCore ledger hashes, order ids, nonces and exact times. In `docs/testnet-run/` these
   fields read `withheld`, as do the raw outputs of the three precompiles whose response holds a
   timestamp or a block number.
@@ -105,8 +105,7 @@ that step are the evidence.
 - **As emitted:** every other byte of every payload.
 - The byte check compares the substituted payloads with the encoder output for the substituted
   arguments. The encoders treat an address or an id as opaque bytes, so this equality holds
-  exactly when the equality for the real values holds. The transactions cannot be looked up
-  from this repository.
+  exactly when the equality for the real values holds.
 - CoreWriter logs on testnet are public. The date, the order of the actions and the amounts are
   published here; a scan of the logs of that day finds a sender with the same sequence.
 

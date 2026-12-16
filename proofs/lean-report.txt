@@ -1,3 +1,6 @@
+date: 2026-12-16T13:06:18Z
+commit: 9c83622621a7285933503707e04bc4140a1af4cc (lean/ unchanged since that commit)
+
 == toolchain ==
 leanprover/lean4:v4.36.0
 Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
@@ -15,6 +18,7 @@ none found
 
 == every theorem is audited ==
 public theorems declared: 30, audited: 30
+the two lists contain the same names
 
 == axiom report ==
 'HyperCoreVerified.V_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
