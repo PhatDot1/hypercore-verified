@@ -9,9 +9,10 @@ a set of Foundry tests (`forge test --match-contract <contract> --match-test <re
 that still passes on the mutated code does not detect that defect ("SURVIVED"). A solver timeout
 is recorded as "INCONCLUSIVE".
 
-Three defects appear in two runs each: one where a weaker set of checks or the default solver
-does not detect the defect, and one with the check or solver that does. The summary at the end
-of a full run counts distinct defects and how many were killed by at least one run.
+Four defects appear in two runs each: for three of them, one run where a weaker set of checks
+or the default solver does not detect the defect and one with the check or solver that does;
+for the fourth, a Halmos check and a unit test. The summary at the end of a full run counts
+distinct defects and how many were killed by at least one run.
 
 A tool invocation that produces no result within RUN_TIMEOUT seconds is stopped with its
 child processes and repeated, up to three attempts; the entry is "NO-RESULT" if none completes.

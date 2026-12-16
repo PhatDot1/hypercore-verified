@@ -6,9 +6,10 @@ import {ReferenceShareVault, IERC20Minimal} from "../../src/vault/ReferenceShare
 import {MockERC20} from "../mocks/MockERC20.sol";
 
 /// @dev A token whose transfer functions move balances and end the call with configurable
-///      return data: nothing, a full word, or a single byte.
+///      return data: nothing, a full word, or a single byte; or fail without return data.
 contract ConfigurableReturnERC20 is MockERC20 {
-    /// 0: return nothing. 1: return the word `word`. 2: return one byte 0x01.
+    /// 0: return nothing. 1: return the word `word`. 2: return one byte 0x01. 3: revert with no
+    /// data.
     uint256 public mode;
     uint256 public word = 1;
 
@@ -27,10 +28,11 @@ contract ConfigurableReturnERC20 is MockERC20 {
                 mstore(0, w)
                 return(0, 32)
             }
-            default {
+            case 2 {
                 mstore8(0, 1)
                 return(0, 1)
             }
+            default { revert(0, 0) }
         }
     }
 
@@ -117,6 +119,18 @@ contract VaultAssetCallsTest is Test {
         vm.prank(ALICE);
         vm.expectRevert(ReferenceShareVault.AssetTransferFailed.selector);
         vault.deposit(1_000e6, ALICE);
+    }
+
+    function test_tokenCallFailingWithoutData_isRejected() public {
+        vm.prank(ALICE);
+        uint256 shares = vault.deposit(1_000e6, ALICE);
+        token.set(3, 0);
+        vm.prank(ALICE);
+        vm.expectRevert(ReferenceShareVault.AssetTransferFailed.selector);
+        vault.deposit(1_000e6, ALICE);
+        vm.prank(ALICE);
+        vm.expectRevert(ReferenceShareVault.AssetTransferFailed.selector);
+        vault.redeem(shares, ALICE);
     }
 
     function test_pushIsCheckedToo() public {
