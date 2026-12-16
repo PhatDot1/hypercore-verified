@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.20;
+pragma solidity 0.8.28;
 
 import {Test, console2} from "forge-std/Test.sol";
 import {CoreActionCodec as C} from "../../src/CoreActionCodec.sol";
@@ -94,11 +94,12 @@ contract Reencoder {
 /// @notice Differential test against real chain data: payloads of `RawAction` logs emitted by the
 ///         CoreWriter contract on HyperEVM mainnet and testnet, sampled read-only by
 ///         `tools/fetch_corewriter_logs.py` and stored in `test/fixtures/`. Each payload is decoded
-///         with the library decoder and encoded again; the result must equal the payload byte
-///         for byte.
+///         with the library decoder and encoded again; the result must equal the payload. The
+///         fixtures hold 114 mainnet and 87 testnet payloads of documented actions (201) and 9
+///         mainnet payloads with action id 14, which is not in the documented table and is not
+///         decoded.
 /// @dev A log shows that some account sent these bytes to CoreWriter. It does not show that
-///      HyperCore accepted the action. Payloads that the expected-rejections list below names
-///      are real payloads that the strict decoder rejects, each with the reason.
+///      HyperCore accepted the action.
 contract CoreWriterLogReplayTest is Test {
     Reencoder internal r;
 
@@ -106,7 +107,14 @@ contract CoreWriterLogReplayTest is Test {
         r = new Reencoder();
     }
 
-    function _replay(string memory network) internal returns (uint256 total, uint256 ok) {
+    /// @return total Payloads with a version-1 header of a documented action.
+    /// @return ok Payloads among them that decode and re-encode to the same bytes.
+    /// @return id14 Payloads with action id 14, which the documented table does not contain.
+    /// @return unknown Every other payload.
+    function _replay(string memory network)
+        internal
+        returns (uint256 total, uint256 ok, uint256 id14, uint256 unknown)
+    {
         string memory json = vm.readFile(string.concat("test/fixtures/corewriter-logs-", network, ".json"));
         bytes[] memory payloads = abi.decode(vm.parseJson(json, ".samples[*].data"), (bytes[]));
         uint256[18] memory seen;
@@ -148,17 +156,23 @@ contract CoreWriterLogReplayTest is Test {
         console2.log(
             "  other payloads without a version-1 header of a documented action:", other - undocumented14
         );
+        id14 = undocumented14;
+        unknown = other - undocumented14;
     }
 
     function test_replay_mainnetLogs() public {
-        (uint256 total, uint256 ok) = _replay("mainnet");
-        assertGt(total, 0, "empty fixture");
-        assertEq(ok, total, "a real payload did not round trip");
+        (uint256 total, uint256 ok, uint256 id14, uint256 unknown) = _replay("mainnet");
+        assertEq(total, 114, "fixture size");
+        assertEq(ok, total, "a sampled payload did not round trip");
+        assertEq(id14, 9, "payloads with action id 14");
+        assertEq(unknown, 0, "payloads outside the documented table");
     }
 
     function test_replay_testnetLogs() public {
-        (uint256 total, uint256 ok) = _replay("testnet");
-        assertGt(total, 0, "empty fixture");
-        assertEq(ok, total, "a real payload did not round trip");
+        (uint256 total, uint256 ok, uint256 id14, uint256 unknown) = _replay("testnet");
+        assertEq(total, 87, "fixture size");
+        assertEq(ok, total, "a sampled payload did not round trip");
+        assertEq(id14, 0, "payloads with action id 14");
+        assertEq(unknown, 0, "payloads outside the documented table");
     }
 }

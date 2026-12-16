@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.20;
+pragma solidity 0.8.28;
 
 /// @title CoreActionCodec
 /// @notice Encoders and strict decoders for every CoreWriter action listed in the Hyperliquid
@@ -110,6 +110,10 @@ library CoreActionCodec {
     error SameSourceAndDestination(uint32 dex);
     /// @notice The amount does not fit the 64-bit wei field after conversion.
     error AmountTooLarge(uint256 amount);
+    /// @notice A cancel by cloid with cloid 0, the value that means "no cloid" in an order.
+    error ZeroCloid();
+    /// @notice A transfer of zero.
+    error ZeroAmount();
 
     // ---------------------------------------------------------------------
     // Header
@@ -396,6 +400,7 @@ library CoreActionCodec {
 
     /// @notice Encodes action 11, cancel order by client order id.
     function encodeCancelByCloid(uint32 asset, uint128 cloid) internal pure returns (bytes memory) {
+        if (cloid == NO_CLOID) revert ZeroCloid();
         return abi.encodePacked(header(ACTION_CANCEL_BY_CLOID), abi.encode(asset, cloid));
     }
 
@@ -405,6 +410,7 @@ library CoreActionCodec {
         _check(data, ACTION_CANCEL_BY_CLOID, 2);
         asset = uint32(_uint(data, 0, 32));
         cloid = uint128(_uint(data, 1, 128));
+        if (cloid == NO_CLOID) revert ZeroCloid();
     }
 
     // ---------------------------------------------------------------------
@@ -458,15 +464,21 @@ library CoreActionCodec {
         );
     }
 
-    /// @notice Encodes action 13 as a transfer of USDC between two balances of `account`: the
+    /// @notice Encodes action 13 as a transfer of USDC between two balances of one account: the
     ///         perp balance of a dex (default dex 0 or a builder-deployed dex), or spot
     ///         (`SPOT_DEX`). This is how margin reaches a builder-deployed dex whose collateral
     ///         is USDC when the account mode is not unified.
     /// @dev `usd` is in perp USD units (6 decimals); the wei amount is `usd * 100`, a multiple
     ///      of 100. A send-asset action whose USDC wei amount is not a multiple of 100 had no
-    ///      effect on testnet (docs/BUILDER_DEX.md). Reverts if the two dexes are equal or the
-    ///      wei amount exceeds 64 bits.
-    /// @param account The account that sends the action; it is also the destination.
+    ///      effect on testnet (docs/BUILDER_DEX.md). Reverts if the two dexes are equal, if
+    ///      `usd` is 0 or if the wei amount exceeds 64 bits.
+    ///
+    ///      The token is USDC. A dex whose collateral token is not USDC takes its margin from a
+    ///      balance of that token: use `encodeSendAsset` with the collateral token instead
+    ///      (observed on testnet, docs/CONTRACT_SENDER.md).
+    /// @param account The destination field of the action. It must be the address of the
+    ///        contract that will send the action: the source is always the sender, so any other
+    ///        value turns the action into a transfer to another account.
     /// @param sourceDex Perp dex index the USDC leaves, or `SPOT_DEX`.
     /// @param destinationDex Perp dex index the USDC enters, or `SPOT_DEX`.
     /// @param usd Amount in perp USD units (1e6 = 1 USDC).
@@ -476,6 +488,7 @@ library CoreActionCodec {
         returns (bytes memory)
     {
         if (sourceDex == destinationDex) revert SameSourceAndDestination(sourceDex);
+        if (usd == 0) revert ZeroAmount();
         uint256 weiAmount = uint256(usd) * USDC_WEI_PER_PERP_USD_UNIT;
         if (weiAmount > type(uint64).max) revert AmountTooLarge(weiAmount);
         return encodeSendAsset(account, address(0), sourceDex, destinationDex, USDC_TOKEN, uint64(weiAmount));
@@ -621,6 +634,7 @@ library CoreActionCodec {
     // Internal helpers
     // ---------------------------------------------------------------------
 
+    /// @dev Reverts when a field that the outcome operation `op` does not use is non-zero.
     function _checkOutcomeUnused(OutcomeOp op, uint32 question, uint32 outcome) private pure {
         if (op == OutcomeOp.SplitOutcome || op == OutcomeOp.MergeOutcome) {
             if (question != 0) revert NonZeroUnusedField(1);
@@ -636,6 +650,7 @@ library CoreActionCodec {
         _checkHeader(data, actionId);
     }
 
+    /// @dev Reverts unless `data` starts with the encoding version and the 3-byte `actionId`.
     function _checkHeader(bytes memory data, uint24 actionId) private pure {
         bytes4 actual = _header(data);
         bytes4 expected = header(actionId);
@@ -656,15 +671,18 @@ library CoreActionCodec {
         }
     }
 
+    /// @dev Returns argument word `index` of `data`; reverts when it does not fit in `bits` bits.
     function _uint(bytes memory data, uint256 index, uint256 bits) private pure returns (uint256 w) {
         w = _word(data, index);
         if (w >> bits != 0) revert FieldOutOfRange(index);
     }
 
+    /// @dev Returns argument word `index` of `data` as a bool; reverts unless it is 0 or 1.
     function _bool(bytes memory data, uint256 index) private pure returns (bool) {
         return _uint(data, index, 1) == 1;
     }
 
+    /// @dev Returns argument word `index` of `data` as an address; reverts when it exceeds 160 bits.
     function _address(bytes memory data, uint256 index) private pure returns (address) {
         return address(uint160(_uint(data, index, 160)));
     }

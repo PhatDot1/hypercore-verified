@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: MIT
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Fintype.Basic
@@ -172,10 +173,10 @@ theorem bal_le_supply_of_reachable {σ : VaultState Acct} (h : Reachable σ) (x 
   rw [(inv_of_reachable h).supply_eq_sum]
   exact Finset.single_le_sum (fun _ _ => Nat.zero_le _) (Finset.mem_univ x)
 
-omit [Fintype Acct] in
-/-- In every reachable state, redeeming the whole supply at once would pay at most the total
-assets: all shares together never claim more than the vault's total assets. -/
-theorem all_shares_claim_le_total {σ : VaultState Acct} (_h : Reachable σ) :
+omit [Fintype Acct] [DecidableEq Acct] in
+/-- Redeeming the whole supply at once would pay at most the total assets. This is a property of
+the formula and holds for every state of the model, reachable or not. -/
+theorem all_shares_claim_le_total (σ : VaultState Acct) :
     toAssets σ.supply (σ.idle + σ.ext) σ.supply ≤ σ.idle + σ.ext :=
   toAssets_le_totalAssets (le_refl _)
 

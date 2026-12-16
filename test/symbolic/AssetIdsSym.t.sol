@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.20;
+pragma solidity 0.8.28;
 
 import {SymTest} from "halmos-cheatcodes/SymTest.sol";
 import {CoreAssetIds as A} from "../../src/CoreAssetIds.sol";
@@ -22,6 +22,34 @@ contract AssetIdsSymTest is SymTest {
         return A.perpDexOfAssetId(assetId);
     }
 
+    function ext_builderPerpAssetId(uint32 dex, uint32 index) external pure returns (uint32) {
+        return A.builderPerpAssetId(dex, index);
+    }
+
+    /// @dev `builderPerpAssetId` reverts exactly for dex 0, an index of 10000 or more, or an id
+    ///      that would reach the outcome range.
+    function check_builderPerpAssetId_revertsExactly(uint32 dex, uint32 index) public view {
+        uint256 id = 100_000 + uint256(dex) * 10_000 + uint256(index);
+        bool rejected = dex == 0 || index >= 10_000 || id >= 100_000_000;
+        try this.ext_builderPerpAssetId(dex, index) {
+            assert(!rejected);
+        } catch {
+            assert(rejected);
+        }
+    }
+
+    /// @dev Two-argument forms: HYPE maps to the HYPE system address and back; every other
+    ///      token keeps the general form.
+    function check_tokenSystemAddress_withHype(uint64 tokenIndex, uint64 hypeTokenIndex) public pure {
+        address a = A.tokenSystemAddress(tokenIndex, hypeTokenIndex);
+        if (tokenIndex == hypeTokenIndex) {
+            assert(a == A.HYPE_SYSTEM_ADDRESS);
+        } else {
+            assert(a == A.tokenSystemAddress(tokenIndex));
+        }
+        assert(A.tokenIndexOfSystemAddress(a, hypeTokenIndex) == tokenIndex);
+    }
+
     /// @dev Documented formula, and the result stays inside the spot range [10000, 100000).
     function check_spotAssetId(uint32 spotIndex) public pure {
         uint32 id = A.spotAssetId(spotIndex);
@@ -33,8 +61,9 @@ contract AssetIdsSymTest is SymTest {
     ///      (dex, index) pairs give distinct ids.
     function check_builderPerpAssetId(uint32 dex, uint32 index, uint32 dex2, uint32 index2) public pure {
         uint32 id = A.builderPerpAssetId(dex, index);
+        assert(dex >= 1 && index < 10_000);
         assert(uint256(id) == 100_000 + uint256(dex) * 10_000 + uint256(index));
-        assert(id >= 100_000 && id < 100_000_000);
+        assert(id >= 110_000 && id < 100_000_000);
         uint32 id2 = A.builderPerpAssetId(dex2, index2);
         if (id == id2) assert(dex == dex2 && index == index2);
     }

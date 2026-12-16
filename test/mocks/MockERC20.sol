@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.20;
+pragma solidity 0.8.28;
 
 /// @notice Plain ERC-20 used by the vault tests. Test-only setters are prefixed with `h_`.
 contract MockERC20 {

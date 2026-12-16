@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
 """Sends one CoreWriter action on testnet with script/TestnetSubmit.s.sol and records evidence.
 
 Usage:  python tools/testnet_step.py <label> <action id> <account> <since ms> [builder]

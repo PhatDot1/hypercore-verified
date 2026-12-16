@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 # Builds the Lean library, checks that no proof is skipped, and prints the axiom report.
 #
 # Two ways to build:
@@ -22,6 +23,9 @@ status=0
 MODULES="ShareMath Tick Units Vault"
 OPTS="-D autoImplicit=false -D relaxedAutoImplicit=false"
 
+echo "date: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+echo "commit: $(git rev-parse HEAD 2>/dev/null) $(git diff --quiet HEAD -- . 2>/dev/null && echo '(lean/ unchanged since that commit)' || echo '(lean/ has changes not in that commit)')"
+echo
 echo "== toolchain =="
 cat lean-toolchain
 lean --version
@@ -62,10 +66,20 @@ fi
 
 echo
 echo "== every theorem is audited =="
-declared="$(grep -hE '^(private )?theorem ' HyperCoreVerified/*.lean | grep -vE '^private ' | wc -l | tr -d ' ')"
-audited="$(grep -cE '^#print axioms' scripts/Axioms.lean)"
+# Compared by name: the public theorems declared in the sources and the theorems named in
+# scripts/Axioms.lean must be the same set.
+declared_names="$(grep -hE '^theorem ' HyperCoreVerified/*.lean | sed -E 's/^theorem +([A-Za-z0-9_.]+).*/\1/' | sort)"
+audited_names="$(grep -E '^#print axioms' scripts/Axioms.lean | sed -E 's/^#print axioms +(HyperCoreVerified\.)?([A-Za-z0-9_.]+).*/\2/' | tr -d '\r' | sort)"
+declared="$(echo "$declared_names" | grep -c .)"
+audited="$(echo "$audited_names" | grep -c .)"
 echo "public theorems declared: $declared, audited: $audited"
-if [ "$declared" != "$audited" ]; then echo "FAIL: audit list is incomplete"; status=1; fi
+if [ "$declared_names" != "$audited_names" ]; then
+  echo "FAIL: the audit list and the declared theorems differ:"
+  diff <(echo "$declared_names") <(echo "$audited_names")
+  status=1
+else
+  echo "the two lists contain the same names"
+fi
 
 echo
 echo "== axiom report =="
@@ -78,10 +92,14 @@ bad="$(echo "$report" | tr -d '\r' | tr '\n' ' ' \
   | grep -oE "depends on axioms: \[[^]]*\]" \
   | sed -E 's/depends on axioms: \[//; s/\]//' | tr ',' '\n' | sed -E 's/^ +| +$//g' \
   | grep -vE '^(propext|Classical\.choice|Quot\.sound)$' | sort -u)"
-seen="$(echo "$report" | grep -cE "depends on axioms|does not depend on any axioms")"
+reported_names="$(echo "$report" | tr -d '\r' | grep -oE "^'[^']+' (depends on axioms|does not depend on any axioms)" \
+  | sed -E "s/^'(HyperCoreVerified\.)?([^']+)'.*/\2/" | sort)"
+seen="$(echo "$reported_names" | grep -c .)"
 echo
 echo "audited theorems: $audited, reports received: $seen"
-if [ "$audited" != "$seen" ]; then echo "FAIL: number of reports differs from number of audited theorems"; status=1; fi
+if [ "$audited_names" != "$reported_names" ]; then
+  echo "FAIL: the reports received do not name the audited theorems"; status=1
+fi
 if [ -n "$bad" ]; then
   echo "FAIL: non-standard axioms: $bad"; status=1
 else

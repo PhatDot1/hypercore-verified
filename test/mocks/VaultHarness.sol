@@ -1,11 +1,10 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.20;
+pragma solidity 0.8.28;
 
 import {ReferenceShareVault, IERC20Minimal} from "../../src/vault/ReferenceShareVault.sol";
 
 /// @notice Test-only extension of the vault that can be placed in an arbitrary accounting state.
-/// @dev Used by the symbolic tests to prove inductive steps: "from any state, each operation
-///      has exactly the specified effect".
+/// @dev Used by the symbolic tests to check single steps from an arbitrary state.
 contract VaultHarness is ReferenceShareVault {
     constructor(IERC20Minimal asset_, address manager_, uint256 maxReportAge_)
         ReferenceShareVault(asset_, manager_, maxReportAge_)

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.20;
+pragma solidity 0.8.28;
 
 import {Test} from "forge-std/Test.sol";
 import {ReferenceShareVault, IERC20Minimal} from "../../src/vault/ReferenceShareVault.sol";
@@ -39,13 +39,13 @@ contract ReferenceShareVaultTest is Test {
         new ReferenceShareVault(IERC20Minimal(address(0xDEAD)), MANAGER, 1);
     }
 
-    /// @dev Burning a dust amount of shares can pay zero assets; the loss is below one asset unit.
-    function test_redeem_dustSharesMayPayZero() public {
+    /// @dev A redemption whose payment rounds to zero reverts and burns nothing.
+    function test_redeem_dustSharesRevert() public {
         vm.prank(ALICE);
         vault.deposit(1e6, ALICE);
         vm.prank(ALICE);
-        uint256 out = vault.redeem(999_999, ALICE);
-        assertEq(out, 0);
+        vm.expectRevert(ReferenceShareVault.ZeroAssets.selector);
+        vault.redeem(999_999, ALICE);
     }
 
     /// @dev Zero supply with a non-zero reported value: the depositor's loss stays within the

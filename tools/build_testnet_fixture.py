@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
 """Builds the fixtures test/fixtures/testnet-run-*.json from the records in docs/testnet-run/.
 
 One entry per record of a step whose transaction was sent: label, action id, sender and the
 payload of the RawAction log. Records of steps that sent nothing are skipped. Records whose
 file name starts with a digit go to the fixture of the first two sessions, records whose name
-starts with "b" to the fixture of the builder-dex session. The fixtures are read by
-test/unit/TestnetRunFixture.t.sol and test/unit/TestnetBuilderDexFixture.t.sol, which recompute
-every payload with the library encoders from the parameters of the run.
+starts with "b" to the fixture of the builder-dex session, records whose name starts with "c"
+to the fixture of the contract-sender session. The fixtures are read by
+test/unit/TestnetRunFixture.t.sol, test/unit/TestnetBuilderDexFixture.t.sol and
+test/unit/TestnetContractFixture.t.sol, which recompute every payload with the library encoders
+from the parameters of the run.
 
 Every record passes through tools/testnet_redact.py first, so the fixture never holds a
 transaction hash, a block number or an unredacted address: the structural redaction is always
@@ -46,6 +49,13 @@ FIXTURES = (
         "sending account is replaced by the placeholder address 0x1000...0001. Transaction hashes and "
         "block positions are withheld.",
     ),
+    (
+        "c",
+        "testnet-run-contract-2026-12-16.json",
+        "Payloads of the RawAction logs of the contract-sender testnet session, as emitted except that "
+        "the sending contract is replaced by the placeholder address 0x1000...0007 and its owner by "
+        "0x1000...0001. Transaction hashes and block positions are withheld.",
+    ),
 )
 
 
@@ -63,7 +73,9 @@ def build(mapping, first_chars, name, note):
             continue
         steps.append(
             {
-                "actionId": rec["actionId"],
+                # Records of the contract session carry no action id field: it is the 24-bit
+                # big-endian number after the version byte of the payload.
+                "actionId": rec.get("actionId") or str(int(rec["rawAction"][4:10], 16)),
                 "label": rec["label"],
                 "rawAction": rec["rawAction"],
                 "sender": rec["rawActionSender"],

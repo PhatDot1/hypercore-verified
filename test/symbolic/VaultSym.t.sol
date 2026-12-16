@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.20;
+pragma solidity 0.8.28;
 
 import {Test} from "forge-std/Test.sol";
 import {SymTest} from "halmos-cheatcodes/SymTest.sol";
@@ -8,7 +8,8 @@ import {ShareMath} from "../../src/vault/ShareMath.sol";
 import {MockERC20} from "../mocks/MockERC20.sol";
 import {VaultHarness} from "../mocks/VaultHarness.sol";
 
-/// @notice Symbolic checks of the reference vault contract, checked with Halmos.
+/// @notice Symbolic checks of the reference vault, run with Halmos on `VaultHarness` (the vault
+///         plus state setters) and `MockERC20`.
 /// @dev Each check is an inductive step. The vault is placed in an arbitrary accounting state
 ///      (symbolic idle assets, external assets, total supply, report time, share balances and
 ///      token balances) that satisfies the solvency invariant
@@ -19,7 +20,8 @@ import {VaultHarness} from "../mocks/VaultHarness.sol";
 ///      asserts the exact effect of the operation on every accounting variable and that the
 ///      invariant still holds. Paths on which the operation reverts leave the state unchanged
 ///      and are not reported. The token is `MockERC20`, a plain ERC-20; the results do not cover
-///      fee-on-transfer, rebasing or re-entrant tokens.
+///      fee-on-transfer, rebasing or re-entrant tokens. The results are about the bytecode of
+///      the harness as compiled with the settings in foundry.toml.
 contract VaultSymTest is SymTest, Test {
     MockERC20 internal token;
     VaultHarness internal vault;
@@ -102,6 +104,19 @@ contract VaultSymTest is SymTest, Test {
         assert(vault.idleAssets() <= token.balanceOf(address(vault)));
     }
 
+    /// @dev The staleness condition, written from the specification: value is held outside the
+    ///      vault and the last report is more than `MAX_REPORT_AGE` old.
+    function _stale(Snapshot memory s) internal view returns (bool) {
+        return s.ext != 0 && block.timestamp > s.reportAt && block.timestamp - s.reportAt > MAX_REPORT_AGE;
+    }
+
+    function _selector(bytes memory err) internal pure returns (bytes4 sel) {
+        if (err.length < 4) return bytes4(0);
+        assembly {
+            sel := mload(add(err, 32))
+        }
+    }
+
     // -- initial state ----------------------------------------------------
 
     function check_initialState() public view {
@@ -126,9 +141,13 @@ contract VaultSymTest is SymTest, Test {
         uint256 shares = vault.deposit(assets, receiver);
         Snapshot memory post = _snapshot();
 
-        // The depositor receives exactly the previewed shares, and never zero.
+        // The depositor receives exactly the previewed shares, and never zero. The preview is the
+        // share formula applied to the accounted total (idle + external) and the supply.
         assert(shares == expectedShares);
+        assert(shares == ShareMath.toShares(assets, pre.idle + pre.ext, pre.supply));
         assert(shares > 0);
+        assert(!_stale(pre));
+        assert(receiver != address(vault));
         // Supply and the receiver balance grow by the same amount; nobody else is touched.
         assert(post.supply == pre.supply + shares);
         assert(post.otherShares == pre.otherShares);
@@ -152,11 +171,8 @@ contract VaultSymTest is SymTest, Test {
 
     // -- redeem -----------------------------------------------------------
 
-    /// @dev Receiver other than the vault. The case receiver == vault is the next check; the two
-    ///      together cover every receiver.
     function check_redeem_effects(uint256 shares) public {
         _arbitraryState();
-        vm.assume(receiver != address(vault));
         Snapshot memory pre = _snapshot();
         uint256 expectedAssets = vault.previewRedeem(shares);
 
@@ -164,6 +180,11 @@ contract VaultSymTest is SymTest, Test {
         uint256 assets = vault.redeem(shares, receiver);
         Snapshot memory post = _snapshot();
 
+        assert(receiver != address(vault));
+        assert(!_stale(pre));
+        // The payment is the asset formula applied to the accounted total and the supply.
+        assert(assets == ShareMath.toAssets(shares, pre.idle + pre.ext, pre.supply));
+        assert(assets > 0);
         _assertRedeemAccounting(pre, post, shares, assets, expectedAssets);
         // Tokens: exactly `assets` moved from the vault to the receiver.
         assert(post.vaultTokens == pre.vaultTokens - assets);
@@ -176,20 +197,70 @@ contract VaultSymTest is SymTest, Test {
         _assertSolvent();
     }
 
-    /// @dev Receiver equal to the vault: the accounting changes as usual and no token moves.
-    function check_redeem_toVault_effects(uint256 shares) public {
-        _arbitraryStateWithReceiver(address(vault));
+    // -- staleness, receiver and slippage conditions ----------------------
+
+    /// @dev With a stale report a deposit reverts; a `StaleReport` error occurs only when the
+    ///      report is stale.
+    function check_deposit_staleness(uint256 assets) public {
+        _arbitraryState();
         Snapshot memory pre = _snapshot();
-        uint256 expectedAssets = vault.previewRedeem(shares);
-
         vm.prank(caller);
-        uint256 assets = vault.redeem(shares, receiver);
-        Snapshot memory post = _snapshot();
+        try vault.deposit(assets, receiver) {
+            assert(!_stale(pre));
+        } catch (bytes memory err) {
+            if (_selector(err) == ReferenceShareVault.StaleReport.selector) assert(_stale(pre));
+        }
+    }
 
-        _assertRedeemAccounting(pre, post, shares, assets, expectedAssets);
-        assert(post.vaultTokens == pre.vaultTokens);
-        assert(post.callerTokens == pre.callerTokens);
-        _assertSolvent();
+    /// @dev As `check_deposit_staleness`, for a redemption.
+    function check_redeem_staleness(uint256 shares) public {
+        _arbitraryState();
+        Snapshot memory pre = _snapshot();
+        vm.prank(caller);
+        try vault.redeem(shares, receiver) {
+            assert(!_stale(pre));
+        } catch (bytes memory err) {
+            if (_selector(err) == ReferenceShareVault.StaleReport.selector) assert(_stale(pre));
+        }
+    }
+
+    /// @dev A deposit to, a redemption to and a share transfer to the vault itself revert.
+    function check_receiverIsVault_reverts(uint256 amount, uint8 which) public {
+        _arbitraryStateWithReceiver(address(vault));
+        vm.prank(caller);
+        if (which == 0) {
+            try vault.deposit(amount, receiver) {
+                assert(false);
+            } catch {}
+        } else if (which == 1) {
+            try vault.redeem(amount, receiver) {
+                assert(false);
+            } catch {}
+        } else {
+            try vault.transfer(receiver, amount) {
+                assert(false);
+            } catch {}
+        }
+    }
+
+    /// @dev `depositMin` and `redeemMin` return at least the stated minimum and otherwise the
+    ///      same amounts as the previews.
+    function check_depositMin_respectsMinimum(uint256 assets, uint256 minShares) public {
+        _arbitraryState();
+        uint256 expectedShares = vault.previewDeposit(assets);
+        vm.prank(caller);
+        uint256 shares = vault.depositMin(assets, receiver, minShares);
+        assert(shares == expectedShares);
+        assert(shares >= minShares);
+    }
+
+    function check_redeemMin_respectsMinimum(uint256 shares, uint256 minAssets) public {
+        _arbitraryState();
+        uint256 expectedAssets = vault.previewRedeem(shares);
+        vm.prank(caller);
+        uint256 assets = vault.redeemMin(shares, receiver, minAssets);
+        assert(assets == expectedAssets);
+        assert(assets >= minAssets);
     }
 
     function _assertRedeemAccounting(
@@ -225,6 +296,7 @@ contract VaultSymTest is SymTest, Test {
         Snapshot memory post = _snapshot();
 
         assert(shares <= pre.callerShares);
+        assert(receiver != address(vault));
         assert(post.supply == pre.supply);
         assert(post.idle == pre.idle && post.ext == pre.ext && post.reportAt == pre.reportAt);
         assert(post.vaultTokens == pre.vaultTokens);
@@ -273,6 +345,8 @@ contract VaultSymTest is SymTest, Test {
         assert(vault.totalAssets() == totalBefore);
         assert(post.idle == pre.idle - assets);
         assert(post.ext == pre.ext + assets);
+        // The report clock restarts only when nothing was held outside before the call.
+        assert(post.reportAt == (pre.ext == 0 ? block.timestamp : pre.reportAt));
         assert(post.supply == pre.supply);
         assert(post.callerShares == pre.callerShares && post.otherShares == pre.otherShares);
         assert(post.vaultTokens == pre.vaultTokens - assets);

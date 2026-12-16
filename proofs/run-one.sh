@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 # Runs the Halmos checks of one test contract, optionally restricted to a name prefix.
 # Usage: proofs/run-one.sh <Contract> [function-prefix] [solver] [timeout]
 set -u

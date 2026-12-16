@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.20;
+pragma solidity 0.8.28;
 
 import {SymTest} from "halmos-cheatcodes/SymTest.sol";
 import {CoreActionCodec as C} from "../../src/CoreActionCodec.sol";
@@ -395,6 +395,7 @@ contract CodecSymTest is SymTest {
 
     function check_cancelByCloid_layout_roundTrip(uint32 asset, uint128 cloid) public pure {
         bytes memory e = C.encodeCancelByCloid(asset, cloid);
+        assert(cloid != 0);
         _assertHeader(e, 11, 2);
         assert(_w(e, 0) == asset);
         assert(_w(e, 1) == cloid);
@@ -470,14 +471,15 @@ contract CodecSymTest is SymTest {
 
     /// @dev The USDC transfer between dexes is the send-asset action from the account to
     ///      itself, no sub-account, token 0, with a wei amount of exactly `usd * 100` (so a
-    ///      multiple of 100). It reverts exactly when the dexes are equal or `usd * 100` does
-    ///      not fit 64 bits.
+    ///      multiple of 100). It reverts exactly when the dexes are equal, `usd` is 0 or
+    ///      `usd * 100` does not fit 64 bits.
     function check_dexUsdcTransfer(address account, uint32 sourceDex, uint32 destinationDex, uint64 usd)
         public
         view
     {
         try this.ext_encodeDexUsdcTransfer(account, sourceDex, destinationDex, usd) returns (bytes memory e) {
             assert(sourceDex != destinationDex);
+            assert(usd != 0);
             assert(uint256(usd) * 100 <= type(uint64).max);
             _assertHeader(e, 13, 6);
             assert(_w(e, 0) == _a(account));
@@ -490,7 +492,7 @@ contract CodecSymTest is SymTest {
             assert(d == account && s == address(0) && sd == sourceDex && dd == destinationDex && t == 0);
             assert(w % 100 == 0 && w / 100 == usd);
         } catch {
-            assert(sourceDex == destinationDex || uint256(usd) * 100 > type(uint64).max);
+            assert(sourceDex == destinationDex || usd == 0 || uint256(usd) * 100 > type(uint64).max);
         }
     }
 

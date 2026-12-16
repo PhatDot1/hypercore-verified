@@ -2,6 +2,8 @@
 src = "src"
 out = "out"
 libs = ["lib"]
+# Lets the tests import the library by the path an installing project uses (README example).
+remappings = ["hypercore-verified/=src/"]
 test = "test"
 solc_version = "0.8.28"
 evm_version = "cancun"

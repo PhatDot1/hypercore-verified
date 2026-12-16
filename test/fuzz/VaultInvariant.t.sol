@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.20;
+pragma solidity 0.8.28;
 
 import {Test} from "forge-std/Test.sol";
 import {ReferenceShareVault, IERC20Minimal} from "../../src/vault/ReferenceShareVault.sol";
@@ -102,8 +102,8 @@ contract VaultHandler is Test {
     }
 }
 
-/// @notice Stateful fuzzing (Foundry invariant testing). These properties are fuzzed, not proven.
-///         The per-operation proofs are in `test/symbolic/VaultSym.t.sol`.
+/// @notice Stateful fuzzing (Foundry invariant testing). The single-step symbolic checks
+///         are in `test/symbolic/VaultSym.t.sol`.
 contract VaultInvariantTest is Test {
     MockERC20 internal token;
     ReferenceShareVault internal vault;

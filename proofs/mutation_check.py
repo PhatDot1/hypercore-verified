@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""Mutation checks for the symbolic tests.
+# SPDX-License-Identifier: MIT
+"""Mutation checks for the symbolic tests and for the unit tests.
 
-For each entry below the script changes one expression in the library source, runs the named
-Halmos check, records whether the check now fails, and restores the source file. A check that
-still passes on the mutated code would be vacuous for that defect ("SURVIVED"). A solver
-timeout is recorded as "INCONCLUSIVE".
+For each entry below the script changes the library source (one replacement, or several that
+together make one defect), runs the named check, records whether the check now fails, and
+restores the source file. The check is a Halmos check, or, when the solver column is "forge",
+a set of Foundry tests (`forge test --match-contract <contract> --match-test <regex>`). A check
+that still passes on the mutated code does not detect that defect ("SURVIVED"). A solver timeout
+is recorded as "INCONCLUSIVE".
 
 Three defects appear in two runs each: one where a weaker set of checks or the default solver
 does not detect the defect, and one with the check or solver that does. The summary at the end
@@ -23,6 +26,8 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # (name, file, original text, mutated text, test contract, check regex, solver)
+# The two text fields are strings, or lists of equal length for a defect made of several
+# replacements. Solver "forge" runs Foundry tests instead of Halmos.
 MUTATIONS = [
     (
         "codec: swap limitPx and sz in the limit order encoding",
@@ -63,8 +68,8 @@ MUTATIONS = [
     (
         "read: position decoder accepts a short response",
         "src/CoreRead.sol",
-        "if (!success || r.length < 160) return (false, p);\n        if (!_i64(r, 0)",
-        "if (!success || r.length < 128) return (false, p);\n        if (!_i64(r, 0)",
+        "if (!success || r.length != 160) return (false, p);\n        if (!_i64(r, 0)",
+        "if (!success || r.length > 160) return (false, p);\n        if (!_i64(r, 0)",
         "ReadSymTest",
         "check_decodePosition_len(128|159)",
         "bitwuzla",
@@ -79,10 +84,10 @@ MUTATIONS = [
         "bitwuzla",
     ),
     (
-        "read: position decoder rejects a well-formed 200-byte response (a length not among the five listed)",
+        "read: position decoder accepts a 200-byte response (a length not among the five listed)",
         "src/CoreRead.sol",
-        "if (!success || r.length < 160) return (false, p);\n        if (!_i64(r, 0)",
-        "if (!success || r.length < 160 || r.length == 200) return (false, p);\n        if (!_i64(r, 0)",
+        "if (!success || r.length != 160) return (false, p);\n        if (!_i64(r, 0)",
+        "if (!success || (r.length != 160 && r.length != 200)) return (false, p);\n        if (!_i64(r, 0)",
         "ReadSymTest",
         "check_decodePosition_everyLengthUpTo256",
         "bitwuzla",
@@ -160,12 +165,12 @@ MUTATIONS = [
         "cvc5-int",
     ),
     (
-        "asset ids: builder perp index accepts the default dex",
+        "asset ids: builder perp asset id accepts the default dex",
         "src/CoreAssetIds.sol",
-        "if (perpDexIndex == 0) revert IndexOutOfRange(perpDexIndex);\n        return builderPerpAssetId(perpDexIndex, indexInMeta) - BUILDER_PERP_OFFSET;",
-        "return builderPerpAssetId(perpDexIndex, indexInMeta) - BUILDER_PERP_OFFSET;",
+        "        if (perpDexIndex == 0) revert IndexOutOfRange(perpDexIndex);\n",
+        "",
         "AssetIdsSymTest",
-        "check_builderPerpIndex",
+        "check_builderPerp(Index|AssetId_revertsExactly)",
         "cvc5-int",
     ),
     (
@@ -468,7 +473,7 @@ MUTATIONS = [
     (
         "vault: report without the total assets cap",
         "src/vault/ReferenceShareVault.sol",
-        "        if (idleAssets + newExternalAssets > MAX_TOTAL_ASSETS) revert TotalAssetsCapExceeded();\n        externalAssets = newExternalAssets;",
+        "        if (newExternalAssets > MAX_TOTAL_ASSETS - idleAssets) revert TotalAssetsCapExceeded();\n        externalAssets = newExternalAssets;",
         "        externalAssets = newExternalAssets;",
         "VaultSymTest",
         "check_report_effects",
@@ -493,12 +498,12 @@ MUTATIONS = [
         "bitwuzla",
     ),
     (
-        "vault: redeem to the vault itself skips the idle-asset reduction",
+        "vault: redeem accepts the vault itself as receiver",
         "src/vault/ReferenceShareVault.sol",
-        "        totalSupply -= shares;\n        idleAssets -= assets;",
-        "        totalSupply -= shares;\n        if (receiver != address(this)) idleAssets -= assets;",
+        "        if (receiver == address(this)) revert ReceiverIsVault();\n        _requireFreshReport();\n        if (shares > balanceOf[msg.sender])",
+        "        _requireFreshReport();\n        if (shares > balanceOf[msg.sender])",
         "VaultSymTest",
-        "check_redeem_toVault_effects",
+        "check_re(deem_effects|ceiverIsVault_reverts)",
         "bitwuzla",
     ),
     (
@@ -509,6 +514,447 @@ MUTATIONS = [
         "VaultSymTest",
         "check_transfer_effects",
         "bitwuzla",
+    ),
+    (
+        "vault: staleness check removed from deposit and redeem",
+        "src/vault/ReferenceShareVault.sol",
+        ["        _requireFreshReport();\n        uint256 assetsBefore", "        _requireFreshReport();\n        if (shares > balanceOf"],
+        ["        uint256 assetsBefore", "        if (shares > balanceOf"],
+        "VaultSymTest",
+        "check_(deposit|redeem)_staleness",
+        "bitwuzla",
+    ),
+    (
+        "vault: staleness compares with >= instead of >",
+        "src/vault/ReferenceShareVault.sol",
+        "block.timestamp - lastReportAt > maxReportAge",
+        "block.timestamp - lastReportAt >= maxReportAge",
+        "VaultSymTest",
+        "check_(deposit|redeem)_staleness",
+        "bitwuzla",
+    ),
+    (
+        "vault: staleness applies also when nothing is held outside",
+        "src/vault/ReferenceShareVault.sol",
+        "            externalAssets != 0 && block.timestamp > lastReportAt\n",
+        "            block.timestamp > lastReportAt\n",
+        "VaultSymTest",
+        "check_(deposit|redeem)_staleness",
+        "bitwuzla",
+    ),
+    (
+        "vault: assets and supply swapped in the four conversions",
+        "src/vault/ReferenceShareVault.sol",
+        ["return ShareMath.toShares(assets, totalAssets(), totalSupply);", "shares = ShareMath.toShares(assets, assetsBefore, totalSupply);", "return ShareMath.toAssets(shares, totalAssets(), totalSupply);", "assets = ShareMath.toAssets(shares, totalAssets(), totalSupply);"],
+        ["return ShareMath.toShares(assets, totalSupply, totalAssets());", "shares = ShareMath.toShares(assets, totalSupply, assetsBefore);", "return ShareMath.toAssets(shares, totalSupply, totalAssets());", "assets = ShareMath.toAssets(shares, totalSupply, totalAssets());"],
+        "VaultSymTest",
+        "check_(deposit|redeem)_effects",
+        "bitwuzla",
+    ),
+    (
+        "vault: redeem pays all idle assets for any shares, in preview and action",
+        "src/vault/ReferenceShareVault.sol",
+        ["return ShareMath.toAssets(shares, totalAssets(), totalSupply);", "assets = ShareMath.toAssets(shares, totalAssets(), totalSupply);"],
+        ["return idleAssets;", "assets = idleAssets;"],
+        "VaultSymTest",
+        "check_redeem_effects",
+        "bitwuzla",
+    ),
+    (
+        "vault: every deploy restarts the report clock",
+        "src/vault/ReferenceShareVault.sol",
+        "if (externalAssets == 0) lastReportAt = block.timestamp;",
+        "lastReportAt = block.timestamp;",
+        "VaultSymTest",
+        "check_deploy_effects",
+        "bitwuzla",
+    ),
+    (
+        "vault: every deploy restarts the report clock (unit test)",
+        "src/vault/ReferenceShareVault.sol",
+        "if (externalAssets == 0) lastReportAt = block.timestamp;",
+        "lastReportAt = block.timestamp;",
+        "VaultDesignTest",
+        "test_deploy_restartsClockOnlyFromZeroExternal",
+        "forge",
+    ),
+    (
+        "vault: reentrancy guard removed",
+        "src/vault/ReferenceShareVault.sol",
+        "        if (_entered) revert Reentrancy();\n",
+        "",
+        "VaultReentrancyTest",
+        "test_",
+        "forge",
+    ),
+    (
+        "vault: recall does not credit idle assets",
+        "src/vault/ReferenceShareVault.sol",
+        "        externalAssets -= assets;\n        idleAssets += assets;",
+        "        externalAssets -= assets;",
+        "VaultSymTest",
+        "check_recall_effects",
+        "bitwuzla",
+    ),
+    (
+        "vault: recall without the manager check",
+        "src/vault/ReferenceShareVault.sol",
+        "function recall(uint256 assets) external nonReentrant onlyManager {",
+        "function recall(uint256 assets) external nonReentrant {",
+        "VaultSymTest",
+        "check_recall_effects",
+        "bitwuzla",
+    ),
+    (
+        "vault: redeem burns shares for a zero payment",
+        "src/vault/ReferenceShareVault.sol",
+        "        if (assets == 0) revert ZeroAssets();\n",
+        "",
+        "VaultSymTest",
+        "check_redeem_effects",
+        "bitwuzla",
+    ),
+    (
+        "vault: minimum-shares bound ignored",
+        "src/vault/ReferenceShareVault.sol",
+        "        if (shares < minShares) revert SlippageExceeded();\n",
+        "",
+        "VaultSymTest",
+        "check_depositMin_respectsMinimum",
+        "bitwuzla",
+    ),
+    (
+        "vault: minimum-assets bound ignored",
+        "src/vault/ReferenceShareVault.sol",
+        "        if (assets < minAssets) revert SlippageExceeded();\n",
+        "",
+        "VaultSymTest",
+        "check_redeemMin_respectsMinimum",
+        "bitwuzla",
+    ),
+    (
+        "vault: share transfer to the vault accepted",
+        "src/vault/ReferenceShareVault.sol",
+        "        if (to == address(this)) revert ReceiverIsVault();\n",
+        "",
+        "VaultSymTest",
+        "check_(transfer_effects|receiverIsVault_reverts)",
+        "bitwuzla",
+    ),
+    (
+        "vault: token call returning false accepted",
+        "src/vault/ReferenceShareVault.sol",
+        "abi.decode(ret, (uint256)) != 1",
+        "abi.decode(ret, (uint256)) > 1",
+        "VaultAssetCallsTest",
+        "test_",
+        "forge",
+    ),
+    (
+        "vault: failed token call accepted",
+        "src/vault/ReferenceShareVault.sol",
+        "if (!success || (ret.length != 0",
+        "if ((ret.length != 0",
+        "VaultAssetCallsTest",
+        "test_",
+        "forge",
+    ),
+    (
+        "vault: short return data from the token accepted",
+        "src/vault/ReferenceShareVault.sol",
+        "(ret.length < 32 || abi.decode(ret, (uint256)) != 1)",
+        "(ret.length >= 32 && abi.decode(ret, (uint256)) != 1)",
+        "VaultAssetCallsTest",
+        "test_",
+        "forge",
+    ),
+    (
+        "vault: received amount not compared with the requested amount",
+        "src/vault/ReferenceShareVault.sol",
+        "        if (asset.balanceOf(address(this)) - balanceBefore != amount) revert UnexpectedAssetAmount();\n",
+        "",
+        "VaultDesignTest",
+        "test_feeOnTransferAsset_depositReverts",
+        "forge",
+    ),
+    (
+        "vault: report age bound removed from the constructor",
+        "src/vault/ReferenceShareVault.sol",
+        "        if (maxReportAge_ == 0 || maxReportAge_ > MAX_REPORT_AGE) revert ReportAgeOutOfRange();\n",
+        "",
+        "VaultDesignTest",
+        "test_constructor_boundsMaxReportAge",
+        "forge",
+    ),
+    (
+        "vault: deposit cap check removed (typed error)",
+        "src/vault/ReferenceShareVault.sol",
+        "        if (assets > MAX_TOTAL_ASSETS - assetsBefore) revert TotalAssetsCapExceeded();\n",
+        "",
+        "VaultSymTest",
+        "check_deposit_effects",
+        "bitwuzla",
+    ),
+    (
+        "sender: wrong CoreWriter address",
+        "src/CoreActionSender.sol",
+        "address internal constant CORE_WRITER = 0x3333333333333333333333333333333333333333;",
+        "address internal constant CORE_WRITER = 0x3333333333333333333333333333333333333334;",
+        "CoreActionSenderTest",
+        "test_",
+        "forge",
+    ),
+    (
+        "sender: class transfer direction inverted",
+        "src/CoreActionSender.sol",
+        "sendRaw(CoreActionCodec.encodeUsdClassTransfer(ntl, toPerp));",
+        "sendRaw(CoreActionCodec.encodeUsdClassTransfer(ntl, !toPerp));",
+        "CoreActionSenderTest",
+        "test",
+        "forge",
+    ),
+    (
+        "sender: dex USDC transfer names another account",
+        "src/CoreActionSender.sol",
+        "CoreActionCodec.encodeDexUsdcTransfer(address(this), sourceDex, destinationDex, usd)",
+        "CoreActionCodec.encodeDexUsdcTransfer(msg.sender, sourceDex, destinationDex, usd)",
+        "ExampleCoreAccountTest",
+        "test_actions_emitEncoderBytesAsTheContract",
+        "forge",
+    ),
+    (
+        "sender: checked order skips the price check",
+        "src/CoreActionSender.sol",
+        "        if (!CoreUnits.isValidWirePx(limitPx, szDecimals, isSpot)) {\n            revert InvalidLimitPx(limitPx);\n        }\n",
+        "",
+        "CheckedSendAndBoundedReadTest",
+        "test_limitOrderChecked",
+        "forge",
+    ),
+    (
+        "sender: checked order skips the size check",
+        "src/CoreActionSender.sol",
+        "        if (sz == 0 || !CoreUnits.isValidWireSz(sz, szDecimals)) revert InvalidSz(sz);\n",
+        "",
+        "CheckedSendAndBoundedReadTest",
+        "test_limitOrderChecked",
+        "forge",
+    ),
+    (
+        "sender: checked order accepts a zero size",
+        "src/CoreActionSender.sol",
+        "if (sz == 0 || !CoreUnits.isValidWireSz(sz, szDecimals))",
+        "if (!CoreUnits.isValidWireSz(sz, szDecimals))",
+        "CheckedSendAndBoundedReadTest",
+        "test_limitOrderChecked",
+        "forge",
+    ),
+    (
+        "example trader: oracle price read with the asset id instead of the perp index",
+        "src/examples/ExampleCoreTrader.sol",
+        "CoreRead.oraclePxOfAsset(asset)",
+        "CoreRead.oraclePx(asset)",
+        "UnitsIdsBoundariesTest",
+        "test_exampleTrader",
+        "forge",
+    ),
+    (
+        "example trader: asset info read with the asset id instead of the perp index",
+        "src/examples/ExampleCoreTrader.sol",
+        "CoreRead.perpAssetInfoOfAsset(asset)",
+        "CoreRead.perpAssetInfo(asset)",
+        "UnitsIdsBoundariesTest",
+        "test_exampleTrader",
+        "forge",
+    ),
+    (
+        "example trader: slippage subtracted on a buy",
+        "src/examples/ExampleCoreTrader.sol",
+        "(10_000 + slippageBps)",
+        "(10_000 - slippageBps)",
+        "ExampleCoreTraderTest",
+        "test_buyAtOracle_emitsValidOrder",
+        "forge",
+    ),
+    (
+        "example trader: owner check removed",
+        "src/examples/ExampleCoreTrader.sol",
+        "        if (msg.sender != owner) revert NotOwner();\n",
+        "",
+        "ExampleCoreTraderTest",
+        "test_onlyOwner",
+        "forge",
+    ),
+    (
+        "example account: owner check removed",
+        "src/examples/ExampleCoreAccount.sol",
+        "        if (msg.sender != owner) revert NotOwner();\n",
+        "",
+        "ExampleCoreAccountTest",
+        "test_onlyOwner",
+        "forge",
+    ),
+    (
+        "example account: margin summary read from the default dex",
+        "src/examples/ExampleCoreAccount.sol",
+        "CoreRead.accountMarginSummary(dex, self)",
+        "CoreRead.accountMarginSummary(0, self)",
+        "ExampleCoreAccountTest",
+        "test_snapshot_readsBuilderMarketAtItsIndexAndDex",
+        "forge",
+    ),
+    (
+        "read: fixed-size word decoders accept a longer response",
+        "src/CoreRead.sol",
+        "if (r.length != 32 * words) return false;",
+        "if (r.length < 32 * words) return false;",
+        "ReadSymTest",
+        "check_decode(SpotBalance_len128|UserVaultEquity_len96|DelegatorSummary_len160|Bbo_len96|BorrowLendUserState_len160|BorrowLendReserveState_len288|Uint64_len64)",
+        "bitwuzla",
+    ),
+    (
+        "read: margin summary decoder accepts a longer response",
+        "src/CoreRead.sol",
+        "r.length != 128",
+        "r.length < 128",
+        "ReadSymTest",
+        "check_decodeAccountMarginSummary_len160",
+        "bitwuzla",
+    ),
+    (
+        "read: outcome status decoder accepts a longer response",
+        "src/CoreRead.sol",
+        "r.length != 96)",
+        "r.length < 96)",
+        "ReadSymTest",
+        "check_decodeOutcomeStatus_len128",
+        "bitwuzla",
+    ),
+    (
+        "read: bool decoder accepts a longer response",
+        "src/CoreRead.sol",
+        "r.length != 32 ||",
+        "r.length < 32 ||",
+        "ReadSymTest",
+        "check_decodeBool_len64",
+        "bitwuzla",
+    ),
+    (
+        "read: bool decoder accepts any byte value",
+        "src/CoreRead.sol",
+        "r.length != 32 || !_u(r, 0, 1)",
+        "r.length != 32 || !_u(r, 0, 8)",
+        "ReadSymTest",
+        "check_decodeBool_len32",
+        "bitwuzla",
+    ),
+    (
+        "read: uint64 range check compares against 65 bits",
+        "src/CoreRead.sol",
+        "            if (!_u(r, i, 64)) return false;",
+        "            if (!_u(r, i, 65)) return false;",
+        "ReadSymTest",
+        "check_decode(Uint64_len32|Bbo_len64|SpotBalance_len96)",
+        "bitwuzla",
+    ),
+    (
+        "read: int64 check accepts any 64-bit pattern without sign extension",
+        "src/CoreRead.sol",
+        "return v >= type(int64).min && v <= type(int64).max;",
+        "return v >= type(int128).min && v <= type(int128).max;",
+        "ReadSymTest",
+        "check_decode(Position_len160|AccountMarginSummary_len128)",
+        "bitwuzla",
+    ),
+    (
+        "read: bounded read ignores the bound",
+        "src/CoreRead.sol",
+        "switch gt(size, maxResponseBytes)",
+        "switch gt(size, not(0))",
+        "CheckedSendAndBoundedReadTest",
+        "test_rawReadBounded",
+        "forge",
+    ),
+    (
+        "read: bounded read does not advance the free memory pointer",
+        "src/CoreRead.sol",
+        "                mstore(0x40, and(add(add(response, 0x20), add(size, 0x1f)), not(0x1f)))\n",
+        "",
+        "CheckedSendAndBoundedReadTest",
+        "test_rawReadBounded",
+        "forge",
+    ),
+    (
+        "read: asset info by asset id reads with the asset id",
+        "src/CoreRead.sol",
+        "return perpAssetInfo(CoreAssetIds.perpIndexOfAssetId(assetId));",
+        "return perpAssetInfo(assetId);",
+        "CheckedSendAndBoundedReadTest",
+        "test_perpAssetInfoOfAsset_readsWithPerpIndex",
+        "forge",
+    ),
+    (
+        "codec: cancel by cloid accepts cloid 0",
+        "src/CoreActionCodec.sol",
+        "        if (cloid == NO_CLOID) revert ZeroCloid();\n        return",
+        "        return",
+        "CodecSymTest",
+        "check_cancelByCloid_layout_roundTrip",
+        "cvc5-int",
+    ),
+    (
+        "codec: USDC dex transfer accepts a zero amount",
+        "src/CoreActionCodec.sol",
+        "        if (usd == 0) revert ZeroAmount();\n",
+        "",
+        "CodecSymTest",
+        "check_dexUsdcTransfer",
+        "cvc5-int",
+    ),
+    (
+        "tick rule: ceilWirePx moves a valid price up by one increment",
+        "src/CoreUnits.sol",
+        "        if (remainder == 0) return wirePx;\n",
+        "",
+        "UnitsSymTest",
+        "check_ceilWirePx_matchesFormulaPerMagnitude",
+        "cvc5-int",
+    ),
+    (
+        "tick rule: ceilWirePx rounds down",
+        "src/CoreUnits.sol",
+        "return _toUint64(uint256(wirePx) - remainder + increment);",
+        "return _toUint64(uint256(wirePx) - remainder);",
+        "UnitsIdsBoundariesTest",
+        "test(Fuzz)?_ceil",
+        "forge",
+    ),
+    (
+        "tick rule: ceilWirePx accepts zero",
+        "src/CoreUnits.sol",
+        "        if (wirePx == 0) revert ZeroPrice();\n",
+        "        if (wirePx == 0) return 0;\n",
+        "UnitsSymTest",
+        "check_ceilWirePx_zeroReverts",
+        "cvc5-int",
+    ),
+    (
+        "asset ids: HYPE token mapped to the general system address",
+        "src/CoreAssetIds.sol",
+        "        if (tokenIndex == hypeTokenIndex) return HYPE_SYSTEM_ADDRESS;\n",
+        "",
+        "AssetIdsSymTest",
+        "check_tokenSystemAddress_withHype",
+        "cvc5-int",
+    ),
+    (
+        "asset ids: inverse accepts the general-form address of the HYPE token index",
+        "src/CoreAssetIds.sol",
+        "        if (tokenIndex == hypeTokenIndex) revert NotATokenSystemAddress(account);\n",
+        "",
+        "UnitsIdsBoundariesTest",
+        "test_systemAddress_hype",
+        "forge",
     ),
 ]
 
@@ -527,6 +973,28 @@ def run_halmos(contract, function, solver):
     lines = [l for l in out.splitlines() if re.match(r"^\[(PASS|FAIL|TIMEOUT|ERROR)\]", l)]
     build_failed = "Build failed" in out or "Compiler run failed" in out
     return lines, build_failed, out
+
+
+def run_forge(contract, function):
+    cmd = ["forge", "test", "--match-contract", "^" + contract + "$", "--match-test", function]
+    proc = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, errors="replace")
+    out = ANSI.sub("", proc.stdout + proc.stderr)
+    build_failed = "Compiler run failed" in out or "Build failed" in out
+    lines = []
+    for l in out.splitlines():
+        m = re.match(r"^\[(PASS|FAIL)[^\]]*\]\s+(\w+)", l)
+        if m:
+            lines.append(f"[{m.group(1)}] {m.group(2)}")
+    return sorted(set(lines)), build_failed, out
+
+
+def git_head():
+    try:
+        head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+        dirty = subprocess.run(["git", "status", "--porcelain", "--", "src", "test"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+        return head + (" (src/ or test/ differ from that commit)" if dirty else " (src/ and test/ as committed)")
+    except OSError:
+        return "unknown"
 
 
 def classify(lines, build_failed):
@@ -549,32 +1017,45 @@ def main():
     with open(report_path, mode, encoding="utf-8", newline="\n") as report:
         if not name_filter:
             report.write("Mutation checks\n===============\n")
-            report.write("Each entry: one change to the library source, the Halmos check run against it,\n")
-            report.write("and the outcome. KILLED means the check failed on the mutated code, as it should.\n\n")
+            report.write("Each entry: one defect introduced into the library source, the check run against it\n")
+            report.write("(a Halmos check, or Foundry tests where the entry says forge test), and the outcome.\n")
+            report.write("KILLED means the check failed on the mutated code.\n")
+            report.write(f"commit: {git_head()}\n\n")
         results = []
         for name, rel, old, new, contract, function, solver in selected:
             path = os.path.join(ROOT, rel)
             with open(path, encoding="utf-8", newline="") as f:
                 original = f.read()
-            if original.count(old) != 1:
+            olds = old if isinstance(old, list) else [old]
+            news = new if isinstance(new, list) else [new]
+            if any(original.count(o) != 1 for o in olds):
                 verdict, lines = "NOT-APPLIED (pattern not found exactly once)", []
+            elif os.environ.get("HV_MUTATION_DRY_RUN"):
+                verdict, lines = "APPLIES", []
             else:
                 try:
+                    mutated = original
+                    for o, n in zip(olds, news):
+                        mutated = mutated.replace(o, n)
                     with open(path, "w", encoding="utf-8", newline="") as f:
-                        f.write(original.replace(old, new))
-                    lines, build_failed, _ = run_halmos(contract, function, solver)
+                        f.write(mutated)
+                    if solver == "forge":
+                        lines, build_failed, _ = run_forge(contract, function)
+                    else:
+                        lines, build_failed, _ = run_halmos(contract, function, solver)
                     verdict = classify(lines, build_failed)
                 finally:
                     with open(path, "w", encoding="utf-8", newline="") as f:
                         f.write(original)
             stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-            entry = [f"[{verdict}] {name}", f"  file: {rel}", f"  check: {contract} {function} (solver {solver})", f"  date: {stamp}"]
+            how = "forge test" if solver == "forge" else f"solver {solver}"
+            entry = [f"[{verdict}] {name}", f"  file: {rel}", f"  check: {contract} {function} ({how})", f"  date: {stamp}"]
             entry += [f"  {l}" for l in lines]
             text = "\n".join(entry) + "\n\n"
             report.write(text)
             report.flush()
             print(text, end="", flush=True)
-            results.append(((rel, old, new), verdict))
+            results.append(((rel, str(old), str(new)), verdict))
         if not name_filter:
             # A defect (one change to one file) can be the subject of several runs, with
             # different checks or solvers. It counts as detected if any of its runs killed it.

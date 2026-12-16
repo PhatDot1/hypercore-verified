@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # Sourced by check.sh in local mode. Builds LEAN_PATH from the package build directories of an
 # existing project that already has mathlib built (HV_MATHLIB_FROM), plus this project's own
 # build directory. Nothing is written outside this project.

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.20;
+pragma solidity 0.8.28;
 
 import {SymTest} from "halmos-cheatcodes/SymTest.sol";
 import {ShareMath as M} from "../../src/vault/ShareMath.sol";
@@ -7,17 +7,17 @@ import {ShareMath as M} from "../../src/vault/ShareMath.sol";
 /// @notice Symbolic checks of the share arithmetic of the reference vault.
 /// @dev The file has three parts.
 ///
-///        - `ShareMathLemmaSymTest`: the bridge to the Lean proofs. It shows that the compiled
+///        - `ShareMathLemmaSymTest`: the link to the Lean model. It checks that the compiled
 ///          conversions are the EVM expressions `evmToShares` and `evmToAssets` of
 ///          `lean/HyperCoreVerified/ShareMath.lean`, for the full supported range.
 ///        - `ShareMathRangeSymTest`: the conversions revert exactly outside the supported range.
 ///        - `ShareMathSym16Test` / `ShareMathSym32Test`: two multi-step properties checked
 ///          directly by the solver for bounded operands (asset amounts below 2^BITS, share
-///          amounts below 2^(BITS + 20)). The Lean proofs cover the full range; these are
+///          amounts below 2^(BITS + 20)). The Lean theorems cover the full range of the model; these are
 ///          an independent check of the same statements on the compiled code.
 ///
 ///      The properties of sequences of conversions (inflation bound, first-depositor attack, no
-///      dilution, deposit then redeem) are proven in Lean for the exact formulas.
+///      dilution, deposit then redeem) are Lean theorems about the formulas of the model.
 ///
 ///      Notation: A = total assets, S = total shares, V = virtual shares, a = deposited assets,
 ///      s = shares.
@@ -85,7 +85,7 @@ contract ShareMathSym32Test is ShareMathSymBase {
 }
 
 /// @notice Rounding lemmas for the full supported range, with no bound on operand width.
-/// @dev The proof of "rounding favours the vault" is split so that each solver query is easy:
+/// @dev The argument for "rounding favours the vault" is split so that each solver query is easy:
 ///
 ///        1. `mulDivDown(x, y, d)` returns q = p / d, where p is the product x * y modulo 2^256,
 ///           and q * d <= p. For any p and d != 0 the quotient also satisfies p - q * d < d.
@@ -115,7 +115,8 @@ contract ShareMathLemmaSymTest is SymTest {
         assert(_mul(q, d) <= _mul(x, y));
     }
 
-    /// @dev `mulDivDown` is the EVM quotient of the wrapped product by `d`.
+    /// @dev Correspondence check: it restates the implementation. It ties the compiled function
+    ///      to the expression `evmMulDivDown` used by the Lean model.
     function check_mulDivDown_isQuotientOfProduct(uint256 x, uint256 y, uint256 d) public pure {
         if (d == 0) return;
         assert(M.mulDivDown(x, y, d) == _mul(x, y) / d);
@@ -131,6 +132,8 @@ contract ShareMathLemmaSymTest is SymTest {
         assert(p - _mul(q, d) < d);
     }
 
+    /// @dev Correspondence checks: they restate the implementation. They tie the compiled
+    ///      conversions to the expressions `evmToShares` and `evmToAssets` of the Lean model.
     function check_toShares_isMulDivDown(uint256 a, uint256 A, uint256 S) public pure {
         if (a > MAX || A > MAX || S > MAX) return;
         assert(M.toShares(a, A, S) == M.mulDivDown(a, S + V, A + 1));

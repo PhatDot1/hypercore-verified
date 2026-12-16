@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.20;
+pragma solidity 0.8.28;
 
 /// @title CoreAssetIds
 /// @notice Asset id and system address arithmetic documented for HyperCore.
@@ -18,6 +18,10 @@ library CoreAssetIds {
     /// @notice System address of HYPE, the exception to the token system address rule. Sending
     ///         native HYPE to this address on HyperEVM transfers it to HyperCore.
     address internal constant HYPE_SYSTEM_ADDRESS = 0x2222222222222222222222222222222222222222;
+    /// @notice Token index of HYPE on mainnet (spot metadata, read 2026-12-16).
+    uint64 internal constant HYPE_TOKEN_MAINNET = 150;
+    /// @notice Token index of HYPE on testnet (spot metadata, read 2026-12-16).
+    uint64 internal constant HYPE_TOKEN_TESTNET = 1105;
 
     uint160 private constant SYSTEM_ADDRESS_PREFIX = uint160(0x20) << 152;
 
@@ -42,9 +46,11 @@ library CoreAssetIds {
 
     /// @notice Asset id of a builder-deployed perp:
     ///         `100000 + perpDexIndex * 10000 + indexInMeta`.
-    /// @dev Reverts if `indexInMeta >= 10000` (it would collide with the next dex) or if the
-    ///      result would reach the outcome asset id range.
+    /// @dev Reverts if `perpDexIndex == 0` (the default dex has no builder perps; its asset id
+    ///      is the index itself), if `indexInMeta >= 10000` (it would collide with the next
+    ///      dex) or if the result would reach the outcome asset id range.
     function builderPerpAssetId(uint32 perpDexIndex, uint32 indexInMeta) internal pure returns (uint32) {
+        if (perpDexIndex == 0) revert IndexOutOfRange(perpDexIndex);
         if (indexInMeta >= BUILDER_PERP_DEX_SPAN) revert IndexOutOfRange(indexInMeta);
         uint256 id =
             uint256(BUILDER_PERP_OFFSET) + uint256(perpDexIndex) * BUILDER_PERP_DEX_SPAN + indexInMeta;
@@ -56,11 +62,8 @@ library CoreAssetIds {
     ///         `perpDexIndex * 10000 + indexInMeta`, the asset id less 100000.
     /// @dev Observed on mainnet and testnet on 2026-12-15 for the precompiles 0x800, 0x806,
     ///      0x807, 0x80a and 0x813 (docs/BUILDER_DEX.md). Orders, cancels and the BBO precompile
-    ///      0x80e take the asset id instead. Reverts for `perpDexIndex == 0` (the default dex
-    ///      has no builder perps), for `indexInMeta >= 10000`, and if the asset id would reach
-    ///      the outcome range.
+    ///      0x80e take the asset id instead. Reverts exactly when `builderPerpAssetId` does.
     function builderPerpIndex(uint32 perpDexIndex, uint32 indexInMeta) internal pure returns (uint32) {
-        if (perpDexIndex == 0) revert IndexOutOfRange(perpDexIndex);
         return builderPerpAssetId(perpDexIndex, indexInMeta) - BUILDER_PERP_OFFSET;
     }
 
@@ -111,16 +114,41 @@ library CoreAssetIds {
     /// @notice System address of a token: first byte 0x20, token index in the low bytes
     ///         (big-endian), all other bytes zero.
     /// @dev HYPE is the exception and uses `HYPE_SYSTEM_ADDRESS`. The token index of HYPE
-    ///      differs between mainnet and testnet, so this function cannot apply the exception;
-    ///      callers must do so.
+    ///      differs between mainnet and testnet, so this form does not apply the exception: for
+    ///      the HYPE token index it returns an address that is not the HYPE system address. Use
+    ///      the two-argument form when the token may be HYPE.
     function tokenSystemAddress(uint64 tokenIndex) internal pure returns (address) {
         return address(SYSTEM_ADDRESS_PREFIX | uint160(tokenIndex));
     }
 
-    /// @notice Inverse of `tokenSystemAddress`. Reverts if `account` does not have that form.
+    /// @notice System address of a token on a network whose HYPE token index is
+    ///         `hypeTokenIndex` (`HYPE_TOKEN_MAINNET` or `HYPE_TOKEN_TESTNET`): `HYPE_SYSTEM_ADDRESS`
+    ///         for HYPE, the general form otherwise.
+    function tokenSystemAddress(uint64 tokenIndex, uint64 hypeTokenIndex) internal pure returns (address) {
+        if (tokenIndex == hypeTokenIndex) return HYPE_SYSTEM_ADDRESS;
+        return tokenSystemAddress(tokenIndex);
+    }
+
+    /// @notice Inverse of the one-argument `tokenSystemAddress`. Reverts if `account` does not
+    ///         have that form; `HYPE_SYSTEM_ADDRESS` does not.
     function tokenIndexOfSystemAddress(address account) internal pure returns (uint64) {
         uint160 raw = uint160(account);
         if (raw >> 64 != SYSTEM_ADDRESS_PREFIX >> 64) revert NotATokenSystemAddress(account);
         return uint64(raw);
+    }
+
+    /// @notice Inverse of the two-argument `tokenSystemAddress`: `hypeTokenIndex` for
+    ///         `HYPE_SYSTEM_ADDRESS`. Reverts for the general-form address of `hypeTokenIndex`,
+    ///         which is not the system address of any token on that network, and for any
+    ///         address of neither form.
+    function tokenIndexOfSystemAddress(address account, uint64 hypeTokenIndex)
+        internal
+        pure
+        returns (uint64)
+    {
+        if (account == HYPE_SYSTEM_ADDRESS) return hypeTokenIndex;
+        uint64 tokenIndex = tokenIndexOfSystemAddress(account);
+        if (tokenIndex == hypeTokenIndex) revert NotATokenSystemAddress(account);
+        return tokenIndex;
     }
 }

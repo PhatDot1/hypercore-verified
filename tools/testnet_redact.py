@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
 """Redaction of testnet step records before they are published.
 
 A step record written by tools/testnet_step.py identifies the account that sent the action:
@@ -7,7 +8,7 @@ addresses the account dealt with. `scrub` removes or replaces all of that:
 
   * Withheld (the value becomes the string "withheld"): transaction hash, block, any `hash`,
     `time`, `timestamp`, `statusTimestamp`, `lockedUntilTimestamp`, `validUntil`, `nonce`,
-    `oid`, `tid`, and the raw outputs of the precompiles whose response contains a timestamp or
+    `oid`, `tid`, `l1Block`, and the raw outputs of the precompiles whose response contains a timestamp or
     a block number (0x802, 0x804, 0x809).
   * Substituted consistently, also inside payload bytes: the addresses, client order ids,
     order ids and names listed in a private map, each by a neutral value.
@@ -34,9 +35,10 @@ import re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WITHHELD = "withheld"
 PLACEHOLDER_ACCOUNT = "0x1000000000000000000000000000000000000001"
+PLACEHOLDER = re.compile(r"^0x10{38}[0-9a-f]$")
 WITHHELD_KEYS = {
     "tx", "block", "hash", "time", "timestamp", "statusTimestamp", "lockedUntilTimestamp", "validUntil",
-    "nonce", "oid", "tid",
+    "nonce", "oid", "tid", "l1Block",
 }
 WITHHELD_PRECOMPILES = ("0x802", "0x804", "0x809")
 
@@ -122,10 +124,10 @@ def check(record):
     text = json.dumps(record)
     problems = []
     sender = record.get("rawActionSender")
-    if sender and sender.lower() != PLACEHOLDER_ACCOUNT:
-        problems.append("the sender is not the placeholder account (no map given?)")
-    if record.get("account", PLACEHOLDER_ACCOUNT).lower() != PLACEHOLDER_ACCOUNT:
-        problems.append("the account is not the placeholder account")
+    if sender and not PLACEHOLDER.match(sender):
+        problems.append("the sender is not a placeholder account (no map given?)")
+    if not PLACEHOLDER.match(record.get("account") or PLACEHOLDER_ACCOUNT):
+        problems.append("the account is not a placeholder account")
     if re.search(r"\b1[6-9]\d{11}\b", text):
         problems.append("a millisecond timestamp remains")
     # A 32-byte value with few leading zero digits is a hash, not a small encoded number.

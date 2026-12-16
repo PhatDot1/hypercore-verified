@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.20;
+pragma solidity 0.8.28;
 
 /// @title ShareMath
 /// @notice Share and asset conversions for `ReferenceShareVault`.
@@ -63,6 +63,7 @@ library ShareMath {
         }
     }
 
+    /// @dev Reverts with `AmountOutOfRange` when an argument exceeds `MAX_AMOUNT`.
     function _checkRange(uint256 a, uint256 b, uint256 c) private pure {
         if (a > MAX_AMOUNT || b > MAX_AMOUNT || c > MAX_AMOUNT) revert AmountOutOfRange();
     }

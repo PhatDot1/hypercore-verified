@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Stand-in for the `sha3` module normally provided by safe-pysha3.
 
 safe-pysha3 is a C extension with no prebuilt Windows wheel. Halmos depends on

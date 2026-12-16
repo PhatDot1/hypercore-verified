@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
 """Pairs sampled CoreWriter logs with HyperCore records visible through the public info API.
 
 Read-only: eth_getBlockByNumber on the EVM RPC (for block times) and POST requests to the public

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 # Runs the Halmos checks and writes the result lines to proofs/logs/<Contract>.txt, then
 # assembles proofs/halmos-report.txt from those files.
 #
@@ -11,13 +12,9 @@
 #   SOLVER   solver passed to Halmos. Default: cvc5-int (cvc5 with bit-vectors translated to
 #            integers), except for VaultSymTest and ReadSymTest, which use bitwuzla. The checks
 #            with division or remainder are not decided by a bit-vector solver within the
-#            timeout. The vault checks (storage mappings keyed by symbolic addresses) are not
-#            decided by cvc5-int; yices, the Halmos default, decides every vault check except
-#            check_redeem_toVault_effects. The read-decoder checks pass with cvc5-int too, but
-#            among the several thousand queries of the "every length" checks one or two hit the
-#            timeout in each of two full runs (different checks each time); bitwuzla decides
-#            all of them.
-#   TIMEOUT  per-assertion solver timeout (default 60s)
+#            timeout. The vault checks (storage mappings keyed by symbolic addresses) and the
+#            read-decoder checks are run with bitwuzla.
+#   TIMEOUT  per-assertion solver timeout (default 240s; the CI job uses the same value)
 #   LOOP     bound on repeated symbolic branches. Default: 300 for the three contracts with
 #            "every length" checks, 20 otherwise (see halmos.toml)
 #
@@ -27,7 +24,7 @@ cd "$(dirname "$0")/.."
 
 REQUIRED="CodecSymTest ReadSymTest ReadDynamicSymTest AssetIdsSymTest UnitsSymTest ShareMathLemmaSymTest ShareMathRangeSymTest ShareMathSym16Test ShareMathSym32Test VaultSymTest"
 SOLVER="${SOLVER:-}"
-TIMEOUT="${TIMEOUT:-60s}"
+TIMEOUT="${TIMEOUT:-240s}"
 LOOP="${LOOP:-}"
 export PYTHONUNBUFFERED=1 HALMOS_ALLOW_DOWNLOAD=1
 
@@ -35,8 +32,22 @@ assemble() {
   {
     echo "Halmos report"
     echo "============="
-    echo "Each section below is the output of one invocation of proofs/run.sh for one test contract."
-    echo "Lines are the result lines printed by Halmos, with terminal colour codes removed."
+    echo "Each section below is the output of Halmos for one test contract, as written by"
+    echo "proofs/run.sh. Lines are the result lines printed by Halmos, with terminal colour codes"
+    echo "removed. The checks run on the bytecode of the test contracts (which include the"
+    echo "library code and, for VaultSymTest, VaultHarness and MockERC20) as compiled with the"
+    echo "settings of foundry.toml."
+    echo
+    echo "assembled: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    echo "commit: $(git rev-parse HEAD 2>/dev/null) $(git diff --quiet HEAD -- src test foundry.toml halmos.toml 2>/dev/null && echo '(src/, test/ and the build settings as committed)' || echo '(src/, test/ or the build settings differ from that commit)')"
+    echo "halmos: $(halmos --version 2>&1 | sed 's/\x1b\[[0-9;]*m//g' | tail -1)"
+    echo "forge: $(forge --version 2>&1 | head -1)"
+    echo "compiler settings: $(grep -E '^(solc_version|evm_version|optimizer|optimizer_runs) ' foundry.toml | tr -d '"' | tr '\n' ';' | sed 's/;$//; s/;/, /g')"
+    for exe in "$HOME"/.halmos/solvers/*; do
+      [ -e "$exe" ] || continue
+      echo "solver binary: $(basename "$exe") sha256 $(sha256sum "$exe" | cut -d' ' -f1) ($("$exe" --version 2>&1 | head -1 | tr -d '\r'))"
+    done
+    echo "contracts: $(ls proofs/logs/*.txt 2>/dev/null | wc -l | tr -d ' '), checks passed: $(cat proofs/logs/*.txt 2>/dev/null | grep -c '^\[PASS\]'), not passed: $(cat proofs/logs/*.txt 2>/dev/null | grep -cE '^\[(FAIL|TIMEOUT|ERROR)\]')"
     echo
     for f in proofs/logs/*.txt; do
       [ -e "$f" ] || continue

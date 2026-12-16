@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.20;
+pragma solidity 0.8.28;
 
 import {SymTest} from "halmos-cheatcodes/SymTest.sol";
 import {CoreUnits as U} from "../../src/CoreUnits.sol";
@@ -76,6 +76,10 @@ abstract contract UnitsSymBase is SymTest {
 
     function ext_floorWirePx(uint64 px, uint8 d, bool isSpot) external pure returns (uint64) {
         return U.floorWirePx(px, d, isSpot);
+    }
+
+    function ext_ceilWirePx(uint64 px, uint8 d, bool isSpot) external pure returns (uint64) {
+        return U.ceilWirePx(px, d, isSpot);
     }
 
     function _validDecimals(uint8 szDecimals, bool isSpot) internal pure returns (bool) {
@@ -263,8 +267,8 @@ contract UnitsSymTest is UnitsSymBase {
     }
 
     /// @dev A price that passes the library's validity test is left unchanged by floorWirePx.
-    ///      That the result of floorWirePx is itself valid is proven in Lean from the
-    ///      formula established by `check_floorWirePx_matchesFormulaPerMagnitude`.
+    ///      That the result of floorWirePx is itself valid is a Lean theorem about the
+    ///      formula checked by `check_floorWirePx_matchesFormulaPerMagnitude`.
     function check_floorWirePx_fixesPricesThatPassIsValid(uint64 wirePx, uint8 szDecimals, bool isSpot)
         public
         pure
@@ -293,6 +297,40 @@ contract UnitsSymTest is UnitsSymBase {
         uint256 increment = figureUnit >= 1e8 ? 1e8 : (decimalUnit < figureUnit ? figureUnit : decimalUnit);
         assert(U.wirePxIncrement(wirePx, szDecimals, isSpot) == increment);
         assert(U.floorWirePx(wirePx, szDecimals, isSpot) == wirePx - (wirePx % increment));
+    }
+
+    /// @dev For a price with 5 + k digits, ceilWirePx returns the price itself when it is a
+    ///      multiple of the increment and otherwise the next multiple; it reverts exactly when
+    ///      that value does not fit 64 bits.
+    function check_ceilWirePx_matchesFormulaPerMagnitude(
+        uint64 wirePx,
+        uint8 szDecimals,
+        bool isSpot,
+        uint8 k
+    ) public view {
+        if (!_validDecimals(szDecimals, isSpot)) return;
+        if (k > 15) return;
+        uint256 lo = k == 0 ? 1 : _p10(4 + uint256(k));
+        uint256 hi = _p10(5 + uint256(k));
+        if (wirePx < lo || wirePx >= hi) return;
+        uint256 decimalUnit = _p10(8 - ((isSpot ? 8 : 6) - uint256(szDecimals)));
+        uint256 figureUnit = _p10(k);
+        uint256 increment = figureUnit >= 1e8 ? 1e8 : (decimalUnit < figureUnit ? figureUnit : decimalUnit);
+        uint256 remainder = wirePx % increment;
+        uint256 expected = remainder == 0 ? wirePx : wirePx - remainder + increment;
+        try this.ext_ceilWirePx(wirePx, szDecimals, isSpot) returns (uint64 r) {
+            assert(r == expected);
+            assert(r >= wirePx && r - wirePx < increment);
+        } catch {
+            assert(expected > type(uint64).max);
+        }
+    }
+
+    /// @dev Zero has no magnitude: ceilWirePx reverts.
+    function check_ceilWirePx_zeroReverts(uint8 szDecimals, bool isSpot) public view {
+        try this.ext_ceilWirePx(0, szDecimals, isSpot) {
+            assert(false);
+        } catch {}
     }
 
     /// @dev The one input without a magnitude: zero is mapped to zero.

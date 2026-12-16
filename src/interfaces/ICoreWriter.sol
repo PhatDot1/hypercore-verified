@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.20;
+pragma solidity 0.8.28;
 
 /// @title ICoreWriter
 /// @notice Interface of the HyperEVM system contract that forwards actions to HyperCore.

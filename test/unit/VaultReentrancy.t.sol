@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.20;
+pragma solidity 0.8.28;
 
 import {Test} from "forge-std/Test.sol";
 import {ReferenceShareVault, IERC20Minimal} from "../../src/vault/ReferenceShareVault.sol";
@@ -33,7 +33,7 @@ contract VaultReentrancyTest is Test {
     function _tryAll(function() internal action) internal {
         bytes[6] memory calls = [
             abi.encodeCall(ReferenceShareVault.deposit, (1e6, ALICE)),
-            abi.encodeCall(ReferenceShareVault.redeem, (1, ALICE)),
+            abi.encodeCall(ReferenceShareVault.redeem, (1e12, ALICE)),
             abi.encodeCall(ReferenceShareVault.transfer, (ALICE, 0)),
             abi.encodeCall(ReferenceShareVault.report, (0)),
             abi.encodeCall(ReferenceShareVault.deploy, (0)),
@@ -53,7 +53,7 @@ contract VaultReentrancyTest is Test {
 
     function _redeem() internal {
         vm.prank(ALICE);
-        vault.redeem(1e6, ALICE);
+        vault.redeem(1e12, ALICE);
     }
 
     function _deploy() internal {

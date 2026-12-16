@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
 """Fetches a sample of CoreWriter `RawAction(address,bytes)` logs over read-only JSON-RPC.
 
 Only eth_chainId, eth_blockNumber and eth_getLogs are used. No key, no transaction.

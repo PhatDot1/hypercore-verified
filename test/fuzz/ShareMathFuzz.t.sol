@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.20;
+pragma solidity 0.8.28;
 
 import {Test} from "forge-std/Test.sol";
 import {ShareMath as M} from "../../src/vault/ShareMath.sol";
@@ -26,6 +26,22 @@ contract ShareMathFuzzTest is Test {
         uint256 s = M.toShares(a, A, S);
         assertLe(s * (A + 1), a * (S + V));
         assertLt(a * (S + V), (s + 1) * (A + 1));
+    }
+
+    /// Floor characterisation over the supported range, in checked 256-bit arithmetic (every
+    /// product is below 2^256): s * (A + 1) <= a * (S + V) < (s + 1) * (A + 1) and
+    /// out * (S + V) <= x * A < (out + 1) * (S + V).
+    function testFuzz_conversions_areFloors(uint256 a, uint256 A, uint256 S) public pure {
+        a = _spread(a, M.MAX_AMOUNT);
+        A = _spread(A, M.MAX_AMOUNT);
+        S = _spread(S, M.MAX_AMOUNT);
+        uint256 v = M.VIRTUAL_SHARES;
+        uint256 s = M.toShares(a, A, S);
+        assertLe(s * (A + 1), a * (S + v));
+        assertLt(a * (S + v), (s + 1) * (A + 1));
+        uint256 out = M.toAssets(a, A, S);
+        assertLe(out * (S + v), a * A);
+        assertLt(a * A, (out + 1) * (S + v));
     }
 
     function testFuzz_redeem_neverExceedsProRata(uint256 s, uint256 A, uint256 S) public pure {

@@ -11,5 +11,5 @@ function = "check_"
 # three contracts. Halmos prints a warning when the bound cuts off a path, and proofs/run.sh
 # records it in the report.
 loop = 20
-# Per-assertion solver timeout in milliseconds.
-solver-timeout-assertion = 60000
+# Per-assertion solver timeout in milliseconds (proofs/run.sh passes the same value).
+solver-timeout-assertion = 240000

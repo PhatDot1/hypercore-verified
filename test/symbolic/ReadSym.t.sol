@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.20;
+pragma solidity 0.8.28;
 
 import {SymTest} from "halmos-cheatcodes/SymTest.sol";
 import {CoreRead as R} from "../../src/CoreRead.sol";
@@ -107,7 +107,7 @@ contract ReadSymTest is SymTest {
     function _position(uint256 len) internal view {
         (bool success, bytes memory r) = _response(len);
         try this.ext_position(success, r) returns (bool ok, R.Position memory p) {
-            bool expected = success && len >= 160 && _isI64(_w(r, 0)) && _isU(_w(r, 1), 64)
+            bool expected = success && len == 160 && _isI64(_w(r, 0)) && _isU(_w(r, 1), 64)
                 && _isI64(_w(r, 2)) && _isU(_w(r, 3), 32) && _isU(_w(r, 4), 1);
             assert(ok == expected);
             if (ok) {
@@ -152,7 +152,7 @@ contract ReadSymTest is SymTest {
         (bool success, bytes memory r) = _response(len);
         try this.ext_spotBalance(success, r) returns (bool ok, R.SpotBalance memory b) {
             bool expected =
-                success && len >= 96 && _isU(_w(r, 0), 64) && _isU(_w(r, 1), 64) && _isU(_w(r, 2), 64);
+                success && len == 96 && _isU(_w(r, 0), 64) && _isU(_w(r, 1), 64) && _isU(_w(r, 2), 64);
             assert(ok == expected);
             if (ok) {
                 assert(b.total == _w(r, 0) && b.hold == _w(r, 1) && b.entryNtl == _w(r, 2));
@@ -189,7 +189,7 @@ contract ReadSymTest is SymTest {
     function _userVaultEquity(uint256 len) internal view {
         (bool success, bytes memory r) = _response(len);
         try this.ext_userVaultEquity(success, r) returns (bool ok, R.UserVaultEquity memory e) {
-            bool expected = success && len >= 64 && _isU(_w(r, 0), 64) && _isU(_w(r, 1), 64);
+            bool expected = success && len == 64 && _isU(_w(r, 0), 64) && _isU(_w(r, 1), 64);
             assert(ok == expected);
             if (ok) {
                 assert(e.equity == _w(r, 0) && e.lockedUntilTimestamp == _w(r, 1));
@@ -226,7 +226,7 @@ contract ReadSymTest is SymTest {
     function _delegatorSummary(uint256 len) internal view {
         (bool success, bytes memory r) = _response(len);
         try this.ext_delegatorSummary(success, r) returns (bool ok, R.DelegatorSummary memory s) {
-            bool expected = success && len >= 128 && _isU(_w(r, 0), 64) && _isU(_w(r, 1), 64)
+            bool expected = success && len == 128 && _isU(_w(r, 0), 64) && _isU(_w(r, 1), 64)
                 && _isU(_w(r, 2), 64) && _isU(_w(r, 3), 64);
             assert(ok == expected);
             if (ok) {
@@ -266,7 +266,7 @@ contract ReadSymTest is SymTest {
     function _bbo(uint256 len) internal view {
         (bool success, bytes memory r) = _response(len);
         try this.ext_bbo(success, r) returns (bool ok, R.Bbo memory b) {
-            bool expected = success && len >= 64 && _isU(_w(r, 0), 64) && _isU(_w(r, 1), 64);
+            bool expected = success && len == 64 && _isU(_w(r, 0), 64) && _isU(_w(r, 1), 64);
             assert(ok == expected);
             if (ok) {
                 assert(b.bid == _w(r, 0) && b.ask == _w(r, 1));
@@ -303,7 +303,7 @@ contract ReadSymTest is SymTest {
     function _accountMarginSummary(uint256 len) internal view {
         (bool success, bytes memory r) = _response(len);
         try this.ext_accountMarginSummary(success, r) returns (bool ok, R.AccountMarginSummary memory s) {
-            bool expected = success && len >= 128 && _isI64(_w(r, 0)) && _isU(_w(r, 1), 64)
+            bool expected = success && len == 128 && _isI64(_w(r, 0)) && _isU(_w(r, 1), 64)
                 && _isU(_w(r, 2), 64) && _isI64(_w(r, 3));
             assert(ok == expected);
             if (ok) {
@@ -343,7 +343,7 @@ contract ReadSymTest is SymTest {
     function _borrowLendUserState(uint256 len) internal view {
         (bool success, bytes memory r) = _response(len);
         try this.ext_borrowLendUserState(success, r) returns (bool ok, R.BorrowLendUserTokenState memory s) {
-            bool expected = success && len >= 128 && _isU(_w(r, 0), 64) && _isU(_w(r, 1), 64)
+            bool expected = success && len == 128 && _isU(_w(r, 0), 64) && _isU(_w(r, 1), 64)
                 && _isU(_w(r, 2), 64) && _isU(_w(r, 3), 64);
             assert(ok == expected);
             if (ok) {
@@ -384,7 +384,7 @@ contract ReadSymTest is SymTest {
     function _borrowLendReserveState(uint256 len) internal view {
         (bool success, bytes memory r) = _response(len);
         try this.ext_borrowLendReserveState(success, r) returns (bool ok, R.BorrowLendReserveState memory s) {
-            bool expected = success && len >= 256;
+            bool expected = success && len == 256;
             for (uint256 i = 0; i < 8 && expected; i++) {
                 expected = _isU(_w(r, i), 64);
             }
@@ -430,7 +430,7 @@ contract ReadSymTest is SymTest {
         (bool success, bytes memory r) = _response(len);
         try this.ext_outcomeStatus(success, r) returns (bool ok, R.OutcomeStatus memory s) {
             bool expected =
-                success && len >= 96 && _isU(_w(r, 0), 8) && _isU(_w(r, 1), 64) && _isU(_w(r, 2), 32);
+                success && len == 96 && _isU(_w(r, 0), 8) && _isU(_w(r, 1), 64) && _isU(_w(r, 2), 32);
             assert(ok == expected);
             if (ok) {
                 assert(s.status == _w(r, 0) && s.settledValue == _w(r, 1) && s.question == _w(r, 2));
@@ -467,7 +467,7 @@ contract ReadSymTest is SymTest {
     function _uint64(uint256 len) internal view {
         (bool success, bytes memory r) = _response(len);
         try this.ext_uint64(success, r) returns (bool ok, uint64 v) {
-            bool expected = success && len >= 32 && _isU(_w(r, 0), 64);
+            bool expected = success && len == 32 && _isU(_w(r, 0), 64);
             assert(ok == expected);
             if (ok) assert(v == _w(r, 0));
             else assert(v == 0);
@@ -497,7 +497,7 @@ contract ReadSymTest is SymTest {
     function _bool(uint256 len) internal view {
         (bool success, bytes memory r) = _response(len);
         try this.ext_bool(success, r) returns (bool ok, bool v) {
-            bool expected = success && len >= 32 && _isU(_w(r, 0), 1);
+            bool expected = success && len == 32 && _isU(_w(r, 0), 1);
             assert(ok == expected);
             if (ok) assert((v ? 1 : 0) == _w(r, 0));
             else assert(!v);

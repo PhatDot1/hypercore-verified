@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
 """Reads the HyperCore state of one account on testnet, read-only, as JSON on stdout.
 
 Companion of script/TestnetSubmit.s.sol: run it before and after the script and compare.

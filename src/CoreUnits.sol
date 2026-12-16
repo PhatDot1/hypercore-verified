@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.20;
+pragma solidity 0.8.28;
 
 /// @title CoreUnits
 /// @notice Conversions between the integer formats HyperCore uses for sizes, prices and token
@@ -19,9 +19,8 @@ pragma solidity ^0.8.20;
 ///        the EVM token's decimals minus the HyperCore wei decimals. When an EVM amount is not a
 ///        whole number of HyperCore wei, the excess (less than one HyperCore wei) is burned.
 ///
-///      Every function either returns the mathematically exact result, returns the result rounded
-///      in the direction stated in its name, or reverts. There is no silent overflow or
-///      truncation. These properties are checked symbolically; see `proofs/PROPERTIES.md`.
+///      A function returns the exact result, the result rounded in the direction stated in its
+///      name, or reverts. The checks behind this statement are listed in `proofs/PROPERTIES.md`.
 library CoreUnits {
     /// @notice Decimals of the CoreWriter wire format for `limitPx` and `sz`.
     uint8 internal constant WIRE_DECIMALS = 8;
@@ -47,6 +46,8 @@ library CoreUnits {
     error EvmExtraWeiDecimalsOutOfRange(int8 evmExtraWeiDecimals);
     /// @notice The exponent passed to `pow10` is greater than 31.
     error ExponentTooLarge(uint256 exponent);
+    /// @notice A zero price cannot be rounded up to a valid price.
+    error ZeroPrice();
 
     // ---------------------------------------------------------------------
     // Sizes
@@ -135,6 +136,19 @@ library CoreUnits {
     ///      differs from `wirePx` by less than one price increment at the magnitude of `wirePx`.
     function floorWirePx(uint64 wirePx, uint8 szDecimals, bool isSpot) internal pure returns (uint64) {
         return uint64(wirePx - (wirePx % wirePxIncrement(wirePx, szDecimals, isSpot)));
+    }
+
+    /// @notice Rounds `wirePx` up to a price that satisfies `isValidWirePx`.
+    /// @dev A valid price is returned unchanged. Otherwise the result is the next multiple of the
+    ///      price increment at the magnitude of `wirePx`, so it exceeds `wirePx` by less than one
+    ///      increment. Reverts with `ZeroPrice` for 0, which has no magnitude, and with
+    ///      `ResultExceedsUint64` when the rounded price does not fit.
+    function ceilWirePx(uint64 wirePx, uint8 szDecimals, bool isSpot) internal pure returns (uint64) {
+        if (wirePx == 0) revert ZeroPrice();
+        uint256 increment = wirePxIncrement(wirePx, szDecimals, isSpot);
+        uint256 remainder = wirePx % increment;
+        if (remainder == 0) return wirePx;
+        return _toUint64(uint256(wirePx) - remainder + increment);
     }
 
     /// @notice The price increment, in wire units, that applies at the magnitude of `wirePx`.
@@ -274,6 +288,8 @@ library CoreUnits {
         }
     }
 
+    /// @dev Returns `10^|evmExtraWeiDecimals|` and whether the EVM unit is the finer one; reverts outside
+    ///      `[-2, 18]`.
     function _weiScale(int8 evmExtraWeiDecimals) private pure returns (uint256 scale, bool evmIsFiner) {
         if (
             evmExtraWeiDecimals < MIN_EVM_EXTRA_WEI_DECIMALS
@@ -295,6 +311,7 @@ library CoreUnits {
         }
     }
 
+    /// @dev `value / unit` rounded up, as `uint64`; reverts when the result does not fit.
     function _divUp(uint256 value, uint256 unit) private pure returns (uint64) {
         uint256 q = value / unit;
         if (value % unit != 0) q += 1;
@@ -302,6 +319,7 @@ library CoreUnits {
         return uint64(q);
     }
 
+    /// @dev Casts to `uint64`; reverts when the value does not fit.
     function _toUint64(uint256 value) private pure returns (uint64) {
         if (value > type(uint64).max) revert ResultExceedsUint64(value);
         return uint64(value);

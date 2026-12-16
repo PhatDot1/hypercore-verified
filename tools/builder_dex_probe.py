@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
 """Read-only probe of builder-deployed perp dexes: metadata and read precompiles.
 
 Usage:  python tools/builder_dex_probe.py <mainnet|testnet> [account] [dex:market ...]

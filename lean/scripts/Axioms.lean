@@ -1,3 +1,4 @@
+-- SPDX-License-Identifier: MIT
 import HyperCoreVerified
 /-!
 Axiom audit. Every line of output must mention only `propext`, `Classical.choice` and
